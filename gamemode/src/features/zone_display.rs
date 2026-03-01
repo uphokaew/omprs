@@ -53,14 +53,15 @@ pub fn on_player_connect(player_id: i32) {
 
                             // เราใช้ try_lock ใน Main Thread เพื่อหลีกเลี่ยงการกระตุก (Deadlock) ถอดออกไม่ได้
                             if let Ok(mut last_zone) = last_zone_clone.try_lock()
-                                && current_zone != *last_zone {
-                                    *last_zone = current_zone;
+                                && current_zone != *last_zone
+                            {
+                                *last_zone = current_zone;
 
-                                    if let Some(textdraw) = PlayerTextDraw::from_id(td_id, &p) {
-                                        let _ = textdraw.set_string(current_zone);
-                                        let _ = textdraw.show();
-                                    }
+                                if let Some(textdraw) = PlayerTextDraw::from_id(td_id, &p) {
+                                    let _ = textdraw.set_string(current_zone);
+                                    let _ = textdraw.show();
                                 }
+                            }
                         }
                     });
                 }
