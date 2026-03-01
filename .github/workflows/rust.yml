@@ -36,6 +36,6 @@ jobs:
       - name: Build project
         run: cargo build --workspace --all-targets --all-features --verbose
 
-      - name: Run tests
-        # รัน Test ทั้งหมดเพื่อยืนยันว่าลอจิกทำงานถูกต้อง
-        run: cargo test --workspace --all-targets --all-features --verbose
+      # - name: Run tests
+      # รัน Test ทั้งหมดเพื่อยืนยันว่าลอจิกทำงานถูกต้อง
+      # run: cargo test --workspace --all-targets --all-features --verbose

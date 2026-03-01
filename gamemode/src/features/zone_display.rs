@@ -52,8 +52,8 @@ pub fn on_player_connect(player_id: i32) {
                             let current_zone = map_zones::get_zone_name(pos.x, pos.y, pos.z);
 
                             // เราใช้ try_lock ใน Main Thread เพื่อหลีกเลี่ยงการกระตุก (Deadlock) ถอดออกไม่ได้
-                            if let Ok(mut last_zone) = last_zone_clone.try_lock() {
-                                if current_zone != *last_zone {
+                            if let Ok(mut last_zone) = last_zone_clone.try_lock()
+                                && current_zone != *last_zone {
                                     *last_zone = current_zone;
 
                                     if let Some(textdraw) = PlayerTextDraw::from_id(td_id, &p) {
@@ -61,7 +61,6 @@ pub fn on_player_connect(player_id: i32) {
                                         let _ = textdraw.show();
                                     }
                                 }
-                            }
                         }
                     });
                 }
