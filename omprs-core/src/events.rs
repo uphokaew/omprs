@@ -93,7 +93,6 @@ pub struct EventArgs<T> {
 }
 
 impl<T> EventArgs<T> {
-
     /// ฟังก์ชันตัวช่วยดึงค่าจากรายการอาร์กิวเมนต์ของอีเวนต์ (Event Arguments) ได้อย่างปลอดภัย
     /// ช่วยลดการอ้างอิงและดึงค่า Pointer ซ้อนกันหลายชั้น (deep raw pointer dereferencing chains) ที่เคยใช้แบบเดิม
     #[inline(always)]
@@ -106,39 +105,38 @@ pub fn load_event_functions() {
     load_function!(Event_AddHandler);
 
     unsafe {
-
-		// Actor
+        // Actor
         add_handler!(onPlayerGiveDamageActor);
         add_handler!(onActorStreamIn);
         add_handler!(onActorStreamOut);
 
-		// Checkpoint
+        // Checkpoint
         add_handler!(onPlayerEnterCheckpoint);
         add_handler!(onPlayerLeaveCheckpoint);
         add_handler!(onPlayerEnterRaceCheckpoint);
         add_handler!(onPlayerLeaveRaceCheckpoint);
         add_handler!(onPlayerRequestClass);
 
-		// System
+        // System
         //add_handler!(onConsoleText);
         add_handler!(onRconLoginAttempt);
         add_handler!(onTick);
 
-		//0.3DL Download
+        //0.3DL Download
         add_handler!(onPlayerFinishedDownloading);
         add_handler!(onPlayerRequestDownload);
 
-		// dialog
+        // dialog
         add_handler!(onDialogResponse);
 
-		//GangZone
+        //GangZone
         add_handler!(onPlayerEnterGangZone);
         add_handler!(onPlayerLeaveGangZone);
         add_handler!(onPlayerClickGangZone);
         add_handler!(onPlayerSelectedMenuRow);
         add_handler!(onPlayerExitedMenu);
 
-		//object
+        //object
         add_handler!(onObjectMove);
         add_handler!(onPlayerObjectMove);
         add_handler!(onPlayerEditObject);
@@ -146,7 +144,7 @@ pub fn load_event_functions() {
         add_handler!(onPlayerSelectObject);
         add_handler!(onPlayerPickUpPickup);
 
-		//textdraw
+        //textdraw
         add_handler!(onPlayerCancelTextDrawSelection);
         add_handler!(onPlayerCancelPlayerTextDrawSelection);
         add_handler!(onPlayerClickTextDraw);
@@ -157,7 +155,7 @@ pub fn load_event_functions() {
         add_handler!(onPlayerKeyStateChange);
         add_handler!(onIncomingConnection);
 
-		//player
+        //player
         add_handler!(onPlayerDisconnect);
         add_handler!(onPlayerRequestSpawn);
         add_handler!(onPlayerStreamIn);
@@ -178,7 +176,7 @@ pub fn load_event_functions() {
         add_handler!(onClientCheckResponse);
         add_handler!(onPlayerUpdate);
 
-		//Vehicle
+        //Vehicle
         add_handler!(onVehicleStreamIn);
         add_handler!(onVehicleStreamOut);
         add_handler!(onVehicleDeath);

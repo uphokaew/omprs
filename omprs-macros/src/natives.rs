@@ -123,10 +123,8 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
         }
 
         if param.is_mut {
-
             // [กรณี 2] ถ้าเป็น String แบบ Mmutable (ต้องการเขียนทับ/รับค่ากลับมาจาก C)
             if p_type == "str" {
-				
                 // เปลี่ยน Type ของพารามิเตอร์ในฝั่ง Rust ให้รับเป็น &mut String แทน
                 param_list.push(quote!(#p_name: &mut String,));
 
@@ -152,21 +150,18 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
                 // ประกาศ Type ของฟังก์ชัน C ต้นทางให้ตรงกัน (รับ StringView Pointer)
                 orig_param_list.push(quote!(#p_name: *mut crate::types::stringview::StringView,));
             } else {
-			
                 // [กรณี 3] ถ้าเป็น Primitive Type แบบ Mutable (เช่น &mut i32, &mut f32)
                 param_list.push(quote!(#p_name: &mut #p_type,));
                 orig_arg_list.push(quote!(#p_name,));
                 orig_param_list.push(quote!(#p_name: *mut #p_type,));
             }
         } else if param.is_struct {
-		
             // [กรณี 4] ถ้ารับค่าเป็น Struct ของ SA-MP (เช่น Player, Vehicle)
             // ให้รับมารูปแบบ Reference (&Player) แล้วดึง Raw Handle (*const c_void) โยนเข้า C
             param_list.push(quote!(#p_name: &#p_type,));
             orig_arg_list.push(quote!(#p_name.get_handle(),));
             orig_param_list.push(quote!(#p_name: *const std::ffi::c_void,));
         } else if p_type == "str" {
-
             // [กรณี 5] ถ้ารับข้อความ String ธรรมดา (อ่านอย่างเดียว Read-only)
             let string_ident = Ident::new(&format!("{p_name}_cstring"), p_name.span());
 
@@ -180,7 +175,6 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
             param_list.push(quote!(#p_name: &#p_type,));
             orig_param_list.push(quote!(#p_name: *const std::ffi::c_char,));
         } else {
-
             // [กรณี 6] ชนิดข้อมูลพื้นฐานอื่นๆ (i32, f32, bool แบบ Pass-by-value)
             param_list.push(quote!(#p_name: #p_type,));
             orig_arg_list.push(quote!(#p_name,));
@@ -243,7 +237,6 @@ fn build_user_function(
     string_conversion_stmts: &[proc_macro2::TokenStream],
     mutate_stmts: &[proc_macro2::TokenStream],
 ) -> proc_macro2::TokenStream {
-
     // 1. สร้างก้อนคำสั่งสำหรับเรียก "ยิงฟังก์ชันเชื่อมต่อ" (Calling Statement)
     // ตรงจุดนี้จะดึง Pointer `unsafe extern "C"` ถ้าฟังก์ชัน SA-MP โหลดไม่สำเร็จจะติด Option::None ไป
     let call_stmt = match return_type {
@@ -252,7 +245,7 @@ fn build_user_function(
             // [Safety Check สำหรับการคืนค่าเป็นแฮนเดิลอ็อบเจ็กต์ Struct]
             // ทำการ `?` คืนค่า Option::None หาก Pointer โหลด C Plugin ไม่ขึ้น
             let func_opt = unsafe { #orig_name };
-          
+
 
             let func = func_opt?;
             let ret_val = unsafe { func(#(#orig_arg_list)*) };
@@ -298,7 +291,6 @@ fn build_user_function(
     // 3. กำหนดรูปแบบผลลัพธ์ (Return Format) หุ้มเข้ากับตัวฟังก์ชัน User Facing จริงๆ
     if let Some((r_type, is_struct)) = return_type {
         if *is_struct {
-	
             // [รูปแบบ A] คืนค่าเป็น C Pointer สำหรับแฮนเดิล
             let r_str = r_type.to_token_stream().to_string();
 
@@ -328,7 +320,6 @@ fn build_user_function(
                 }
             )
         } else {
-
             // [รูปแบบ B] คืนค่าชนิดเบสิคทั่วไป
             body.push(quote!(ret_val));
             quote!(
@@ -338,7 +329,6 @@ fn build_user_function(
             )
         }
     } else {
-
         // [รูปแบบ C] คืนค่าว่าง (void) แบบไม่มีออปชัน
         quote!(
             pub fn #name(#(#param_list)*) {

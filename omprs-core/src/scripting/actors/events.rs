@@ -24,9 +24,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamageActor(
         }
         each_module(move |mut script| {
             script.on_player_give_damage_actor(
-                Player::new(
-                   (*args).value(|a| a.player),
-                ),
+                Player::new((*args).value(|a| a.player)),
                 Actor::new(/* *(*(*args).list).actor */ (*args).value(|a| a.actor)),
                 /* *(*(*args).list).amount */ (*args).value(|a| a.amount),
                 /* *(*(*args).list).weapon */ (*args).value(|a| a.weapon),
@@ -39,7 +37,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamageActor(
 
 #[repr(C)]
 pub struct OnActorStreamInArgs {
-    actor: *const *const std::ffi::c_void, 
+    actor: *const *const std::ffi::c_void,
     for_player: *const *const std::ffi::c_void,
 }
 

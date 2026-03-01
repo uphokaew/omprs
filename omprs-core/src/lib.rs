@@ -50,7 +50,6 @@ pub use smallvec;
 
 #[doc(hidden)]
 pub fn init_functions() {
-
     let address = helper::get_module_symbol_address("$CAPI", "Component_Create")
         .expect("could not find 'Component_Create' address");
 
