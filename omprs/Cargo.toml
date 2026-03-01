@@ -1,0 +1,13 @@
+[package]
+name = "omprs"
+version = "2.1.0"
+description = "Rust SDK for developing open.mp gamemodes"
+
+authors.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+omprs-core = { path = "../omprs-core", version = "2.1.0" }
+tokio = { workspace = true }
+log = { workspace = true }

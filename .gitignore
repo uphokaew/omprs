@@ -1,0 +1,5 @@
+/target
+*.py
+open.mp-capi
+.env
+examples/

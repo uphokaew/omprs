@@ -1,0 +1,22 @@
+[package]
+name = "omprs-core"
+version = "2.1.0"
+description = "Rust SDK for developing open.mp gamemodes"
+
+authors.workspace = true
+license.workspace = true
+edition.workspace = true
+
+[dependencies]
+num-derive = { workspace = true }
+num-traits = { workspace = true }
+omprs-macros = { path = "../omprs-macros", version = "1.0.0" }
+encoding_rs = { workspace = true }
+paste = { workspace = true }
+uuid = { workspace = true }
+smallvec = { workspace = true }
+mimalloc = { workspace = true }
+log = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true }

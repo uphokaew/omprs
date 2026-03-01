@@ -1,0 +1,107 @@
+//! ระบบจัดการและแปลงรหัสค่าสี (Colour Management)
+//!
+//! โมดูลนี้ช่วยจัดการระบบสี RGB/RGBA/ARGB ที่มีการใช้งานสลับกันระหว่าง
+//! ตัวเกม San Andreas (ARGB สำหรับยานพาหนะ) กับ SA-MP (RGBA สำหรับข้อความ/แชท)
+
+use std::fmt::Debug;
+
+/// โครงสร้างจัดเก็บค่าสีในรูปแบบ RGBA ดิบ
+/// (Red, Green, Blue, Alpha) แบบ Byte
+#[repr(C)]
+#[derive(Default, Copy, Clone, Debug, PartialEq)]
+struct Rgba {
+    r: u8,
+    g: u8,
+    b: u8,
+    a: u8,
+}
+/// หน่วยเก็บความจำสีแบบ Union เพื่อประหยัดพื้นที่จัดเก็บและลด Overhead
+/// ในการส่งข้อมูลข้ามภาษา
+#[repr(C)]
+#[derive(Copy, Clone)]
+union ColourData {
+    rgba: std::mem::ManuallyDrop<Rgba>,
+}
+
+impl Default for ColourData {
+    fn default() -> Self {
+        ColourData {
+            rgba: std::mem::ManuallyDrop::new(Rgba::default()),
+        }
+    }
+}
+
+impl Debug for ColourData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Rgba")
+            .field("red", unsafe { &self.rgba.r })
+            .field("blue", unsafe { &self.rgba.g })
+            .field("green", unsafe { &self.rgba.b })
+            .field("alpha", unsafe { &self.rgba.a })
+            .finish()
+    }
+}
+
+impl PartialEq for ColourData {
+    fn eq(&self, other: &Self) -> bool {
+        unsafe { self.rgba == other.rgba }
+    }
+}
+
+/// โครงสร้างมาตรฐานสำหรับจัดการสี (Color) ใน open.mp
+/// รองรับการแปลงรูปแบบสีจากตัวเลข RGBA หรือ ARGB ซึ่งใช้ต่างกันตามระบบของเกม (เช่น ข้อความ vs ยานพาหนะ)
+#[repr(C)]
+#[derive(Default, Clone, Copy, Debug, PartialEq)]
+pub struct Colour {
+    data: ColourData,
+}
+
+impl Colour {
+    #[must_use]
+    pub fn from_rgba(from: u32) -> Colour {
+        Colour {
+            data: ColourData {
+                rgba: std::mem::ManuallyDrop::new(Rgba {
+                    r: ((from & 0xFF000000) >> 24) as u8,
+                    g: ((from & 0x00FF0000) >> 16) as u8,
+                    b: ((from & 0x0000FF00) >> 8) as u8,
+                    a: (from & 0x000000FF) as u8,
+                }),
+            },
+        }
+    }
+
+    #[must_use]
+    pub fn from_argb(from: u32) -> Colour {
+        Colour {
+            data: ColourData {
+                rgba: std::mem::ManuallyDrop::new(Rgba {
+                    a: ((from & 0xFF000000) >> 24) as u8,
+                    r: ((from & 0x00FF0000) >> 16) as u8,
+                    g: ((from & 0x0000FF00) >> 8) as u8,
+                    b: (from & 0x000000FF) as u8,
+                }),
+            },
+        }
+    }
+
+    #[must_use]
+    pub fn rgba(&self) -> u32 {
+        unsafe {
+            ((u32::from(self.data.rgba.r) << 24) & 0xFF000000)
+                | ((u32::from(self.data.rgba.g) << 16) & 0x00FF0000)
+                | ((u32::from(self.data.rgba.b) << 8) & 0x0000FF00)
+                | (u32::from(self.data.rgba.a) & 0x000000FF)
+        }
+    }
+
+    #[must_use]
+    pub fn argb(&self) -> u32 {
+        unsafe {
+            ((u32::from(self.data.rgba.a) << 24) & 0xFF000000)
+                | ((u32::from(self.data.rgba.r) << 16) & 0x00FF0000)
+                | ((u32::from(self.data.rgba.g) << 8) & 0x0000FF00)
+                | (u32::from(self.data.rgba.b) & 0x000000FF)
+        }
+    }
+}
