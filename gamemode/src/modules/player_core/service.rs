@@ -8,6 +8,12 @@ pub struct PlayerCoreService {
     _repo: PlayerCoreRepository, // อาจใช้ไว้เซคค่าผู้เล่นลง DB
 }
 
+impl Default for PlayerCoreService {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl PlayerCoreService {
     pub fn new() -> Self {
         Self {
@@ -39,7 +45,7 @@ impl PlayerCoreService {
         // แนะนำใช้ Router หรือ Match แทน if-else ต่อกันยาวๆ หากคำสั่งเยอะ
         match command {
             "/heal" => {
-                let _ = player.set_health(100.0);
+                player.set_health(100.0);
                 true
             }
             "/armour" => {

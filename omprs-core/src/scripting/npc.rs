@@ -33,6 +33,7 @@ impl NPC {
         functions::NPC_Connect(name, script)
     }
 
+    #[must_use]
     pub fn create(name: &str, id: &mut i32) -> Option<NPC> {
         functions::NPC_Create(name, id)
     }
@@ -77,6 +78,7 @@ impl NPC {
         functions::NPC_SetPos(self, x, y, z)
     }
 
+    #[must_use]
     pub fn get_pos(&self, x: &mut f32, y: &mut f32, z: &mut f32) -> bool {
         functions::NPC_GetPos(self, x, y, z)
     }
@@ -86,6 +88,7 @@ impl NPC {
         functions::NPC_SetRot(self, rx, ry, rz)
     }
 
+    #[must_use]
     pub fn get_rot(&self, rx: &mut f32, ry: &mut f32, rz: &mut f32) -> bool {
         functions::NPC_GetRot(self, rx, ry, rz)
     }
@@ -95,6 +98,7 @@ impl NPC {
         functions::NPC_SetFacingAngle(self, angle)
     }
 
+    #[must_use]
     pub fn get_facing_angle(&self, angle: &mut f32) -> bool {
         functions::NPC_GetFacingAngle(self, angle)
     }
@@ -178,6 +182,7 @@ impl NPC {
         functions::NPC_IsAnyStreamedIn(self)
     }
 
+    #[must_use]
     pub fn get_all(npcs_arr: &mut i32, max_np_cs: i32) -> i32 {
         functions::NPC_GetAll(npcs_arr, max_np_cs)
     }
@@ -282,6 +287,7 @@ impl NPC {
         functions::NPC_SetKeys(self, up_and_down, left_and_right, keys)
     }
 
+    #[must_use]
     pub fn get_keys(
         &self,
         up_and_down: &mut u16,
@@ -636,6 +642,7 @@ impl NPC {
         )
     }
 
+    #[must_use]
     pub fn get_animation(
         &self,
         animation_id: &mut i32,
@@ -812,6 +819,7 @@ impl NPC {
         functions::NPC_SetSurfingOffset(self, x, y, z)
     }
 
+    #[must_use]
     pub fn get_surfing_offset(&self, x: &mut f32, y: &mut f32, z: &mut f32) -> bool {
         functions::NPC_GetSurfingOffset(self, x, y, z)
     }

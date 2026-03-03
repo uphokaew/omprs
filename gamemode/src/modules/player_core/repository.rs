@@ -4,6 +4,12 @@ pub struct PlayerCoreRepository {
     // โครงสร้าง Connection Database หรือ Cache (Redis)
 }
 
+impl Default for PlayerCoreRepository {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl PlayerCoreRepository {
     pub fn new() -> Self {
         Self {}
