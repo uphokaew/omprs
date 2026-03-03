@@ -25,7 +25,8 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
 
         // 2. ระบายคิว Async จาก Tokio (Cross-thread Queue)
         if let Some((_, rx_lock)) = crate::runtime::ASYNC_QUEUE.get() {
-            if let Ok(rx) = rx_lock.lock() {
+            if let Ok(rx) = rx_lock.try_lock() {
+                // ใช้ try_lock เพื่อป้องกัน Main Thread กระตุก (Sluggish) ถ้ารันไทม์ล็อคไว้อยู่
                 while let Ok(callback) = rx.try_recv() {
                     callback(); // รันได้อย่างปลอดภัยบน Main Thread ของเกม!
                 }
