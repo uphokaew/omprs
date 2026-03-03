@@ -122,7 +122,7 @@ echo -e "${YELLOW}Deploying additional required files and directories...${NC}"
 
 # List of folders/files to copy to the server root
 # EXTRAS=("contents" "scriptfiles" ".env") - removed diesel.toml and migrations
-EXTRAS=("contents" "scriptfiles" ".env")
+EXTRAS=("gamemode/contents" "gamemode/scriptfiles" ".env" "gamemode/config.json" "gamemode/bans.json" "gamemode/bans.json")
 
 for item in "${EXTRAS[@]}"; do
     if [ -e "$item" ]; then

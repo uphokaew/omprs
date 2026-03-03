@@ -16,10 +16,10 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 mod helper;
 pub mod types;
 
-mod events;
-mod scripting;
+pub mod events;
+pub mod scripting;
 
-mod runtime;
+pub mod runtime;
 
 use std::ffi::c_char;
 use std::os::raw::c_void;

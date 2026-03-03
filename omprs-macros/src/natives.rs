@@ -238,7 +238,7 @@ fn build_user_function(
     mutate_stmts: &[proc_macro2::TokenStream],
 ) -> proc_macro2::TokenStream {
     // 1. สร้างก้อนคำสั่งสำหรับเรียก "ยิงฟังก์ชันเชื่อมต่อ" (Calling Statement)
-    // ตรงจุดนี้จะดึง Pointer `unsafe extern "C"` ถ้าฟังก์ชัน SA-MP โหลดไม่สำเร็จจะติด Option::None ไป
+    // จุดนี้จะดึง Pointer `unsafe extern "C"` ถ้าฟังก์ชัน SA-MP โหลดไม่สำเร็จจะติด Option::None
     let call_stmt = match return_type {
         Some((_, is_struct)) if *is_struct => quote!(
 
@@ -264,7 +264,7 @@ fn build_user_function(
         None => quote!(
 
             // [Safety Check สำหรับที่ไม่ได้คืนอะไร (void)]
-            // Return หนีหน้าง่ายๆ หากเรียก C Pointer ไม่ขึ้น
+            // Return หนีหากเรียก C Pointer ไม่ขึ้น
             let func_opt = unsafe { #orig_name };
             let Some(func) = func_opt else {
                 return;
@@ -288,7 +288,7 @@ fn build_user_function(
     // [ขั้นที่ 4] ดึงค่า StringView กลับมาอัปเดตใส่ &mut String ตัวต้นทางของ Rust (จากกรณีที่ 2)
     body.extend(mutate_stmts.iter().cloned());
 
-    // 3. กำหนดรูปแบบผลลัพธ์ (Return Format) หุ้มเข้ากับตัวฟังก์ชัน User Facing จริงๆ
+    // 3. กำหนดรูปแบบผลลัพธ์ (Return Format) หุ้มเข้ากับตัวฟังก์ชัน User Facing
     if let Some((r_type, is_struct)) = return_type {
         if *is_struct {
             // [รูปแบบ A] คืนค่าเป็น C Pointer สำหรับแฮนเดิล
@@ -305,7 +305,7 @@ fn build_user_function(
                 quote!(Some(#r_type::new(ret_val)))
             };
 
-            // อัดตัวเช็ก ถ้าผลลัพธ์ C คืน Pointer เน่า (is_null) มาให้ตีกลับเป็น None
+            // อัดตัวเช็ก ถ้าผลลัพธ์ C คืน Pointer (is_null) มาให้ตีกลับเป็น None
             body.push(quote!(
                 if ret_val.is_null() {
                     None

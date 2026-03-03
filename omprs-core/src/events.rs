@@ -59,6 +59,7 @@ use crate::{
             OMPRS_OnPlayerShotPlayerObject, OMPRS_OnPlayerShotVehicle, OMPRS_OnPlayerSpawn,
             OMPRS_OnPlayerStateChange, OMPRS_OnPlayerStreamIn, OMPRS_OnPlayerStreamOut,
             OMPRS_OnPlayerTakeDamage, OMPRS_OnPlayerText, OMPRS_OnPlayerUpdate,
+            OMPRS_OnReceivePacket, OMPRS_OnReceiveRpc,
         },
     },
     scripting::dialogs::{DialogResponse, events::OMPRS_OnDialogResponse},
@@ -95,9 +96,26 @@ pub struct EventArgs<T> {
 impl<T> EventArgs<T> {
     /// ฟังก์ชันตัวช่วยดึงค่าจากรายการอาร์กิวเมนต์ของอีเวนต์ (Event Arguments) ได้อย่างปลอดภัย
     /// ช่วยลดการอ้างอิงและดึงค่า Pointer ซ้อนกันหลายชั้น (deep raw pointer dereferencing chains) ที่เคยใช้แบบเดิม
+    ///
+    /// # Safety
+    /// แม้โค้ดภายในจะกรอง Null Pointer กลับเป็นค่า 0 แล้ว แต่ Caller ยังคงต้องรับผิดชอบ
+    /// ให้แน่ใจว่า Closure `f` ที่ส่งเข้ามาสกัดค่าใน memory map ได้ถูกต้องและไม่กระทำการที่นำไปสู่ UB ด้วยตนเอง
     #[inline(always)]
     pub unsafe fn value<U: Copy>(&self, f: impl FnOnce(&T) -> *const U) -> U {
-        unsafe { *f(&*self.list) }
+        // unsafe { *f(&*self.list) }
+        unsafe {
+            if self.list.is_null() {
+                return std::mem::zeroed();
+            }
+
+            let val_ptr = f(&*self.list);
+
+            if val_ptr.is_null() {
+                return std::mem::zeroed();
+            }
+
+            *val_ptr
+        }
     }
 }
 
@@ -161,6 +179,8 @@ pub fn load_event_functions() {
         add_handler!(onPlayerStreamIn);
         add_handler!(onPlayerStreamOut);
         add_handler!(onPlayerText);
+        add_handler!(onReceivePacket);
+        add_handler!(onReceiveRpc);
         add_handler!(onPlayerShotMissed);
         add_handler!(onPlayerShotPlayer);
         add_handler!(onPlayerShotVehicle);
@@ -251,6 +271,28 @@ pub trait Events {
     /// เรียกใช้งานเมื่อผู้เล่นพิมพ์คำสั่งขึ้นต้นด้วยเครื่องหมายทับ (`/command`) ลงในช่องแชท
     fn on_player_command_text(&mut self, player: Player, message: String) -> bool {
         false
+    }
+
+    /// รับข้อมูล Packet จาก Network
+    fn on_receive_packet(
+        &mut self,
+        player: Player,
+        id: i32,
+        data_ptr: *mut u8,
+        data_len: i32,
+    ) -> bool {
+        true
+    }
+
+    /// รับข้อมูล RPC จาก Network
+    fn on_receive_rpc(
+        &mut self,
+        player: Player,
+        id: i32,
+        data_ptr: *mut u8,
+        data_len: i32,
+    ) -> bool {
+        true
     }
 
     fn on_player_shot_missed(
