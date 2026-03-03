@@ -106,8 +106,8 @@ impl Pickup {
         }));
     }
 
-    /// เปลี่ยนแปลงโมเดลของไอเท็มดรอป
     #[must_use]
+    /// เปลี่ยนแปลงโมเดลของไอเท็มดรอป
     pub fn set_model(&self, model: i32, update: bool) -> bool {
         functions::Pickup_SetModel(self, model, update)
     }

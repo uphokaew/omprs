@@ -148,20 +148,23 @@ impl Vehicle {
         );
         params
     }
+
     /// สั่งรถคันนี้หลุดตายและกลับไปเกิดใหม่ ณ จุดตั้งต้น
     pub fn set_to_respawn(&self) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_SetToRespawn(&vehicle);
         }));
     }
+
     /// โอนย้ายรถเข้าสู่โลกภายในอาคาร (Interior)
     pub fn link_to_interior(&self, interior_id: i32) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_LinkToInterior(&vehicle, interior_id);
         }));
     }
-    /// ติดตั้งชิ้นส่วนแต่งรถ (Component/Mod) ให้กับรถคันนี้
+
     #[must_use]
+    /// ติดตั้งชิ้นส่วนแต่งรถ (Component/Mod) ให้กับรถคันนี้
     pub fn add_component(&self, component_id: i32) -> bool {
         functions::Vehicle_AddComponent(self, component_id)
     }
@@ -180,6 +183,7 @@ impl Vehicle {
     pub fn change_paintjob(&self, paintjob_id: i32) -> bool {
         functions::Vehicle_ChangePaintjob(self, paintjob_id)
     }
+
     /// ตั้งค่าเลือด (สภาพเครื่องยนต์) ของรถ (เต็ม 1000.0, ควันขึ้น 250.0)
     pub fn set_health(&self, health: f32) {
         self.defer_api_call(Box::new(move |vehicle| {
@@ -252,6 +256,7 @@ impl Vehicle {
     pub fn colour_index_to_colour(colour_index: i32, alpha: i32) -> i32 {
         functions::Vehicle_ColorIndexToColor(colour_index, alpha)
     }
+
     /// ซ่อมยานพาหนะให้กลับมาสมบูรณ์แบบ 100% (รวมถึงซ่อมกระจกและรอยบุบ)
     pub fn repair(&self) {
         self.defer_api_call(Box::new(move |vehicle| {
@@ -290,6 +295,7 @@ impl Vehicle {
             tires,
         }
     }
+
     /// ควบคุมชิ้นส่วนความเสียหายจำลอง เช่น ทำให้ยางแตก หรือกระจกแตกทันที
     pub fn update_damage_status(&self, panels: i32, doors: i32, lights: i32, tires: i32) {
         self.defer_api_call(Box::new(move |vehicle| {

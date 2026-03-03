@@ -15,6 +15,7 @@ authors = ["Sreyas <sreyassreelal@gmail.com>", "uphokaew <beok159@gmail.com>"]
 repository = "git@github.com:uphokaew/Omnivault-GM.git"
 license = "Apache-2.0"
 edition = "2024"
+publish = false
 
 [workspace.dependencies]
 

@@ -996,6 +996,7 @@ impl Player {
     pub fn is_admin(&self) -> bool {
         functions::Player_IsAdmin(self)
     }
+
     /// แจกใบแดงเตะผู้เล่นคนนี้ออกจากเซิร์ฟเวอร์ (ต้องเข้าเกมใหม่)
     pub fn kick(&self) {
         self.defer_api_call(Box::new(move |player| {
@@ -1021,6 +1022,7 @@ impl Player {
         functions::Player_HasGameText(self, style)
     }
 
+    #[must_use]
     /// ประติดประต่ออ่านข้อความตัวพิมพ์สไตล์ Game Text ที่ผู้เล่นได้รับ
     pub fn get_game_text(
         &self,
@@ -1101,8 +1103,8 @@ impl Player {
         }));
     }
 
-    /// คืนค่าตัวเลขแรงดึงดูดส่วนตัวที่ถูกกำหนดให้ผู้เล่นนี้
     #[must_use]
+    /// คืนค่าตัวเลขแรงดึงดูดส่วนตัวที่ถูกกำหนดให้ผู้เล่นนี้
     pub fn get_gravity(&self) -> f32 {
         functions::Player_GetGravity(self)
     }
@@ -1490,6 +1492,7 @@ impl Player {
             &mut _id,
         )
     }
+
     #[must_use]
     pub fn create_player_text_label_on_vehicle(
         &self,
@@ -1515,8 +1518,9 @@ impl Player {
             &mut _id,
         )
     }
-    /// เสกสร้างป้ายข้อความ 3 มิติลอยอยู่ตรงตำแหน่ง ให้มองเห็นได้แค่คนเดียว
+
     #[must_use]
+    /// เสกสร้างป้ายข้อความ 3 มิติลอยอยู่ตรงตำแหน่ง ให้มองเห็นได้แค่คนเดียว
     pub fn create_player_text_label(
         &self,
         text: &str,
@@ -1540,8 +1544,9 @@ impl Player {
             &mut _id,
         )
     }
-    /// ทำลายลบป้ายข้อความ 3 มิติที่เป็นของเพลเยอร์นี้ทิ้งจากการแสดงผล
+
     #[must_use]
+    /// ทำลายลบป้ายข้อความ 3 มิติที่เป็นของเพลเยอร์นี้ทิ้งจากการแสดงผล
     pub fn delete_player_text_label(&self, textlabel: PlayerTextLabel) -> bool {
         textlabels::functions::PlayerTextLabel_Destroy(self, &textlabel)
     }
@@ -1551,23 +1556,27 @@ impl Player {
     pub fn is_player_in_mod_shop(&self) -> bool {
         functions::Player_IsInModShop(self)
     }
-    /// เช็คสถานะการเปิดใช้งานไซเรนของยานพาหนะที่ผู้เล่นขับอยู่
+
     #[must_use]
+    /// เช็คสถานะการเปิดใช้งานไซเรนของยานพาหนะที่ผู้เล่นขับอยู่
     pub fn get_player_siren_state(&self) -> i32 {
         functions::Player_GetSirenState(self)
     }
-    /// ตรวจเช็คสถานะฐานล้อหรือปีกการร่อนลงจอดของเครื่องบินที่ผู้เล่นใช้
+
     #[must_use]
+    /// ตรวจเช็คสถานะฐานล้อหรือปีกการร่อนลงจอดของเครื่องบินที่ผู้เล่นใช้
     pub fn get_player_landing_gear_state(&self) -> i32 {
         functions::Player_GetLandingGearState(self)
     }
-    /// วัดองศาหัวพ่นไอพ่นของเครื่องบินนักสู้ Hydra ที่คนคนนี้กำลังบังคับอยู่
+
     #[must_use]
+    /// วัดองศาหัวพ่นไอพ่นของเครื่องบินนักสู้ Hydra ที่คนคนนี้กำลังบังคับอยู่
     pub fn get_player_hydra_reactor_angle(&self) -> u32 {
         functions::Player_GetHydraReactorAngle(self)
     }
-    /// ดึงความเร็วของขบวนรถไฟที่คนนี้เป็นผู้บังคับควบคุม
+
     #[must_use]
+    /// ดึงความเร็วของขบวนรถไฟที่คนนี้เป็นผู้บังคับควบคุม
     pub fn get_player_train_speed(&self) -> f32 {
         functions::Player_GetTrainSpeed(self)
     }
