@@ -56,7 +56,7 @@ impl Player {
         functions::Player_SendClientMessage(self, colour.rgba(), message)
     }
 
-	#[must_use]
+    #[must_use]
     /// ส่งข้อมูล RakNet Packet แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
     pub fn send_packet(&self, data: &[u8], channel: i32, broadcast: bool) -> bool {
         functions::Player_SendPacket(
@@ -68,7 +68,7 @@ impl Player {
         )
     }
 
-	#[must_use]
+    #[must_use]
     /// ส่งข้อมูล RakNet RPC แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
     pub fn send_rpc(&self, id: i32, data: &[u8], channel: i32, broadcast: bool) -> bool {
         functions::Player_SendRPC(
