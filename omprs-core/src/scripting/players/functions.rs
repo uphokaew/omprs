@@ -199,6 +199,10 @@ native!(Player_GetHydraReactorAngle, player: struct Player, -> u32);
 native!(Player_GetTrainSpeed, player: struct Player, -> f32);
 native!(Player_IsUsingOmp, player: struct Player, -> bool);
 
+// [NEW]: Added Network API for Rust/C FFI
+native!(Player_SendPacket, player: struct Player, data: usize, length: i32, channel: i32, broadcast: bool, -> bool);
+native!(Player_SendRPC, player: struct Player, id: i32, data: usize, length: i32, channel: i32, broadcast: bool, -> bool);
+
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Player_SetSpawnInfo);
@@ -206,6 +210,8 @@ pub fn load_functions() {
     load_function!(Player_GetNetworkStats);
     load_function!(Player_NetStatsBytesReceived);
     load_function!(Player_NetStatsBytesSent);
+    load_function!(Player_SendPacket);
+    load_function!(Player_SendRPC);
     load_function!(Player_NetStatsConnectionStatus);
     load_function!(Player_NetStatsGetConnectedTime);
     load_function!(Player_NetStatsGetIpPort);

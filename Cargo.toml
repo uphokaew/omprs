@@ -4,7 +4,6 @@ members = [
 	"omprs-core",
 	"omprs-macros",
 	"omprs",
-	"extensions",
 	"gamemode",
 ]
 
