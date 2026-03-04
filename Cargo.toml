@@ -18,12 +18,9 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
+tokio = { version = "1.49.0", features = ["rt-multi-thread", "macros", "sync", "time"] }
 
-tokio = { version = "1.49.0", features = ["full"] }
-diesel = { version = "2.3.6", features = ["postgres"] }
-dotenvy = "0.15"
-
-syn = { version = "2.0", features = ["full"] }
+syn = { version = "2.0", features = ["full" ] }
 quote = "1.0"
 proc-macro2 = "1"
 paste = "1.0.15"
@@ -38,18 +35,12 @@ env_logger = "0.11.9"
 num-derive = "0.4.2"
 # Numeric traits for generic mathematics (Used for Weapon/State enums)
 num-traits = "0.2.19"
-
 # High-performance character encoding conversions (Used for TIS-620/Windows-874 Thai support)
 encoding_rs = "0.8.35"
 # Stack-allocated dynamic vectors (Used for optimizing FFI string passing)
 smallvec = "1.15"
 # High-performance, low-fragmentation global allocator
 mimalloc = "0.1.48"
-
-# Deserialize environment variables into types
-envy = "0.4.2"
-# Serialization and deserialization framework
-serde = { version = "1.0", features = ["derive"] }
 
 # Windows API bindings (Required for loading open.mp server symbols on Windows)
 windows = { version = "0.52.0", features = [

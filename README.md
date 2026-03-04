@@ -188,3 +188,21 @@ impl Events for MyGamemode {
         true
     }
 }
+```
+
+format check
+```bash
+cargo cargo fmt --all -- --check
+```
+and fix
+```bash
+cargo cargo fmt --all
+```
+clippy check
+```bash
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+```
+and fix
+```bash
+cargo clippy --fix --workspace --all-targets --all-features --allow-dirty --allow-staged
+```

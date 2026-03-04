@@ -6,6 +6,7 @@ description = "Rust SDK for developing open.mp gamemodes"
 authors.workspace = true
 license.workspace = true
 edition.workspace = true
+publish.workspace = true
 
 [dependencies]
 num-derive = { workspace = true }
