@@ -36,15 +36,16 @@ unsafe extern "C" {
 /// หมายถึงคำสั่งให้ "ค้นหาสัญลักษณ์ (Symbol) นี้จากไลบรารีทั้งหมดใน Process ปัจจุบันโดยอัตโนมัติ"
 /// จึงสามารถดึงที่อยู่ของ open.mp C-API ออกมาได้โดยไม่ต้องระบุชื่อเป้าหมายอย่างตายตัว
 macro_rules! load_function {
-    ($name: expr) => {
+    ($name:expr) => {
         paste::paste! {
-            let prefixed =  stringify!($name);
-            let address = crate::helper::get_module_symbol_address("$CAPI", &prefixed).expect(&format!("could not find '{prefixed}' address"));
+            let prefixed = stringify!($name);
+            let address = crate::helper::get_module_symbol_address("$CAPI", &prefixed)
+                .expect(&format!("could not find '{}' address", prefixed));
 
-			#[allow(non_upper_case_globals)]
+            #[allow(non_upper_case_globals)]
             unsafe {
-				[<OMPRS_ $name>] = Some(std::mem::transmute(address));
-			}
+                [<OMPRS_$name>] = Some(std::mem::transmute(address));
+            }
         }
     };
 }
@@ -88,11 +89,10 @@ macro_rules! add_handler {
     ($name:expr) => {
         paste::paste! {
             let cstring = std::ffi::CString::new(stringify!($name)).unwrap();
-
             OMPRS_Event_AddHandler.unwrap()(
                 cstring.as_ptr(),
                 0,
-                [<OMPRS_ $name:camel>] as *const std::ffi::c_void,
+                [<OMPRS_$name:camel>] as *const std::ffi::c_void,
             );
         }
     };

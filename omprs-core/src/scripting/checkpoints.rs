@@ -1,10 +1,7 @@
 use crate::types::vector::Vector3;
-
 pub mod events;
 pub mod functions;
-
 pub use functions::load_functions;
-
 /// ประเภทของจุดเช็คพอยท์สนามแข่ง (Race Checkpoints) ที่ปรากฏบนเรดาร์และจอเกม
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -30,7 +27,6 @@ pub enum RaceCheckpointType {
     /// ไม่ใช้งาน/ลบเช็คพอยท์
     None,
 }
-
 /// โครงสร้างข้อมูลชั่วคราวจัดเก็บพิกัดของจุดเช็คพอยท์แข่ง (Race Checkpoint)
 pub struct PlayerRaceCheckPointData {
     /// จุดพิกัดตำแหน่งเช็คพอยท์หลัก
@@ -40,7 +36,6 @@ pub struct PlayerRaceCheckPointData {
     /// รัศมีพื้นที่ขนาดความกว้าง
     pub radius: f32,
 }
-
 impl PlayerRaceCheckPointData {
     #[must_use]
     pub fn new(center_pos: Vector3, next_pos: Vector3, radius: f32) -> Self {
@@ -51,7 +46,6 @@ impl PlayerRaceCheckPointData {
         }
     }
 }
-
 /// ข้อมูลโครงสร้างจุดเช็คพอยท์มาตรฐานทรงกระบอกแสงสีแดง (Standard Checkpoint)
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct PlayerCheckPointData {
@@ -60,7 +54,6 @@ pub struct PlayerCheckPointData {
     /// ขนาดความกว้างของวงกลม
     pub radius: f32,
 }
-
 impl PlayerCheckPointData {
     #[must_use]
     pub fn new(center_pos: Vector3, radius: f32) -> Self {

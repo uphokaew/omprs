@@ -1,4 +1,3 @@
-use crate::common::errors::GamemodeError;
 use serde::Deserialize;
 use std::fmt;
 use std::sync::OnceLock;
@@ -12,11 +11,11 @@ pub(crate) struct ServerConfig {
 static INSTANCE: OnceLock<ServerConfig> = OnceLock::new();
 
 impl ServerConfig {
-    pub(crate) fn init() -> Result<&'static Self, GamemodeError> {
+    pub(crate) fn init() -> Result<&'static Self, String> {
         if INSTANCE.get().is_none() {
             dotenvy::dotenv().ok();
 
-            let config = envy::from_env().map_err(|e| GamemodeError::ConfigError(e.to_string()))?;
+            let config = envy::from_env().map_err(|e| e.to_string())?;
             let _ = INSTANCE.set(config);
         }
 

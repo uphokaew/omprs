@@ -72,7 +72,7 @@ TARGET="i686-unknown-linux-gnu"
 echo -e "${YELLOW}Building the project in release mode for target ${TARGET}...${NC}"
 # Use cross build. If cross is not found it will exit due to `set -e`
 command -v cross >/dev/null 2>&1 || { echo -e "${RED}Error: cross is not installed. Please run 'cargo install cross'.${NC}" >&2; exit 1; }
-cross build --release --target "$TARGET"
+CC="gcc -m32" AR="gcc-ar" cross build --release --target "$TARGET"
 
 # ==========================================
 # 4. Locate Compiled Library

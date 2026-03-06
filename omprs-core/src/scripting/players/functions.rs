@@ -1,208 +1,366 @@
 use super::Player;
-use omprs_macros::native;
-
 use crate::{
     actors::Actor,
     menus::Menu,
     objects::{Object, PlayerObject},
     vehicles::Vehicle,
 };
-
-native!(Player_SetSpawnInfo, player: struct Player, team: u8, skin: i32, x: f32, y: f32, z: f32, angle: f32, weapon1: u8, ammo1: u32, weapon2: u8, ammo2: u32, weapon3: u8, ammo3: u32, -> bool);
-native!(Player_GetSpawnInfo, player: struct Player, team: mut u8, skin: mut i32, x: mut f32, y: mut f32, z: mut f32, angle: mut f32, weapon1: mut u8, ammo1: mut u32, weapon2: mut u8, ammo2: mut u32, weapon3: mut u8, ammo3: mut u32, -> bool);
-native!(Player_GetNetworkStats, player: struct Player, output: mut str, output_len: usize, -> i32);
-native!(Player_NetStatsBytesReceived, player: struct Player, -> i32);
-native!(Player_NetStatsBytesSent, player: struct Player, -> i32);
-native!(Player_NetStatsConnectionStatus, player: struct Player, -> i32);
-native!(Player_NetStatsGetConnectedTime, player: struct Player, -> i32);
-native!(Player_NetStatsGetIpPort, player: struct Player, output: mut str, output_len: usize, -> bool);
-native!(Player_NetStatsMessagesReceived, player: struct Player, -> i32);
-native!(Player_NetStatsMessagesRecvPerSecond, player: struct Player, -> i32);
-native!(Player_NetStatsMessagesSent, player: struct Player, -> i32);
-native!(Player_NetStatsPacketLossPercent, player: struct Player, -> f32);
-native!(Player_GetCustomSkin, player: struct Player, -> i32);
-native!(Player_GetDialog, player: struct Player, -> i32);
-native!(Player_GetDialogData, player: struct Player, dialogid: mut i32, style: mut i32, title: mut str, title_len: usize, body: mut str, body_len: usize, button1: mut str, button1_len: usize, button2: mut str, button2_len: usize, -> bool);
-native!(Player_GetMenu, player: struct Player, -> struct Menu);
-native!(Player_GetSurfingPlayerObject, player: struct Player, -> struct Player);
-native!(Player_GetCameraTargetPlayerObject, player: struct Player, -> struct Player);
-native!(Player_FromID, player_id: i32, -> struct Player);
-native!(Player_GetID, player: struct Player, -> i32);
-native!(Player_SendClientMessage, player: struct Player, color: u32, text: str, -> bool);
-native!(Player_SetCameraPos, player: struct Player, x: f32, y: f32, z: f32, -> bool);
-native!(Player_SetDrunkLevel, player: struct Player, level: i32, -> bool);
-native!(Player_SetInterior, player: struct Player, interior: i32, -> bool);
-native!(Player_SetWantedLevel, player: struct Player, level: i32, -> bool);
-native!(Player_SetWeather, player: struct Player, weather: i32, -> bool);
-native!(Player_GetWeather, player: struct Player, -> i32);
-native!(Player_SetSkin, player: struct Player, skin: i32, -> bool);
-native!(Player_SetShopName, player: struct Player, name: str, -> bool);
-native!(Player_GiveMoney, player: struct Player, amount: i32, -> bool);
-native!(Player_SetCameraLookAt, player: struct Player, x: f32, y: f32, z: f32, cut_type: i32, -> bool);
-native!(Player_SetCameraBehind, player: struct Player, -> bool);
-native!(Player_CreateExplosion, player: struct Player, x: f32, y: f32, z: f32, explosion_type: i32, radius: f32, -> bool);
-native!(Player_PlayAudioStream, player: struct Player, url: str, x: f32, y: f32, z: f32, distance: f32, use_pos: bool, -> bool);
-native!(Player_StopAudioStream, player: struct Player, -> bool);
-native!(Player_ToggleWidescreen, player: struct Player, enable: bool, -> bool);
-native!(Player_IsWidescreenToggled, player: struct Player, -> bool);
-native!(Player_SetHealth, player: struct Player, health: f32, -> bool);
-native!(Player_GetHealth, player: struct Player, -> f32);
-native!(Player_SetArmor, player: struct Player, armor: f32, -> bool);
-native!(Player_GetArmor, player: struct Player, -> f32);
-native!(Player_SetTeam, player: struct Player, team: i32, -> bool);
-native!(Player_GetTeam, player: struct Player, -> i32);
-native!(Player_SetScore, player: struct Player, score: i32, -> bool);
-native!(Player_GetScore, player: struct Player, -> i32);
-native!(Player_GetSkin, player: struct Player, -> i32);
-native!(Player_SetColor, player: struct Player, color: u32, -> bool);
-native!(Player_GetColor, player: struct Player, -> u32);
-native!(Player_GetDefaultColor, player: struct Player, -> u32);
-native!(Player_GetDrunkLevel, player: struct Player, -> i32);
-native!(Player_GiveWeapon, player: struct Player, weapon: i32, ammo: i32, -> bool);
-native!(Player_RemoveWeapon, player: struct Player, weapon: i32, -> bool);
-native!(Player_GetMoney, player: struct Player, -> i32);
-native!(Player_ResetMoney, player: struct Player, -> bool);
-native!(Player_SetName, player: struct Player, name: str, -> i32);
-native!(Player_GetName, player: struct Player, name: mut str, name_len: usize, -> i32);
-native!(Player_GetState, player: struct Player, -> i32);
-native!(Player_GetPing, player: struct Player, -> i32);
-native!(Player_GetWeapon, player: struct Player, -> i32);
-native!(Player_SetTime, player: struct Player, hour: i32, minute: i32, -> bool);
-native!(Player_GetTime, player: struct Player, hour: mut i32, minute: mut i32, -> bool);
-native!(Player_ToggleClock, player: struct Player, enable: bool, -> bool);
-native!(Player_HasClock, player: struct Player, -> bool);
-native!(Player_ForceClassSelection, player: struct Player, -> bool);
-native!(Player_GetWantedLevel, player: struct Player, -> i32);
-native!(Player_SetFightingStyle, player: struct Player, style: i32, -> bool);
-native!(Player_GetFightingStyle, player: struct Player, -> i32);
-native!(Player_SetVelocity, player: struct Player, x: f32, y: f32, z: f32, -> bool);
-native!(Player_GetVelocity, player: struct Player, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Player_GetCameraPos, player: struct Player, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Player_GetDistanceFromPoint, player: struct Player, x: f32, y: f32, z: f32, -> f32);
-native!(Player_GetInterior, player: struct Player, -> i32);
-native!(Player_SetPos, player: struct Player, x: f32, y: f32, z: f32, -> bool);
-native!(Player_GetPos, player: struct Player, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Player_GetVirtualWorld, player: struct Player, -> i32);
-native!(Player_IsNPC, player: struct Player, -> bool);
-native!(Player_IsStreamedIn, player: struct Player, other: struct Player, -> bool);
-native!(Player_PlayGameSound, player: struct Player, sound: i32, x: f32, y: f32, z: f32, -> bool);
-native!(Player_SpectatePlayer, player: struct Player, target: struct Player, mode: i32, -> bool);
-native!(Player_SpectateVehicle, player: struct Player, target: struct Vehicle, mode: i32, -> bool);
-native!(Player_SetVirtualWorld, player: struct Player, vw: i32, -> bool);
-native!(Player_SetWorldBounds, player: struct Player, x_max: f32, x_min: f32, y_max: f32, y_min: f32, -> bool);
-native!(Player_ClearWorldBounds, player: struct Player, -> bool);
-native!(Player_GetWorldBounds, player: struct Player, xmax: mut f32, xmin: mut f32, ymax: mut f32, ymin: mut f32, -> bool);
-native!(Player_ClearAnimations, player: struct Player, sync_type: i32, -> bool);
-native!(Player_GetLastShotVectors, player: struct Player, origin_x: mut f32, origin_y: mut f32, origin_z: mut f32, hit_x: mut f32, hit_y: mut f32, hit_z: mut f32, -> bool);
-native!(Player_GetCameraTargetPlayer, player: struct Player, -> struct Player);
-native!(Player_GetCameraTargetActor, player: struct Player, -> struct Actor);
-native!(Player_GetCameraTargetObject, player: struct Player, -> struct Object);
-native!(Player_GetCameraTargetVehicle, player: struct Player, -> struct Vehicle);
-native!(Player_PutInVehicle, player: struct Player, vehicle: struct Vehicle, seat: i32, -> bool);
-native!(Player_RemoveBuilding, player: struct Player, model: i32, x: f32, y: f32, z: f32, radius: f32, -> bool);
-native!(Player_GetBuildingsRemoved, player: struct Player, -> i32);
-native!(Player_RemoveFromVehicle, player: struct Player, force: bool,  -> bool);
-native!(Player_RemoveMapIcon, player: struct Player, icon: i32, -> bool);
-native!(Player_SetMapIcon, player: struct Player, icon_id: i32, x: f32, y: f32, z: f32, icon_type: i32, color: u32, style: i32, -> bool);
-native!(Player_ResetWeapons, player: struct Player, -> bool);
-native!(Player_SetAmmo, player: struct Player, id: u8, ammo: u32, -> bool);
-native!(Player_SetArmedWeapon, player: struct Player, weapon: u8, -> bool);
-native!(Player_SetChatBubble, player: struct Player, text: str, color: u32, drawdistance: f32, expiretime: i32, -> bool);
-native!(Player_SetPosFindZ, player: struct Player, x: f32, y: f32, z: f32, -> bool);
-native!(Player_SetSkillLevel, player: struct Player, weapon: u8, level: i32, -> bool);
-native!(Player_SetSpecialAction, player: struct Player, action: u32, -> bool);
-native!(Player_ShowNameTagForPlayer, player: struct Player, other: struct Player, enable: bool, -> bool);
-native!(Player_ToggleControllable, player: struct Player, enable: bool, -> bool);
-native!(Player_ToggleSpectating, player: struct Player, enable: bool, -> bool);
-native!(Player_ApplyAnimation, player: struct Player, animlib: str, animname: str, delta: f32, anim_loop: bool, lock_x: bool, lock_y: bool, freeze: bool, time: u32, sync: i32, -> bool);
-native!(Player_GetAnimationName, index: i32, lib: mut str, lib_len: usize, name: mut str, name_len: usize, -> bool);
-native!(Player_EditAttachedObject, player: struct Player, index: i32, -> bool);
-native!(Player_EnableCameraTarget, player: struct Player, enable: bool, -> bool);
-native!(Player_EnableStuntBonus, player: struct Player, enable: bool, -> bool);
-native!(Player_GetPlayerAmmo, player: struct Player, -> i32);
-native!(Player_GetAnimationIndex, player: struct Player, -> i32);
-native!(Player_GetFacingAngle, player: struct Player, -> f32);
-native!(Player_GetIp, player: struct Player, ip: mut str, ip_len: usize, -> i32);
-native!(Player_GetSpecialAction, player: struct Player, -> i32);
-native!(Player_GetVehicleID, player: struct Player, -> i32);
-native!(Player_GetVehicleSeat, player: struct Player, -> i32);
-native!(Player_GetWeaponData, player: struct Player, slot: i32, weaponid: mut i32, ammo: mut i32, -> bool);
-native!(Player_GetWeaponState, player: struct Player, -> i32);
-native!(Player_InterpolateCameraPos, player: struct Player, from_x: f32, from_y: f32, from_z: f32, to_x: f32, to_y: f32, to_z: f32, time: i32, cut: i32, -> bool);
-native!(Player_InterpolateCameraLookAt, player: struct Player, from_x: f32, from_y: f32, from_z: f32, to_x: f32, to_y: f32, to_z: f32, time: i32, cut: i32, -> bool);
-native!(Player_IsPlayerAttachedObjectSlotUsed, player: struct Player, index: i32, -> bool);
-native!(Player_AttachCameraToObject, player: struct Player, object: struct Object, -> bool);
-native!(Player_AttachCameraToPlayerObject, player: struct Player, object: struct PlayerObject, -> bool);
-native!(Player_GetCameraAspectRatio, player: struct Player, -> f32);
-native!(Player_GetCameraFrontVector, player: struct Player, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Player_GetCameraMode, player: struct Player, -> i32);
-native!(Player_GetKeys, player: struct Player, keys: mut i32, updown: mut i32, leftright: mut i32, -> bool);
-native!(Player_GetSurfingVehicle, player: struct Player, -> struct Vehicle);
-native!(Player_GetSurfingObject, player: struct Player, -> struct Object);
-native!(Player_GetTargetPlayer, player: struct Player, -> struct Player);
-native!(Player_GetTargetActor, player: struct Player, -> struct Player);
-native!(Player_IsInVehicle, player: struct Player, target_vehicle: struct Vehicle, -> bool);
-native!(Player_IsInAnyVehicle, player: struct Player, -> bool);
-native!(Player_IsInRangeOfPoint, player: struct Player, range: f32, x: f32, y: f32, z: f32, -> bool);
-native!(Player_PlayCrimeReport, player: struct Player, suspect: struct Player, crime: i32, -> bool);
-native!(Player_RemoveAttachedObject, player: struct Player, index: i32, -> bool);
-native!(Player_SetAttachedObject, player: struct Player, index: i32, model_id: i32, bone: i32, offset_x: f32, offset_y: f32, offset_z: f32, rotation_x: f32, rotation_y: f32, rotation_z: f32, scale_x: f32, scale_y: f32, scale_z: f32, material_color1: u32, material_color2: u32, -> bool);
-native!(Player_GetAttachedObject, player: struct Player, index: i32, model_id: mut i32, bone: mut i32, offset_x: mut f32, offset_y: mut f32, offset_z: mut f32, rotation_x: mut f32, rotation_y: mut f32, rotation_z: mut f32, scale_x: mut f32, scale_y: mut f32, scale_z: mut f32, material_color1: mut i32, material_color2: mut i32, -> bool);
-native!(Player_SetFacingAngle, player: struct Player, angle: f32, -> bool);
-native!(Player_SetMarkerForPlayer, player: struct Player, other: struct Player, color: u32, -> bool);
-native!(Player_GetMarkerForPlayer, player: struct Player, other: struct Player, -> u32);
-native!(Player_AllowTeleport, player: struct Player, allow: bool, -> bool);
-native!(Player_IsTeleportAllowed, player: struct Player, -> bool);
-native!(Player_DisableRemoteVehicleCollisions, player: struct Player, disable: bool, -> bool);
-native!(Player_GetCameraZoom, player: struct Player, -> f32);
-native!(Player_SelectTextDraw, player: struct Player, hover_colour: u32, -> bool);
-native!(Player_CancelSelectTextDraw, player: struct Player, -> bool);
-native!(Player_SendClientCheck, player: struct Player, action_type: i32, address: i32, offset: i32, count: i32, -> bool);
-native!(Player_Spawn, player: struct Player, -> bool);
-native!(Player_GPCI, player: struct Player, gpci: mut str, gpci_len: usize, -> bool);
-native!(Player_IsAdmin, player: struct Player, -> bool);
-native!(Player_Kick, player: struct Player, -> bool);
-native!(Player_ShowGameText, player: struct Player, text: str, time: i32, style: i32, -> bool);
-native!(Player_HideGameText, player: struct Player, style: i32, -> bool);
-native!(Player_HasGameText, player: struct Player, style: i32, -> bool);
-native!(Player_GetGameText, player: struct Player, style: i32, message: mut str, message_len: usize, time: mut i32, remaining: mut i32, -> bool);
-native!(Player_Ban, player: struct Player, -> bool);
-native!(Player_BanEx, player: struct Player, reason: str, -> bool);
-native!(Player_SendDeathMessage, player: struct Player, killer: struct Player, killee: struct Player, weapon: i32, -> bool);
-native!(Player_SendMessageToPlayer, player: struct Player, sender: struct Player, message: str, -> bool);
-native!(Player_GetVersion, player: struct Player, version: mut str, version_len: usize, -> i32);
-native!(Player_GetSkillLevel, player: struct Player, skill: i32, -> i32);
-native!(Player_GetZAim, player: struct Player, -> f32);
-native!(Player_GetSurfingOffsets, player: struct Player, offset_x: mut f32, offset_y: mut f32, offset_z: mut f32, -> bool);
-native!(Player_GetRotationQuat, player: struct Player, x: mut f32, y: mut f32, z: mut f32, w: mut f32, -> bool);
-native!(Player_GetPlayerSpectateID, player: struct Player, -> i32);
-native!(Player_GetSpectateType, player: struct Player, -> i32);
-native!(Player_GetRawIp, player: struct Player, -> u32);
-native!(Player_SetGravity, player: struct Player, gravity: f32, -> bool);
-native!(Player_GetGravity, player: struct Player, -> f32);
-native!(Player_SetAdmin, player: struct Player, set: bool, -> bool);
-native!(Player_IsSpawned, player: struct Player, -> bool);
-native!(Player_IsControllable, player: struct Player, -> bool);
-native!(Player_IsCameraTargetEnabled, player: struct Player, -> bool);
-native!(Player_ToggleGhostMode, player: struct Player, toggle: bool, -> bool);
-native!(Player_GetGhostMode, player: struct Player, -> bool);
-native!(Player_AllowWeapons, player: struct Player, allow: bool, -> bool);
-native!(Player_AreWeaponsAllowed, player: struct Player, -> bool);
-native!(Player_IsPlayerUsingOfficialClient, player: struct Player, -> bool);
-native!(Player_GetAnimationFlags, player: struct Player, -> i32);
-native!(Player_IsInDriveByMode, player: struct Player, -> bool);
-native!(Player_IsCuffed, player: struct Player, -> bool);
-native!(Player_IsInModShop, player: struct Player, -> bool);
-native!(Player_GetSirenState, player: struct Player, -> i32);
-native!(Player_GetLandingGearState, player: struct Player, -> i32);
-native!(Player_GetHydraReactorAngle, player: struct Player, -> u32);
-native!(Player_GetTrainSpeed, player: struct Player, -> f32);
-native!(Player_IsUsingOmp, player: struct Player, -> bool);
-
-// [NEW]: Added Network API for Rust/C FFI
-native!(Player_SendPacket, player: struct Player, data: usize, length: i32, channel: i32, broadcast: bool, -> bool);
-native!(Player_SendRPC, player: struct Player, id: i32, data: usize, length: i32, channel: i32, broadcast: bool, -> bool);
-
+use omprs_macros::native;
+native!(
+    Player_SetSpawnInfo, player : struct Player, team : u8, skin : i32, x : f32, y : f32,
+    z : f32, angle : f32, weapon1 : u8, ammo1 : u32, weapon2 : u8, ammo2 : u32, weapon3 :
+    u8, ammo3 : u32, -> bool
+);
+native!(
+    Player_GetSpawnInfo, player : struct Player, team : mut u8, skin : mut i32, x : mut
+    f32, y : mut f32, z : mut f32, angle : mut f32, weapon1 : mut u8, ammo1 : mut u32,
+    weapon2 : mut u8, ammo2 : mut u32, weapon3 : mut u8, ammo3 : mut u32, -> bool
+);
+native!(
+    Player_GetNetworkStats, player : struct Player, output : mut str, output_len : usize,
+    -> i32
+);
+native!(Player_NetStatsBytesReceived, player : struct Player, -> i32);
+native!(Player_NetStatsBytesSent, player : struct Player, -> i32);
+native!(Player_NetStatsConnectionStatus, player : struct Player, -> i32);
+native!(Player_NetStatsGetConnectedTime, player : struct Player, -> i32);
+native!(
+    Player_NetStatsGetIpPort, player : struct Player, output : mut str, output_len :
+    usize, -> bool
+);
+native!(Player_NetStatsMessagesReceived, player : struct Player, -> i32);
+native!(Player_NetStatsMessagesRecvPerSecond, player : struct Player, -> i32);
+native!(Player_NetStatsMessagesSent, player : struct Player, -> i32);
+native!(Player_NetStatsPacketLossPercent, player : struct Player, -> f32);
+native!(Player_GetCustomSkin, player : struct Player, -> i32);
+native!(Player_GetDialog, player : struct Player, -> i32);
+native!(
+    Player_GetDialogData, player : struct Player, dialogid : mut i32, style : mut i32,
+    title : mut str, title_len : usize, body : mut str, body_len : usize, button1 : mut
+    str, button1_len : usize, button2 : mut str, button2_len : usize, -> bool
+);
+native!(Player_GetMenu, player : struct Player, -> struct Menu);
+native!(Player_GetSurfingPlayerObject, player : struct Player, -> struct Player);
+native!(Player_GetCameraTargetPlayerObject, player : struct Player, -> struct Player);
+native!(Player_FromID, player_id : i32, -> struct Player);
+native!(Player_GetID, player : struct Player, -> i32);
+native!(
+    Player_SendClientMessage, player : struct Player, color : u32, text : str, -> bool
+);
+native!(Player_SetCameraPos, player : struct Player, x : f32, y : f32, z : f32, -> bool);
+native!(Player_SetDrunkLevel, player : struct Player, level : i32, -> bool);
+native!(Player_SetInterior, player : struct Player, interior : i32, -> bool);
+native!(Player_SetWantedLevel, player : struct Player, level : i32, -> bool);
+native!(Player_SetWeather, player : struct Player, weather : i32, -> bool);
+native!(Player_GetWeather, player : struct Player, -> i32);
+native!(Player_SetSkin, player : struct Player, skin : i32, -> bool);
+native!(Player_SetShopName, player : struct Player, name : str, -> bool);
+native!(Player_GiveMoney, player : struct Player, amount : i32, -> bool);
+native!(
+    Player_SetCameraLookAt, player : struct Player, x : f32, y : f32, z : f32, cut_type :
+    i32, -> bool
+);
+native!(Player_SetCameraBehind, player : struct Player, -> bool);
+native!(
+    Player_CreateExplosion, player : struct Player, x : f32, y : f32, z : f32,
+    explosion_type : i32, radius : f32, -> bool
+);
+native!(
+    Player_PlayAudioStream, player : struct Player, url : str, x : f32, y : f32, z : f32,
+    distance : f32, use_pos : bool, -> bool
+);
+native!(Player_StopAudioStream, player : struct Player, -> bool);
+native!(Player_ToggleWidescreen, player : struct Player, enable : bool, -> bool);
+native!(Player_IsWidescreenToggled, player : struct Player, -> bool);
+native!(Player_SetHealth, player : struct Player, health : f32, -> bool);
+native!(Player_GetHealth, player : struct Player, -> f32);
+native!(Player_SetArmor, player : struct Player, armor : f32, -> bool);
+native!(Player_GetArmor, player : struct Player, -> f32);
+native!(Player_SetTeam, player : struct Player, team : i32, -> bool);
+native!(Player_GetTeam, player : struct Player, -> i32);
+native!(Player_SetScore, player : struct Player, score : i32, -> bool);
+native!(Player_GetScore, player : struct Player, -> i32);
+native!(Player_GetSkin, player : struct Player, -> i32);
+native!(Player_SetColor, player : struct Player, color : u32, -> bool);
+native!(Player_GetColor, player : struct Player, -> u32);
+native!(Player_GetDefaultColor, player : struct Player, -> u32);
+native!(Player_GetDrunkLevel, player : struct Player, -> i32);
+native!(Player_GiveWeapon, player : struct Player, weapon : i32, ammo : i32, -> bool);
+native!(Player_RemoveWeapon, player : struct Player, weapon : i32, -> bool);
+native!(Player_GetMoney, player : struct Player, -> i32);
+native!(Player_ResetMoney, player : struct Player, -> bool);
+native!(Player_SetName, player : struct Player, name : str, -> i32);
+native!(
+    Player_GetName, player : struct Player, name : mut str, name_len : usize, -> i32
+);
+native!(Player_GetState, player : struct Player, -> i32);
+native!(Player_GetPing, player : struct Player, -> i32);
+native!(Player_GetWeapon, player : struct Player, -> i32);
+native!(Player_SetTime, player : struct Player, hour : i32, minute : i32, -> bool);
+native!(
+    Player_GetTime, player : struct Player, hour : mut i32, minute : mut i32, -> bool
+);
+native!(Player_ToggleClock, player : struct Player, enable : bool, -> bool);
+native!(Player_HasClock, player : struct Player, -> bool);
+native!(Player_ForceClassSelection, player : struct Player, -> bool);
+native!(Player_GetWantedLevel, player : struct Player, -> i32);
+native!(Player_SetFightingStyle, player : struct Player, style : i32, -> bool);
+native!(Player_GetFightingStyle, player : struct Player, -> i32);
+native!(Player_SetVelocity, player : struct Player, x : f32, y : f32, z : f32, -> bool);
+native!(
+    Player_GetVelocity, player : struct Player, x : mut f32, y : mut f32, z : mut f32, ->
+    bool
+);
+native!(
+    Player_GetCameraPos, player : struct Player, x : mut f32, y : mut f32, z : mut f32,
+    -> bool
+);
+native!(
+    Player_GetDistanceFromPoint, player : struct Player, x : f32, y : f32, z : f32, ->
+    f32
+);
+native!(Player_GetInterior, player : struct Player, -> i32);
+native!(Player_SetPos, player : struct Player, x : f32, y : f32, z : f32, -> bool);
+native!(
+    Player_GetPos, player : struct Player, x : mut f32, y : mut f32, z : mut f32, -> bool
+);
+native!(Player_GetVirtualWorld, player : struct Player, -> i32);
+native!(Player_IsNPC, player : struct Player, -> bool);
+native!(Player_IsStreamedIn, player : struct Player, other : struct Player, -> bool);
+native!(
+    Player_PlayGameSound, player : struct Player, sound : i32, x : f32, y : f32, z : f32,
+    -> bool
+);
+native!(
+    Player_SpectatePlayer, player : struct Player, target : struct Player, mode : i32, ->
+    bool
+);
+native!(
+    Player_SpectateVehicle, player : struct Player, target : struct Vehicle, mode : i32,
+    -> bool
+);
+native!(Player_SetVirtualWorld, player : struct Player, vw : i32, -> bool);
+native!(
+    Player_SetWorldBounds, player : struct Player, x_max : f32, x_min : f32, y_max : f32,
+    y_min : f32, -> bool
+);
+native!(Player_ClearWorldBounds, player : struct Player, -> bool);
+native!(
+    Player_GetWorldBounds, player : struct Player, xmax : mut f32, xmin : mut f32, ymax :
+    mut f32, ymin : mut f32, -> bool
+);
+native!(Player_ClearAnimations, player : struct Player, sync_type : i32, -> bool);
+native!(
+    Player_GetLastShotVectors, player : struct Player, origin_x : mut f32, origin_y : mut
+    f32, origin_z : mut f32, hit_x : mut f32, hit_y : mut f32, hit_z : mut f32, -> bool
+);
+native!(Player_GetCameraTargetPlayer, player : struct Player, -> struct Player);
+native!(Player_GetCameraTargetActor, player : struct Player, -> struct Actor);
+native!(Player_GetCameraTargetObject, player : struct Player, -> struct Object);
+native!(Player_GetCameraTargetVehicle, player : struct Player, -> struct Vehicle);
+native!(
+    Player_PutInVehicle, player : struct Player, vehicle : struct Vehicle, seat : i32, ->
+    bool
+);
+native!(
+    Player_RemoveBuilding, player : struct Player, model : i32, x : f32, y : f32, z :
+    f32, radius : f32, -> bool
+);
+native!(Player_GetBuildingsRemoved, player : struct Player, -> i32);
+native!(Player_RemoveFromVehicle, player : struct Player, force : bool, -> bool);
+native!(Player_RemoveMapIcon, player : struct Player, icon : i32, -> bool);
+native!(
+    Player_SetMapIcon, player : struct Player, icon_id : i32, x : f32, y : f32, z : f32,
+    icon_type : i32, color : u32, style : i32, -> bool
+);
+native!(Player_ResetWeapons, player : struct Player, -> bool);
+native!(Player_SetAmmo, player : struct Player, id : u8, ammo : u32, -> bool);
+native!(Player_SetArmedWeapon, player : struct Player, weapon : u8, -> bool);
+native!(
+    Player_SetChatBubble, player : struct Player, text : str, color : u32, drawdistance :
+    f32, expiretime : i32, -> bool
+);
+native!(Player_SetPosFindZ, player : struct Player, x : f32, y : f32, z : f32, -> bool);
+native!(Player_SetSkillLevel, player : struct Player, weapon : u8, level : i32, -> bool);
+native!(Player_SetSpecialAction, player : struct Player, action : u32, -> bool);
+native!(
+    Player_ShowNameTagForPlayer, player : struct Player, other : struct Player, enable :
+    bool, -> bool
+);
+native!(Player_ToggleControllable, player : struct Player, enable : bool, -> bool);
+native!(Player_ToggleSpectating, player : struct Player, enable : bool, -> bool);
+native!(
+    Player_ApplyAnimation, player : struct Player, animlib : str, animname : str, delta :
+    f32, anim_loop : bool, lock_x : bool, lock_y : bool, freeze : bool, time : u32, sync
+    : i32, -> bool
+);
+native!(
+    Player_GetAnimationName, index : i32, lib : mut str, lib_len : usize, name : mut str,
+    name_len : usize, -> bool
+);
+native!(Player_EditAttachedObject, player : struct Player, index : i32, -> bool);
+native!(Player_EnableCameraTarget, player : struct Player, enable : bool, -> bool);
+native!(Player_EnableStuntBonus, player : struct Player, enable : bool, -> bool);
+native!(Player_GetPlayerAmmo, player : struct Player, -> i32);
+native!(Player_GetAnimationIndex, player : struct Player, -> i32);
+native!(Player_GetFacingAngle, player : struct Player, -> f32);
+native!(Player_GetIp, player : struct Player, ip : mut str, ip_len : usize, -> i32);
+native!(Player_GetSpecialAction, player : struct Player, -> i32);
+native!(Player_GetVehicleID, player : struct Player, -> i32);
+native!(Player_GetVehicleSeat, player : struct Player, -> i32);
+native!(
+    Player_GetWeaponData, player : struct Player, slot : i32, weaponid : mut i32, ammo :
+    mut i32, -> bool
+);
+native!(Player_GetWeaponState, player : struct Player, -> i32);
+native!(
+    Player_InterpolateCameraPos, player : struct Player, from_x : f32, from_y : f32,
+    from_z : f32, to_x : f32, to_y : f32, to_z : f32, time : i32, cut : i32, -> bool
+);
+native!(
+    Player_InterpolateCameraLookAt, player : struct Player, from_x : f32, from_y : f32,
+    from_z : f32, to_x : f32, to_y : f32, to_z : f32, time : i32, cut : i32, -> bool
+);
+native!(
+    Player_IsPlayerAttachedObjectSlotUsed, player : struct Player, index : i32, -> bool
+);
+native!(
+    Player_AttachCameraToObject, player : struct Player, object : struct Object, -> bool
+);
+native!(
+    Player_AttachCameraToPlayerObject, player : struct Player, object : struct
+    PlayerObject, -> bool
+);
+native!(Player_GetCameraAspectRatio, player : struct Player, -> f32);
+native!(
+    Player_GetCameraFrontVector, player : struct Player, x : mut f32, y : mut f32, z :
+    mut f32, -> bool
+);
+native!(Player_GetCameraMode, player : struct Player, -> i32);
+native!(
+    Player_GetKeys, player : struct Player, keys : mut i32, updown : mut i32, leftright :
+    mut i32, -> bool
+);
+native!(Player_GetSurfingVehicle, player : struct Player, -> struct Vehicle);
+native!(Player_GetSurfingObject, player : struct Player, -> struct Object);
+native!(Player_GetTargetPlayer, player : struct Player, -> struct Player);
+native!(Player_GetTargetActor, player : struct Player, -> struct Player);
+native!(
+    Player_IsInVehicle, player : struct Player, target_vehicle : struct Vehicle, -> bool
+);
+native!(Player_IsInAnyVehicle, player : struct Player, -> bool);
+native!(
+    Player_IsInRangeOfPoint, player : struct Player, range : f32, x : f32, y : f32, z :
+    f32, -> bool
+);
+native!(
+    Player_PlayCrimeReport, player : struct Player, suspect : struct Player, crime : i32,
+    -> bool
+);
+native!(Player_RemoveAttachedObject, player : struct Player, index : i32, -> bool);
+native!(
+    Player_SetAttachedObject, player : struct Player, index : i32, model_id : i32, bone :
+    i32, offset_x : f32, offset_y : f32, offset_z : f32, rotation_x : f32, rotation_y :
+    f32, rotation_z : f32, scale_x : f32, scale_y : f32, scale_z : f32, material_color1 :
+    u32, material_color2 : u32, -> bool
+);
+native!(
+    Player_GetAttachedObject, player : struct Player, index : i32, model_id : mut i32,
+    bone : mut i32, offset_x : mut f32, offset_y : mut f32, offset_z : mut f32,
+    rotation_x : mut f32, rotation_y : mut f32, rotation_z : mut f32, scale_x : mut f32,
+    scale_y : mut f32, scale_z : mut f32, material_color1 : mut i32, material_color2 :
+    mut i32, -> bool
+);
+native!(Player_SetFacingAngle, player : struct Player, angle : f32, -> bool);
+native!(
+    Player_SetMarkerForPlayer, player : struct Player, other : struct Player, color :
+    u32, -> bool
+);
+native!(
+    Player_GetMarkerForPlayer, player : struct Player, other : struct Player, -> u32
+);
+native!(Player_AllowTeleport, player : struct Player, allow : bool, -> bool);
+native!(Player_IsTeleportAllowed, player : struct Player, -> bool);
+native!(
+    Player_DisableRemoteVehicleCollisions, player : struct Player, disable : bool, ->
+    bool
+);
+native!(Player_GetCameraZoom, player : struct Player, -> f32);
+native!(Player_SelectTextDraw, player : struct Player, hover_colour : u32, -> bool);
+native!(Player_CancelSelectTextDraw, player : struct Player, -> bool);
+native!(
+    Player_SendClientCheck, player : struct Player, action_type : i32, address : i32,
+    offset : i32, count : i32, -> bool
+);
+native!(Player_Spawn, player : struct Player, -> bool);
+native!(Player_GPCI, player : struct Player, gpci : mut str, gpci_len : usize, -> bool);
+native!(Player_IsAdmin, player : struct Player, -> bool);
+native!(Player_Kick, player : struct Player, -> bool);
+native!(
+    Player_ShowGameText, player : struct Player, text : str, time : i32, style : i32, ->
+    bool
+);
+native!(Player_HideGameText, player : struct Player, style : i32, -> bool);
+native!(Player_HasGameText, player : struct Player, style : i32, -> bool);
+native!(
+    Player_GetGameText, player : struct Player, style : i32, message : mut str,
+    message_len : usize, time : mut i32, remaining : mut i32, -> bool
+);
+native!(Player_Ban, player : struct Player, -> bool);
+native!(Player_BanEx, player : struct Player, reason : str, -> bool);
+native!(
+    Player_SendDeathMessage, player : struct Player, killer : struct Player, killee :
+    struct Player, weapon : i32, -> bool
+);
+native!(
+    Player_SendMessageToPlayer, player : struct Player, sender : struct Player, message :
+    str, -> bool
+);
+native!(
+    Player_GetVersion, player : struct Player, version : mut str, version_len : usize, ->
+    i32
+);
+native!(Player_GetSkillLevel, player : struct Player, skill : i32, -> i32);
+native!(Player_GetZAim, player : struct Player, -> f32);
+native!(
+    Player_GetSurfingOffsets, player : struct Player, offset_x : mut f32, offset_y : mut
+    f32, offset_z : mut f32, -> bool
+);
+native!(
+    Player_GetRotationQuat, player : struct Player, x : mut f32, y : mut f32, z : mut
+    f32, w : mut f32, -> bool
+);
+native!(Player_GetPlayerSpectateID, player : struct Player, -> i32);
+native!(Player_GetSpectateType, player : struct Player, -> i32);
+native!(Player_GetRawIp, player : struct Player, -> u32);
+native!(Player_SetGravity, player : struct Player, gravity : f32, -> bool);
+native!(Player_GetGravity, player : struct Player, -> f32);
+native!(Player_SetAdmin, player : struct Player, set : bool, -> bool);
+native!(Player_IsSpawned, player : struct Player, -> bool);
+native!(Player_IsControllable, player : struct Player, -> bool);
+native!(Player_IsCameraTargetEnabled, player : struct Player, -> bool);
+native!(Player_ToggleGhostMode, player : struct Player, toggle : bool, -> bool);
+native!(Player_GetGhostMode, player : struct Player, -> bool);
+native!(Player_AllowWeapons, player : struct Player, allow : bool, -> bool);
+native!(Player_AreWeaponsAllowed, player : struct Player, -> bool);
+native!(Player_IsPlayerUsingOfficialClient, player : struct Player, -> bool);
+native!(Player_GetAnimationFlags, player : struct Player, -> i32);
+native!(Player_IsInDriveByMode, player : struct Player, -> bool);
+native!(Player_IsCuffed, player : struct Player, -> bool);
+native!(Player_IsInModShop, player : struct Player, -> bool);
+native!(Player_GetSirenState, player : struct Player, -> i32);
+native!(Player_GetLandingGearState, player : struct Player, -> i32);
+native!(Player_GetHydraReactorAngle, player : struct Player, -> u32);
+native!(Player_GetTrainSpeed, player : struct Player, -> f32);
+native!(Player_IsUsingOmp, player : struct Player, -> bool);
+native!(
+    Player_SendPacket, player : struct Player, data : usize, length : i32, channel : i32,
+    broadcast : bool, -> bool
+);
+native!(
+    Player_SendRPC, player : struct Player, id : i32, data : usize, length : i32, channel
+    : i32, broadcast : bool, -> bool
+);
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Player_SetSpawnInfo);

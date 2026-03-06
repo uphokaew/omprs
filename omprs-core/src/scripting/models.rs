@@ -1,8 +1,6 @@
 pub mod events;
 pub mod functions;
-
 pub use functions::load_functions;
-
 /// ประเภทของไฟล์โมเดลที่ต้องการให้ไคลเอนต์โหลด (Model Download Type)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]

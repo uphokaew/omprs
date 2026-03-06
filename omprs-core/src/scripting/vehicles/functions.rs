@@ -1,92 +1,173 @@
-use omprs_macros::native;
-
-use crate::players::Player;
-
 use super::Vehicle;
-
-native!(Vehicle_Create, model_id: i32, x: f32, y: f32, z: f32, rotation: f32, color1: i32, color2: i32, respawn_delay: i32, add_siren: bool, id: mut i32, -> struct Vehicle);
-native!(Vehicle_Destroy, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_FromID, vehicle_id: i32, -> struct Vehicle);
-native!(Vehicle_GetID, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetMaxPassengerSeats, model_id: i32, -> i32);
-native!(Vehicle_IsStreamedIn, vehicle: struct Vehicle, player: struct Player, -> bool);
-native!(Vehicle_GetPos, vehicle: struct Vehicle, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Vehicle_SetPos, vehicle: struct Vehicle, x: f32, y: f32, z: f32, -> bool);
-native!(Vehicle_GetZAngle, vehicle: struct Vehicle, -> f32);
-native!(Vehicle_GetRotationQuat, vehicle: struct Vehicle, w: mut f32, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Vehicle_GetDistanceFromPoint, vehicle: struct Vehicle, x: f32, y: f32, z: f32, -> f32);
-native!(Vehicle_SetZAngle, vehicle: struct Vehicle, angle: f32, -> bool);
-native!(Vehicle_SetParamsForPlayer, vehicle: struct Vehicle, player: struct Player, objective: i32, doors: i32, -> bool);
+use crate::players::Player;
+use omprs_macros::native;
+native!(
+    Vehicle_Create, model_id : i32, x : f32, y : f32, z : f32, rotation : f32, color1 :
+    i32, color2 : i32, respawn_delay : i32, add_siren : bool, id : mut i32, -> struct
+    Vehicle
+);
+native!(Vehicle_Destroy, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_FromID, vehicle_id : i32, -> struct Vehicle);
+native!(Vehicle_GetID, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_GetMaxPassengerSeats, model_id : i32, -> i32);
+native!(Vehicle_IsStreamedIn, vehicle : struct Vehicle, player : struct Player, -> bool);
+native!(
+    Vehicle_GetPos, vehicle : struct Vehicle, x : mut f32, y : mut f32, z : mut f32, ->
+    bool
+);
+native!(Vehicle_SetPos, vehicle : struct Vehicle, x : f32, y : f32, z : f32, -> bool);
+native!(Vehicle_GetZAngle, vehicle : struct Vehicle, -> f32);
+native!(
+    Vehicle_GetRotationQuat, vehicle : struct Vehicle, w : mut f32, x : mut f32, y : mut
+    f32, z : mut f32, -> bool
+);
+native!(
+    Vehicle_GetDistanceFromPoint, vehicle : struct Vehicle, x : f32, y : f32, z : f32, ->
+    f32
+);
+native!(Vehicle_SetZAngle, vehicle : struct Vehicle, angle : f32, -> bool);
+native!(
+    Vehicle_SetParamsForPlayer, vehicle : struct Vehicle, player : struct Player,
+    objective : i32, doors : i32, -> bool
+);
 native!(Vehicle_UseManualEngineAndLights, -> bool);
-native!(Vehicle_SetParamsEx, vehicle: struct Vehicle, engine: i32, lights: i32, alarm: i32, doors: i32, bonnet: i32, boot: i32, objective: i32, -> bool);
-native!(Vehicle_GetParamsEx, vehicle: struct Vehicle, engine: mut i8, lights: mut i8, alarm: mut i8, doors: mut i8, bonnet: mut i8, boot: mut i8, objective: mut i8, -> bool);
-native!(Vehicle_GetParamsSirenState, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_SetParamsCarDoors, vehicle: struct Vehicle, front_left: i32, front_right: i32, rear_left: i32, rear_right: i32, -> bool);
-native!(Vehicle_GetParamsCarDoors, vehicle: struct Vehicle, front_left: mut i32, front_right: mut i32, rear_left: mut i32, rear_right: mut i32, -> bool);
-native!(Vehicle_SetParamsCarWindows, vehicle: struct Vehicle, front_left: i32, front_right: i32, rear_left: i32, rear_right: i32, -> bool);
-native!(Vehicle_GetParamsCarWindows, vehicle: struct Vehicle, front_left: mut i32, front_right: mut i32, rear_left: mut i32, rear_right: mut i32, -> bool);
-native!(Vehicle_SetToRespawn, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_LinkToInterior, vehicle: struct Vehicle, interior_id: i32, -> bool);
-native!(Vehicle_AddComponent, vehicle: struct Vehicle, component_id: i32, -> bool);
-native!(Vehicle_RemoveComponent, vehicle: struct Vehicle, component_id: i32, -> bool);
-native!(Vehicle_ChangeColor, vehicle: struct Vehicle, color1: i32, color2: i32, -> bool);
-native!(Vehicle_ChangePaintjob, vehicle: struct Vehicle, paintjob_id: i32, -> bool);
-native!(Vehicle_SetHealth, vehicle: struct Vehicle, health: f32, -> bool);
-native!(Vehicle_GetHealth, vehicle: struct Vehicle, -> f32);
-native!(Vehicle_AttachTrailer, trailer: struct Vehicle, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_DetachTrailer, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_IsTrailerAttached, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_GetTrailer, vehicle: struct Vehicle, -> struct Vehicle);
-native!(Vehicle_SetNumberPlate, vehicle: struct Vehicle, number_plate: str, -> bool);
-native!(Vehicle_GetModel, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetComponentInSlot, vehicle: struct Vehicle, slot: i32, -> i32);
-native!(Vehicle_GetComponentType, component_id: i32, -> i32);
-native!(Vehicle_CanHaveComponent, model_id: i32, component_id: i32, -> bool);
-native!(Vehicle_GetRandomColorPair, model_id: i32, color1: mut i32, color2: mut i32, color3: mut i32, color4: mut i32, -> bool);
-native!(Vehicle_ColorIndexToColor, color_index: i32, alpha: i32, -> i32);
-native!(Vehicle_Repair, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_GetVelocity, vehicle: struct Vehicle, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Vehicle_SetVelocity, vehicle: struct Vehicle, x: f32, y: f32, z: f32, -> bool);
-native!(Vehicle_SetAngularVelocity, vehicle: struct Vehicle, x: f32, y: f32, z: f32, -> bool);
-native!(Vehicle_GetDamageStatus, vehicle: struct Vehicle, panels: mut i32, doors: mut i32, lights: mut i32, tires: mut i32, -> bool);
-native!(Vehicle_UpdateDamageStatus, vehicle: struct Vehicle, panels: i32, doors: i32, lights: i32, tires: i32, -> bool);
-native!(Vehicle_GetModelInfo, vehiclemodel: i32, infotype: i32, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(Vehicle_SetVirtualWorld, vehicle: struct Vehicle, virtual_world: i32, -> bool);
-native!(Vehicle_GetVirtualWorld, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetLandingGearState, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_IsValid, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_AddStatic, model_id: i32, x: f32, y: f32, z: f32, angle: f32, color1: i32, color2: i32, id: mut i32, -> struct Vehicle);
-native!(Vehicle_AddStaticEx, model_id: i32, x: f32, y: f32, z: f32, angle: f32, color1: i32, color2: i32, respawn_delay: i32, add_siren: bool, id: mut i32, -> struct Vehicle);
+native!(
+    Vehicle_SetParamsEx, vehicle : struct Vehicle, engine : i32, lights : i32, alarm :
+    i32, doors : i32, bonnet : i32, boot : i32, objective : i32, -> bool
+);
+native!(
+    Vehicle_GetParamsEx, vehicle : struct Vehicle, engine : mut i8, lights : mut i8,
+    alarm : mut i8, doors : mut i8, bonnet : mut i8, boot : mut i8, objective : mut i8,
+    -> bool
+);
+native!(Vehicle_GetParamsSirenState, vehicle : struct Vehicle, -> i32);
+native!(
+    Vehicle_SetParamsCarDoors, vehicle : struct Vehicle, front_left : i32, front_right :
+    i32, rear_left : i32, rear_right : i32, -> bool
+);
+native!(
+    Vehicle_GetParamsCarDoors, vehicle : struct Vehicle, front_left : mut i32,
+    front_right : mut i32, rear_left : mut i32, rear_right : mut i32, -> bool
+);
+native!(
+    Vehicle_SetParamsCarWindows, vehicle : struct Vehicle, front_left : i32, front_right
+    : i32, rear_left : i32, rear_right : i32, -> bool
+);
+native!(
+    Vehicle_GetParamsCarWindows, vehicle : struct Vehicle, front_left : mut i32,
+    front_right : mut i32, rear_left : mut i32, rear_right : mut i32, -> bool
+);
+native!(Vehicle_SetToRespawn, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_LinkToInterior, vehicle : struct Vehicle, interior_id : i32, -> bool);
+native!(Vehicle_AddComponent, vehicle : struct Vehicle, component_id : i32, -> bool);
+native!(Vehicle_RemoveComponent, vehicle : struct Vehicle, component_id : i32, -> bool);
+native!(
+    Vehicle_ChangeColor, vehicle : struct Vehicle, color1 : i32, color2 : i32, -> bool
+);
+native!(Vehicle_ChangePaintjob, vehicle : struct Vehicle, paintjob_id : i32, -> bool);
+native!(Vehicle_SetHealth, vehicle : struct Vehicle, health : f32, -> bool);
+native!(Vehicle_GetHealth, vehicle : struct Vehicle, -> f32);
+native!(
+    Vehicle_AttachTrailer, trailer : struct Vehicle, vehicle : struct Vehicle, -> bool
+);
+native!(Vehicle_DetachTrailer, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_IsTrailerAttached, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_GetTrailer, vehicle : struct Vehicle, -> struct Vehicle);
+native!(Vehicle_SetNumberPlate, vehicle : struct Vehicle, number_plate : str, -> bool);
+native!(Vehicle_GetModel, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_GetComponentInSlot, vehicle : struct Vehicle, slot : i32, -> i32);
+native!(Vehicle_GetComponentType, component_id : i32, -> i32);
+native!(Vehicle_CanHaveComponent, model_id : i32, component_id : i32, -> bool);
+native!(
+    Vehicle_GetRandomColorPair, model_id : i32, color1 : mut i32, color2 : mut i32,
+    color3 : mut i32, color4 : mut i32, -> bool
+);
+native!(Vehicle_ColorIndexToColor, color_index : i32, alpha : i32, -> i32);
+native!(Vehicle_Repair, vehicle : struct Vehicle, -> bool);
+native!(
+    Vehicle_GetVelocity, vehicle : struct Vehicle, x : mut f32, y : mut f32, z : mut f32,
+    -> bool
+);
+native!(
+    Vehicle_SetVelocity, vehicle : struct Vehicle, x : f32, y : f32, z : f32, -> bool
+);
+native!(
+    Vehicle_SetAngularVelocity, vehicle : struct Vehicle, x : f32, y : f32, z : f32, ->
+    bool
+);
+native!(
+    Vehicle_GetDamageStatus, vehicle : struct Vehicle, panels : mut i32, doors : mut i32,
+    lights : mut i32, tires : mut i32, -> bool
+);
+native!(
+    Vehicle_UpdateDamageStatus, vehicle : struct Vehicle, panels : i32, doors : i32,
+    lights : i32, tires : i32, -> bool
+);
+native!(
+    Vehicle_GetModelInfo, vehiclemodel : i32, infotype : i32, x : mut f32, y : mut f32, z
+    : mut f32, -> bool
+);
+native!(Vehicle_SetVirtualWorld, vehicle : struct Vehicle, virtual_world : i32, -> bool);
+native!(Vehicle_GetVirtualWorld, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_GetLandingGearState, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_IsValid, vehicle : struct Vehicle, -> bool);
+native!(
+    Vehicle_AddStatic, model_id : i32, x : f32, y : f32, z : f32, angle : f32, color1 :
+    i32, color2 : i32, id : mut i32, -> struct Vehicle
+);
+native!(
+    Vehicle_AddStaticEx, model_id : i32, x : f32, y : f32, z : f32, angle : f32, color1 :
+    i32, color2 : i32, respawn_delay : i32, add_siren : bool, id : mut i32, -> struct
+    Vehicle
+);
 native!(Vehicle_EnableFriendlyFire, -> bool);
-native!(Vehicle_GetSpawnInfo, vehicle: struct Vehicle, x: mut f32, y: mut f32, z: mut f32, rotation: mut f32, color1: mut i32, color2: mut i32, -> bool);
-native!(Vehicle_SetSpawnInfo, vehicle: struct Vehicle, model_id: i32, x: f32, y: f32, z: f32, rotation: f32, color1: i32, color2: i32, respawn_time: i32, interior: i32, -> bool);
-native!(Vehicle_GetModelCount, model_id: i32, -> i32);
+native!(
+    Vehicle_GetSpawnInfo, vehicle : struct Vehicle, x : mut f32, y : mut f32, z : mut
+    f32, rotation : mut f32, color1 : mut i32, color2 : mut i32, -> bool
+);
+native!(
+    Vehicle_SetSpawnInfo, vehicle : struct Vehicle, model_id : i32, x : f32, y : f32, z :
+    f32, rotation : f32, color1 : i32, color2 : i32, respawn_time : i32, interior : i32,
+    -> bool
+);
+native!(Vehicle_GetModelCount, model_id : i32, -> i32);
 native!(Vehicle_GetModelsUsed, -> i32);
-native!(Vehicle_GetPaintjob, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetColor, vehicle: struct Vehicle, color1: mut i32, color2: mut i32, -> bool);
-native!(Vehicle_GetInterior, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetNumberPlate, vehicle: struct Vehicle, number_plate: mut str, number_plate_len: usize, -> bool);
-native!(Vehicle_SetRespawnDelay, vehicle: struct Vehicle, respawn_delay: i32, -> bool);
-native!(Vehicle_GetRespawnDelay, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetCab, vehicle: struct Vehicle, -> struct Vehicle);
-native!(Vehicle_GetTower, vehicle: struct Vehicle, -> struct Vehicle);
-native!(Vehicle_GetOccupiedTick, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetRespawnTick, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_HasBeenOccupied, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_IsOccupied, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_IsDead, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_SetParamsSirenState, vehicle: struct Vehicle, siren_state: bool, -> bool);
-native!(Vehicle_ToggleSirenEnabled, vehicle: struct Vehicle, status: bool, -> bool);
-native!(Vehicle_IsSirenEnabled, vehicle: struct Vehicle, -> bool);
-native!(Vehicle_GetLastDriver, vehicle: struct Vehicle, -> struct Player);
-native!(Vehicle_GetDriver, vehicle: struct Vehicle, -> struct Player);
-native!(Vehicle_GetSirenState, vehicle: struct Vehicle, -> i32);
-native!(Vehicle_GetHydraReactorAngle, vehicle: struct Vehicle, -> u32);
-native!(Vehicle_GetTrainSpeed, vehicle: struct Vehicle, -> f32);
-native!(Vehicle_GetMatrix, vehicle: struct Vehicle, right_x: mut f32, right_y: mut f32, right_z: mut f32, up_x: mut f32, up_y: mut f32, up_z: mut f32, at_x: mut f32, at_y: mut f32, at_z: mut f32, -> bool);
-native!(Vehicle_GetOccupant, vehicle: struct Vehicle, seat: i32, -> struct Player);
-native!(Vehicle_CountOccupants, vehicle: struct Vehicle, -> i32);
-
+native!(Vehicle_GetPaintjob, vehicle : struct Vehicle, -> i32);
+native!(
+    Vehicle_GetColor, vehicle : struct Vehicle, color1 : mut i32, color2 : mut i32, ->
+    bool
+);
+native!(Vehicle_GetInterior, vehicle : struct Vehicle, -> i32);
+native!(
+    Vehicle_GetNumberPlate, vehicle : struct Vehicle, number_plate : mut str,
+    number_plate_len : usize, -> bool
+);
+native!(Vehicle_SetRespawnDelay, vehicle : struct Vehicle, respawn_delay : i32, -> bool);
+native!(Vehicle_GetRespawnDelay, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_GetCab, vehicle : struct Vehicle, -> struct Vehicle);
+native!(Vehicle_GetTower, vehicle : struct Vehicle, -> struct Vehicle);
+native!(Vehicle_GetOccupiedTick, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_GetRespawnTick, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_HasBeenOccupied, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_IsOccupied, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_IsDead, vehicle : struct Vehicle, -> bool);
+native!(
+    Vehicle_SetParamsSirenState, vehicle : struct Vehicle, siren_state : bool, -> bool
+);
+native!(Vehicle_ToggleSirenEnabled, vehicle : struct Vehicle, status : bool, -> bool);
+native!(Vehicle_IsSirenEnabled, vehicle : struct Vehicle, -> bool);
+native!(Vehicle_GetLastDriver, vehicle : struct Vehicle, -> struct Player);
+native!(Vehicle_GetDriver, vehicle : struct Vehicle, -> struct Player);
+native!(Vehicle_GetSirenState, vehicle : struct Vehicle, -> i32);
+native!(Vehicle_GetHydraReactorAngle, vehicle : struct Vehicle, -> u32);
+native!(Vehicle_GetTrainSpeed, vehicle : struct Vehicle, -> f32);
+native!(
+    Vehicle_GetMatrix, vehicle : struct Vehicle, right_x : mut f32, right_y : mut f32,
+    right_z : mut f32, up_x : mut f32, up_y : mut f32, up_z : mut f32, at_x : mut f32,
+    at_y : mut f32, at_z : mut f32, -> bool
+);
+native!(Vehicle_GetOccupant, vehicle : struct Vehicle, seat : i32, -> struct Player);
+native!(Vehicle_CountOccupants, vehicle : struct Vehicle, -> i32);
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Vehicle_Create);

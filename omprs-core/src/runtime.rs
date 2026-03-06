@@ -1,72 +1,76 @@
 //! ตัวควบคุมวงจรเวลาและคิวสถานะ (Runtime & Execution)
 //!
 //! แกนหลักของโปรเจกต์ที่ผูกติด Events ทั้งหมดเอาไว้ด้วยกันผ่าน `RefCell<Vec<OMPRSModule>>`
-//! นอกจากนี้ยังใช้รับรองความปลอดภัยในการสับเปลี่ยน State แบบสอดแทรกล่วงหน้า
+//! นอกจากนี้ยังใช้รับรองความปลอดภัยในการสับเปลี่ยน State แบบสอดแทรกจากภายนอก
 //! ของฝั่ง C++ (API Queue)
 
 use crate::events::Events;
+use crossbeam_channel::{Receiver, Sender, unbounded};
 use std::{
-    cell::{RefCell, RefMut},
+    cell::{Cell, RefCell},
     rc::Rc,
-    sync::{Mutex, OnceLock, mpsc},
 };
 
+use tokio::sync::OnceCell;
+
 type OMPRSModule = Rc<RefCell<dyn Events + 'static>>;
-
 type AsyncCallback = Box<dyn FnOnce() + Send + 'static>;
-
-type AsyncQueueChannels = (
-    Mutex<mpsc::Sender<AsyncCallback>>,
-    Mutex<mpsc::Receiver<AsyncCallback>>,
-);
+type AsyncQueueChannels = (Sender<AsyncCallback>, Receiver<AsyncCallback>);
 
 /// คิวเก็บ Closure ฟังก์ชันที่ถูกส่งมาจาก Thread ภายนอก (อาทิ Async Runtime)
-pub static ASYNC_QUEUE: OnceLock<AsyncQueueChannels> = OnceLock::new();
+pub static ASYNC_QUEUE: OnceCell<AsyncQueueChannels> = OnceCell::const_new();
 
 /// เตรียม Channel `ASYNC_QUEUE` สำหรับใช้งาน
 pub fn init_async_queue() {
-    ASYNC_QUEUE.get_or_init(|| {
-        let (tx, rx) = mpsc::channel();
-        (Mutex::new(tx), Mutex::new(rx))
-    });
+    if ASYNC_QUEUE.get().is_none() {
+        let (tx, rx) = unbounded();
+        let _ = ASYNC_QUEUE.set((tx, rx));
+    }
 }
 
 thread_local! {
     /// Runtime global object that implements all the callbacks and gamemode data
     pub static Runtime: RefCell<Vec<OMPRSModule>> = RefCell::new(Vec::new());
-
     pub static API_QUEUE: RefCell<Vec<Box<dyn FnOnce()>>> = RefCell::new(Vec::new());
 
     #[doc(hidden)]
-    pub static __terminate_event_chain: RefCell<bool> = const { RefCell::new(false) };
+    pub static __terminate_event_chain: Cell<bool> = const { Cell::new(false) };
 }
 
 pub fn each_module<F>(mut f: F) -> Option<bool>
 where
-    F: FnMut(RefMut<dyn Events>) -> Option<bool>,
+    F: FnMut(&mut dyn Events) -> Option<bool>,
 {
     let mut result = None;
     let mut break_iteration = false;
 
-    Runtime.with(|runtime| {
-        for module in runtime.borrow().iter() {
-            let ret = f(module.borrow_mut());
+    // Clone The Rc Map here to drop the lock immediately, allowing other functions to freely borrow Runtime afterwards!
+    let modules = Runtime.with(|runtime| runtime.borrow().clone());
+
+    for module in modules.iter() {
+        if let Ok(mut events) = module.try_borrow_mut() {
+            let ret = f(&mut *events);
             result = ret;
             if result.is_none() {
                 continue;
             }
 
-            crate::runtime::__terminate_event_chain.with_borrow_mut(|terminate| {
-                if *terminate {
-                    *terminate = false;
+            crate::runtime::__terminate_event_chain.with(|terminate| {
+                if terminate.get() {
+                    terminate.set(false);
                     break_iteration = true;
                 }
             });
+
             if break_iteration {
                 break;
             }
+        } else {
+            log::warn!(
+                "Re-entrancy detected! A module tried to dispatch an event while currently processing one. Execution skipped."
+            );
         }
-    });
+    }
 
     result
 }
@@ -82,10 +86,7 @@ pub fn run_on_main_thread<F>(f: F)
 where
     F: FnOnce() + Send + 'static,
 {
-    if let Some(tx) = ASYNC_QUEUE
-        .get()
-        .and_then(|(tx_lock, _)| tx_lock.lock().ok())
-    {
-        let _ = tx.send(Box::new(f));
+    if let Some(queue) = ASYNC_QUEUE.get() {
+        let _ = queue.0.send(Box::new(f));
     }
 }

@@ -1,31 +1,26 @@
 pub mod events;
 pub mod functions;
-
-use std::ffi::c_void;
-
 use crate::{players::WeaponSlots, types::vector::Vector3};
 pub use functions::{Class_Add as Class_Create, load_functions};
-
+use std::ffi::c_void;
 /// โครงสร้างข้อมูลอาชีพและตัวละครผู้เล่น (Player Class Information)
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PlayerClass {
     /// ทีมของคลาสตัวละครนี้
     pub team: u8,
-    /// สกินหรือชุดตัวละคร (Skin ID)            
+    /// สกินหรือชุดตัวละคร (Skin ID)
     pub skin: i32,
-    /// พิกัดจุดเกิด (Spawn position)         
+    /// พิกัดจุดเกิด (Spawn position)
     pub spawn: Vector3,
-    /// มุมหันหน้าของตัวละครเกิดใหม่       
+    /// มุมหันหน้าของตัวละครเกิดใหม่
     pub angle: f32,
-    /// อาวุธประจำกายของคลาสนี้          
+    /// อาวุธประจำกายของคลาสนี้
     pub weapons: WeaponSlots,
 }
-
 pub struct Class {
     handle: *const c_void,
 }
-
 impl Class {
     #[must_use]
     pub fn new(handle: *const c_void) -> Self {
@@ -43,7 +38,6 @@ impl Class {
     pub fn get_id(&self) -> i32 {
         functions::Class_GetID(self)
     }
-
     #[must_use]
     pub fn add(
         team: u8,
@@ -105,7 +99,6 @@ impl Class {
         data.weapons[1].ammo = ammo2;
         data.weapons[2].id = num_traits::FromPrimitive::from_u8(weapon3).unwrap_or_default();
         data.weapons[2].ammo = ammo3;
-
         data
     }
     #[must_use]

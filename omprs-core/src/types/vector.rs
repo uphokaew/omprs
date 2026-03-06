@@ -8,6 +8,7 @@ use std::ops::{Add, Div, Mul, Sub};
 
 /// โครงสร้างสำหรับเก็บพิกัด 2 มิติ (แกน X และ Y)
 /// มักใช้งานร่วมกับฟังก์ชันที่ต้องการพิกัดบนหน้าจอหรือพิกัดบนแผนที่แบบ 2D
+///
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 #[repr(C)]
 pub struct Vector2 {
@@ -29,7 +30,6 @@ impl Vector2 {
 
 impl Add for Vector2 {
     type Output = Self;
-
     fn add(self, rhs: Self) -> Self::Output {
         Vector2 {
             x: self.x + rhs.x,
@@ -40,7 +40,6 @@ impl Add for Vector2 {
 
 impl Sub for Vector2 {
     type Output = Self;
-
     fn sub(self, rhs: Self) -> Self::Output {
         Vector2 {
             x: self.x - rhs.x,
@@ -51,7 +50,6 @@ impl Sub for Vector2 {
 
 impl Mul for Vector2 {
     type Output = Self;
-
     fn mul(self, rhs: Self) -> Self::Output {
         Vector2 {
             x: self.x * rhs.x,
@@ -62,7 +60,6 @@ impl Mul for Vector2 {
 
 impl Div for Vector2 {
     type Output = Self;
-
     fn div(self, rhs: Self) -> Self::Output {
         Vector2 {
             x: self.x / rhs.x,
@@ -95,7 +92,6 @@ impl Vector3 {
 
 impl Add for Vector3 {
     type Output = Self;
-
     fn add(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x + rhs.x,
@@ -107,7 +103,6 @@ impl Add for Vector3 {
 
 impl Sub for Vector3 {
     type Output = Self;
-
     fn sub(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x - rhs.x,
@@ -119,7 +114,6 @@ impl Sub for Vector3 {
 
 impl Mul for Vector3 {
     type Output = Self;
-
     fn mul(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x * rhs.x,
@@ -131,7 +125,6 @@ impl Mul for Vector3 {
 
 impl Div for Vector3 {
     type Output = Self;
-
     fn div(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x / rhs.x,
@@ -166,7 +159,6 @@ impl Vector4 {
 
 impl Add for Vector4 {
     type Output = Self;
-
     fn add(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x + rhs.x,
@@ -179,7 +171,6 @@ impl Add for Vector4 {
 
 impl Sub for Vector4 {
     type Output = Self;
-
     fn sub(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x - rhs.x,
@@ -192,7 +183,6 @@ impl Sub for Vector4 {
 
 impl Mul for Vector4 {
     type Output = Self;
-
     fn mul(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x * rhs.x,
@@ -205,7 +195,6 @@ impl Mul for Vector4 {
 
 impl Div for Vector4 {
     type Output = Self;
-
     fn div(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x / rhs.x,

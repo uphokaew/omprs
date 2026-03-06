@@ -1,8 +1,6 @@
 pub mod events;
 pub mod functions;
-
 pub use functions::load_functions;
-
 /// ประเภทดีไซน์ที่สามารถแสดงผลได้ใน Dialog (`MessageBox`, Input, List ฯลฯ)
 /// <https://www.open.mp/docs/scripting/resources/dialogstyles>
 #[repr(C)]
@@ -15,7 +13,6 @@ pub enum DialogStyle {
     TabList,
     TablistHeaders,
 }
-
 /// การตอบสนองหรือสถานะของปุ่มที่ผู้เล่นกดเมื่อมีแท็บโต้ตอบ (Dialog Response)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]

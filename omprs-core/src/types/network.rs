@@ -133,6 +133,7 @@ impl Display for PeerAddress {
         }
     }
 }
+
 /// หมายเลขไอดีและตำแหน่งเชื่อมต่อของลูกข่าย (Peer Network ID)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]

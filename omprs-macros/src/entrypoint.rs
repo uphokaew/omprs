@@ -78,15 +78,12 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
         #[unsafe(no_mangle)]
         unsafe extern "C" fn ComponentEntryPoint() -> *const std::ffi::c_void {
             omprs::init_functions();
-
-            // [Safety Check] ตรวจสอบว่าฟังก์ชัน Component_Create มีการโหลดเข้ามาสำเร็จหรือไม่
-            // หาก pointer ยังคงเป็น null จะทำการ early return ทันที ช่วยป้องกัน Panic ล่มที่เกิดจากการเด้ง (deref) กล่องเปล่า
             let Some(&create_fn) = omprs::Component_Create.get() else {
                 return std::ptr::null();
             };
 
-            // สร้าง CString สำหรับการส่งข้อความผ่าน C-FFI โดยจัดการสถานะล้มเหลวด้วย unwrap_or_default
-            let component_name_cstr = std::ffi::CString::new(#component_name).unwrap_or_default();
+            let component_name_cstr = std::ffi::CString::new(#component_name)
+                .unwrap_or_default();
 
             let component = create_fn(
                 omprs::gen_uid(),

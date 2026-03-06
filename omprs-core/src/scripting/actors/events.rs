@@ -1,9 +1,7 @@
 #![allow(clippy::all)]
-use std::mem::transmute;
-
-use crate::{events::EventArgs, players::Player, runtime::each_module};
-
 use super::Actor;
+use crate::{events::EventArgs, players::Player, runtime::each_module};
+use std::mem::transmute;
 
 #[repr(C)]
 pub struct OnPlayerGiveDamageActorArgs {
@@ -22,13 +20,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamageActor(
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
+
+        each_module(move |script| {
             script.on_player_give_damage_actor(
                 Player::new((*args).value(|a| a.player)),
-                Actor::new(/* *(*(*args).list).actor */ (*args).value(|a| a.actor)),
-                /* *(*(*args).list).amount */ (*args).value(|a| a.amount),
-                /* *(*(*args).list).weapon */ (*args).value(|a| a.weapon),
-                transmute(/* *(*(*args).list).part */ (*args).value(|a| a.part)),
+                Actor::new((*args).value(|a| a.actor)),
+                (*args).value(|a| a.amount),
+                (*args).value(|a| a.weapon),
+                transmute((*args).value(|a| a.part)),
             );
             None
         });
@@ -47,12 +46,11 @@ pub unsafe extern "C" fn OMPRS_OnActorStreamIn(args: *const EventArgs<OnActorStr
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
+
+        each_module(move |script| {
             script.on_actor_stream_in(
-                Actor::new(/* *(*(*args).list).actor */ (*args).value(|a| a.actor)),
-                Player::new(
-                    /* *(*(*args).list).for_player */ (*args).value(|a| a.for_player),
-                ),
+                Actor::new((*args).value(|a| a.actor)),
+                Player::new((*args).value(|a| a.for_player)),
             );
             None
         });
@@ -71,12 +69,11 @@ pub unsafe extern "C" fn OMPRS_OnActorStreamOut(args: *const EventArgs<OnActorSt
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
+
+        each_module(move |script| {
             script.on_actor_stream_out(
-                Actor::new(/* *(*(*args).list).actor */ (*args).value(|a| a.actor)),
-                Player::new(
-                    /* *(*(*args).list).for_player */ (*args).value(|a| a.for_player),
-                ),
+                Actor::new((*args).value(|a| a.actor)),
+                Player::new((*args).value(|a| a.for_player)),
             );
             None
         });

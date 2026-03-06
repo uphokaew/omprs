@@ -2,9 +2,9 @@
 //!
 //! ชิ้นส่วนสำคัญในการทำ FFI (Foreign Function Interface) กับ C++ ป้องกัน
 //! Dangling Pointers และเพิ่มเกราะป้องกันให้กับ String ที่ถูกส่งข้ามภาษา
-
 /// โครงสร้างสำหรับรับข้อมูล String จาก C++ (open.mp)
 /// โดยประกอบด้วยขนาดความยาว (`size`) และ raw pointer ไปยังข้อมูลนั้น (`data`)
+
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct StringView {
@@ -34,8 +34,6 @@ impl StringView {
             return String::new();
         }
         let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size) };
-
-        // ถอดรหัส TIS-620/Windows-874 ให้เป็น UTF-8 สำหรับ Rust
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow.into_owned()
     }
@@ -45,7 +43,6 @@ impl StringView {
 #[must_use]
 pub fn encode_to_cstring(text: &str) -> std::ffi::CString {
     let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.encode(text);
-    // เติม NUL terminator ต่อท้ายให้ C++ มองเป็น string จบประโยค (CString)
     std::ffi::CString::new(cow.into_owned()).unwrap_or_default()
 }
 

@@ -1,60 +1,71 @@
-use omprs_macros::native;
-
 use crate::players::Player;
-
+use omprs_macros::native;
 native!(Core_TickCount, -> i32);
 native!(Core_MaxPlayers, -> i32);
-native!(Core_Log, text: str, -> bool);
+native!(Core_Log, text : str, -> bool);
 native!(Core_IsAdminTeleportAllowed, -> bool);
-native!(Core_AllowAdminTeleport, allow: bool, -> bool);
+native!(Core_AllowAdminTeleport, allow : bool, -> bool);
 native!(Core_AreAllAnimationsEnabled, -> bool);
-native!(Core_EnableAllAnimations, allow: bool, -> bool);
-native!(Core_IsAnimationLibraryValid, name: str, -> bool);
+native!(Core_EnableAllAnimations, allow : bool, -> bool);
+native!(Core_IsAnimationLibraryValid, name : str, -> bool);
 native!(Core_AreInteriorWeaponsAllowed, -> bool);
-native!(Core_AllowInteriorWeapons, allow: bool, -> bool);
-native!(Core_BlockIpAddress, ip_address: str, time_ms: i32, -> bool);
-native!(Core_UnBlockIpAddress, ip_address: str, -> bool);
+native!(Core_AllowInteriorWeapons, allow : bool, -> bool);
+native!(Core_BlockIpAddress, ip_address : str, time_ms : i32, -> bool);
+native!(Core_UnBlockIpAddress, ip_address : str, -> bool);
 native!(Core_DisableEntryExitMarkers, -> bool);
 native!(Core_DisableNameTagsLOS, -> bool);
-native!(Core_EnableZoneNames, enable: bool, -> bool);
-native!(Core_ShowGameTextForAll, msg: str, time: i32, style: i32, -> bool);
-native!(Core_HideGameTextForAll, style: i32, -> bool);
-native!(Core_NetworkStats, output: mut str,output_len: usize, -> i32);
+native!(Core_EnableZoneNames, enable : bool, -> bool);
+native!(Core_ShowGameTextForAll, msg : str, time : i32, style : i32, -> bool);
+native!(Core_HideGameTextForAll, style : i32, -> bool);
+native!(Core_NetworkStats, output : mut str, output_len : usize, -> i32);
 native!(Core_ServerTickRate, -> i32);
-native!(Core_GetWeaponName, weaponid: i32, output: mut str,output_len: usize, -> bool);
-native!(Core_SetChatRadius, global_chat_radius: f32, -> bool);
-native!(Core_SetMarkerRadius, player_marker_radius: f32, -> bool);
-native!(Core_SendRconCommand, command: str, -> bool);
-native!(Core_SetDeathDropAmount, amount: i32, -> bool);
-native!(Core_GameMode_SetText, string: str, -> bool);
-native!(Core_SetGravity, gravity: f32, -> bool);
+native!(
+    Core_GetWeaponName, weaponid : i32, output : mut str, output_len : usize, -> bool
+);
+native!(Core_SetChatRadius, global_chat_radius : f32, -> bool);
+native!(Core_SetMarkerRadius, player_marker_radius : f32, -> bool);
+native!(Core_SendRconCommand, command : str, -> bool);
+native!(Core_SetDeathDropAmount, amount : i32, -> bool);
+native!(Core_GameMode_SetText, string : str, -> bool);
+native!(Core_SetGravity, gravity : f32, -> bool);
 native!(Core_GetGravity, -> f32);
-native!(Core_SetNameTagsDrawDistance, distance: f32, -> bool);
-native!(Core_SetWeather, weatherid: i32, -> bool);
-native!(Core_SetWorldTime, hour: i32, -> bool);
-native!(Core_ShowNameTags, show: bool, -> bool);
-native!(Core_ShowPlayerMarkers, mode: i32, -> bool);
+native!(Core_SetNameTagsDrawDistance, distance : f32, -> bool);
+native!(Core_SetWeather, weatherid : i32, -> bool);
+native!(Core_SetWorldTime, hour : i32, -> bool);
+native!(Core_ShowNameTags, show : bool, -> bool);
+native!(Core_ShowPlayerMarkers, mode : i32, -> bool);
 native!(Core_UsePedAnims, -> bool);
 native!(Core_GetWeather, -> i32);
 native!(Core_GetWorldTime, -> i32);
-native!(Core_ToggleChatTextReplacement, enable: bool, -> bool);
+native!(Core_ToggleChatTextReplacement, enable : bool, -> bool);
 native!(Core_IsChatTextReplacementToggled, -> bool);
-native!(Core_IsNickNameValid, name: str, -> bool);
-native!(Core_AllowNickNameCharacter, character: i32, allow: bool, -> bool);
-native!(Core_IsNickNameCharacterAllowed, character: i32, -> bool);
+native!(Core_IsNickNameValid, name : str, -> bool);
+native!(Core_AllowNickNameCharacter, character : i32, allow : bool, -> bool);
+native!(Core_IsNickNameCharacterAllowed, character : i32, -> bool);
 native!(Core_ClearBanList, -> bool);
-native!(Core_IsIpAddressBanned, ip: str, -> bool);
-native!(Core_GetWeaponSlot, weapon: u8, -> i32);
-native!(Core_AddRule, name: str, value: str, -> bool);
-native!(Core_IsValidRule, name: str, -> bool);
-native!(Core_RemoveRule, name: str, -> bool);
-native!(All_SendClientMessage, color: u32, text: str, -> bool);
-native!(All_CreateExplosion, x: f32, y: f32, z: f32, expolsion_type: i32, radius: f32, -> bool);
-native!(All_SendDeathMessage, killer: struct Player, killee: struct Player, weapon: i32, -> bool);
-native!(All_EnableStuntBonus, enable: bool, -> bool);
-native!(Core_BroadcastPacket, data: usize, length: i32, channel: i32, skipPlayer: i32, -> bool);
-native!(Core_BroadcastRPC, id: i32, data: usize, length: i32, channel: i32, skipPlayer: i32, -> bool);
-
+native!(Core_IsIpAddressBanned, ip : str, -> bool);
+native!(Core_GetWeaponSlot, weapon : u8, -> i32);
+native!(Core_AddRule, name : str, value : str, -> bool);
+native!(Core_IsValidRule, name : str, -> bool);
+native!(Core_RemoveRule, name : str, -> bool);
+native!(All_SendClientMessage, color : u32, text : str, -> bool);
+native!(
+    All_CreateExplosion, x : f32, y : f32, z : f32, expolsion_type : i32, radius : f32,
+    -> bool
+);
+native!(
+    All_SendDeathMessage, killer : struct Player, killee : struct Player, weapon : i32,
+    -> bool
+);
+native!(All_EnableStuntBonus, enable : bool, -> bool);
+native!(
+    Core_BroadcastPacket, data : usize, length : i32, channel : i32, skipPlayer : i32, ->
+    bool
+);
+native!(
+    Core_BroadcastRPC, id : i32, data : usize, length : i32, channel : i32, skipPlayer :
+    i32, -> bool
+);
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Core_TickCount);

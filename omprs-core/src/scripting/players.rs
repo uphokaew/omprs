@@ -3,12 +3,13 @@
 //! โมดูลนี้รวบรวมฟังก์ชันทุกอย่างที่เกี่ยวข้องกับตัวผู้เล่น ตั้งแต่ข้อมูลพื้นฐาน
 //! (เช่น ชื่อ, พลังชีวิต, อาวุธ), โหมดการเล่น (Spectate, Checkpoints) ไปจนถึง
 //! การจัดการองค์ประกอบบนหน้าจอ (Dialogs, Textdraws)
-
 pub mod events;
 pub mod functions;
-
-pub use functions::load_functions;
-
+use super::{
+    checkpoints::{self, PlayerCheckPointData, PlayerRaceCheckPointData, RaceCheckpointType},
+    menus::Menu,
+    textlabels::{self, PlayerTextLabel},
+};
 use crate::{
     actors::Actor,
     classes::PlayerClass,
@@ -25,37 +26,27 @@ use crate::{
     },
     vehicles::Vehicle,
 };
+pub use functions::load_functions;
 use std::os::raw::c_void;
-
-use super::{
-    checkpoints::{self, PlayerCheckPointData, PlayerRaceCheckPointData, RaceCheckpointType},
-    menus::Menu,
-    textlabels::{self, PlayerTextLabel},
-};
-
 /// โครงสร้างข้อมูลสำหรับอ้างอิงตัวผู้เล่นภายในเซิร์ฟเวอร์
 #[derive(Clone, Copy)]
 pub struct Player {
     handle: *const c_void,
 }
-
 impl Player {
     #[must_use]
     pub fn new(handle: *const c_void) -> Self {
         Self { handle }
     }
-
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
     }
-
     /// ส่งข้อความแชทหาผู้เล่นคนนี้โดยเฉพาะ พร้อมกำหนดสีข้อความได้
     #[must_use]
     pub fn send_client_message(&self, colour: Colour, message: &str) -> bool {
         functions::Player_SendClientMessage(self, colour.rgba(), message)
     }
-
     #[must_use]
     /// ส่งข้อมูล RakNet Packet แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
     pub fn send_packet(&self, data: &[u8], channel: i32, broadcast: bool) -> bool {
@@ -67,7 +58,6 @@ impl Player {
             broadcast,
         )
     }
-
     #[must_use]
     /// ส่งข้อมูล RakNet RPC แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
     pub fn send_rpc(&self, id: i32, data: &[u8], channel: i32, broadcast: bool) -> bool {
@@ -80,7 +70,6 @@ impl Player {
             broadcast,
         )
     }
-
     /// ดึงชื่อบัญชีของผู้เล่น
     #[must_use]
     pub fn get_name(&self) -> String {
@@ -88,92 +77,77 @@ impl Player {
         functions::Player_GetName(self, &mut name, 24);
         name
     }
-
     /// เปลี่ยนตำแหน่งมุมกล้องของผู้เล่นชี้ไปยังพิกัดที่กำหนด
     #[must_use]
     pub fn set_camera_pos(&self, pos: Vector3) -> bool {
         functions::Player_SetCameraPos(self, pos.x, pos.y, pos.z)
     }
-
     /// ตั้่งค่าระดับความเมาของผู้เล่น (ทำให้กล้องส่ายและคุมรถยากขึ้น)
     #[must_use]
     pub fn set_drunk_level(&self, level: i32) -> bool {
         functions::Player_SetDrunkLevel(self, level)
     }
-
     /// กำหนดโลกภายในอาคาร (Interior) ให้กับผู้เล่น
     pub fn set_interior(&self, interior_id: i32) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_SetInterior(&player, interior_id);
         }));
     }
-
     /// ตั้งค่าระดับดาวจับกุมของตำรวจ (ดาวน้ำตาลใต้เกจเลือด)
     #[must_use]
     pub fn set_wanted_level(&self, level: i32) -> bool {
         functions::Player_SetWantedLevel(self, level)
     }
-
     /// เปลี่ยนสภาพอากาศที่เห็นเฉพาะผู้เล่นคนนี้
     #[must_use]
     pub fn set_weather(&self, weatherid: i32) -> bool {
         functions::Player_SetWeather(self, weatherid)
     }
-
     /// ดึงสภาพอากาศส่วนตัวที่ผู้เล่นคนนี้กำลังเผชิญอยู่
     #[must_use]
     pub fn get_weather(&self) -> i32 {
         functions::Player_GetWeather(self)
     }
-
     /// เปลี่ยนสกินตัวละคร (รหัสสกิน) ให้กับผู้เล่น
     #[must_use]
     pub fn set_skin(&self, skinid: i32) -> bool {
         functions::Player_SetSkin(self, skinid)
     }
-
     /// โหลดหรือปิดตัวเลือกเมนูร้านค้าภายในเกม เช่น Ammu-Nation
     #[must_use]
     pub fn set_shop_name(&self, shopname: &str) -> bool {
         functions::Player_SetShopName(self, shopname)
     }
-
     /// มอบหรือหักเงินในกระเป๋าผู้เล่น (ระบุค่าบวกหรือลบ)
     #[must_use]
     pub fn give_money(&self, amount: i32) -> bool {
         functions::Player_GiveMoney(self, amount)
     }
-
     /// ล็อกจุดรันมุมกล้องของผู้เล่นให้หันไปมองยังจุดพิกัดเป้าหมาย
     #[must_use]
     pub fn set_camera_look_at(&self, pos: Vector3, cut: PlayerCameraCutType) -> bool {
         functions::Player_SetCameraLookAt(self, pos.x, pos.y, pos.z, cut as i32)
     }
-
     /// คืนค่ามุมกล้องผู้เล่นให้กลับมาอยู่ด้านหลังตัวละครตามปกติ (หลังใช้ฟังก์ชันกล้อง)
     #[must_use]
     pub fn set_camera_behind_player(&self) -> bool {
         functions::Player_SetCameraBehind(self)
     }
-
     /// สร้างระเบิดเอฟเฟกต์ตามพิกัดที่จะมองเห็นได้แค่ผู้เล่นคนนี้คนเดียว
     #[must_use]
     pub fn create_explosion(&self, pos: Vector3, explosion_type: i32, radius: f32) -> bool {
         functions::Player_CreateExplosion(self, pos.x, pos.y, pos.z, explosion_type, radius)
     }
-
     /// สั่งเล่นสตรีมเสียงผ่าน URL เฉพาะผู้เล่นคนนี้
     #[must_use]
     pub fn play_audio_stream(&self, url: &str, pos: Vector3, distance: f32, use_pos: bool) -> bool {
         functions::Player_PlayAudioStream(self, url, pos.x, pos.y, pos.z, distance, use_pos)
     }
-
     /// สั่งหยุดสตรีมเสียงเพลงที่กำลังเล่นอยู่ของผู้เล่น
     #[must_use]
     pub fn stop_audio_stream(&self) -> bool {
         functions::Player_StopAudioStream(self)
     }
-
     /// สร้างข้อความประกาศการฆ่า (Killfeed) ด้านขวาบนของหน้าจอให้ผู้เล่นทุกคนเห็น
     #[must_use]
     pub fn send_death_message(
@@ -184,153 +158,127 @@ impl Player {
     ) -> bool {
         functions::Player_SendDeathMessage(self, killer, killee, weapon as i32)
     }
-
     /// สลับเปิดหรือปิดขอบดำมุมกล้องดุจภาพยนตร์ (Widescreen)
     #[must_use]
     pub fn toggle_widescreen(&self, enable: bool) -> bool {
         functions::Player_ToggleWidescreen(self, enable)
     }
-
     /// ตรวจสอบว่าโหมด Widescreen ของผู้เล่นกำลังเปิดอยู่หรือไม่
     #[must_use]
     pub fn is_widescreen_toggled(&self) -> bool {
         functions::Player_IsWidescreenToggled(self)
     }
-
     /// ตั้งค่าปริมาณเลือดทางกายภาพ (HP) ของผู้เล่น
     pub fn set_health(&self, health: f32) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_SetHealth(&player, health);
         }));
     }
-
     /// อ่านค่าเลือดปัจจุบันของผู้เล่น
     #[must_use]
     pub fn get_health(&self) -> f32 {
         functions::Player_GetHealth(self)
     }
-
     /// กำหนดค่าเกราะกันกระสุนให้ผู้เล่น
     #[must_use]
     pub fn set_armour(&self, armour: f32) -> bool {
         functions::Player_SetArmor(self, armour)
     }
-
     /// เช็คปริมาณเกราะของผู้เล่นว่ายังเหลืออยู่เท่าไหร่
     #[must_use]
     pub fn get_armour(&self) -> f32 {
         functions::Player_GetArmor(self)
     }
-
     /// ย้ายสลับทีมของผู้เล่นไปยังทีมไอดีใหม่
     #[must_use]
     pub fn set_team(&self, teamid: i32) -> bool {
         functions::Player_SetTeam(self, teamid)
     }
-
     /// ดึงไอดีทีมประจำตัวที่ผู้เล่นคนนี้สังกัดอยู่
     #[must_use]
     pub fn get_team(&self) -> i32 {
         functions::Player_GetTeam(self)
     }
-
     /// ตั้งค่าคะแนน (Score/Level) ของผู้เล่นในเซิร์ฟเวอร์
     #[must_use]
     pub fn set_score(&self, score: i32) -> bool {
         functions::Player_SetScore(self, score)
     }
-
     /// คืนค่าตัวเลขคะแนนสะสม (Score) ในขณะนั้น
     #[must_use]
     pub fn get_score(&self) -> i32 {
         functions::Player_GetScore(self)
     }
-
     /// ดึงหมายเลขชุดสกินหรือคลาสที่ผู้เล่นสวมใส่อยู่
     #[must_use]
     pub fn get_skin(&self) -> i32 {
         functions::Player_GetSkin(self)
     }
-
     /// ตั้งค่าสีของป้ายชื่อ (Nametag) และเรดาร์ (Blip) ให้กับผู้เล่น
     #[must_use]
     pub fn set_color(&self, colour: Colour) -> bool {
         functions::Player_SetColor(self, colour.rgba())
     }
-
     /// ดึงสีปัจจุบันของป้ายชื่อและเรดาร์ของผู้เล่น
     #[must_use]
     pub fn get_color(&self) -> Colour {
         Colour::from_rgba(functions::Player_GetColor(self))
     }
-
     /// ค้นหาสีตั้งต้นดั้งเดิมประจำไอดีของผู้เล่น
     #[must_use]
     pub fn get_default_colour(&self) -> Colour {
         Colour::from_rgba(functions::Player_GetDefaultColor(self))
     }
-
     /// ตรวจสอบระดับความเมา (Drunk Level) ของผู้เล่น
     #[must_use]
     pub fn get_drunk_level(&self) -> i32 {
         functions::Player_GetDrunkLevel(self)
     }
-
     /// มอบอาวุธและจำนวนกระสุนที่กำหนดให้กับผู้เล่น
     #[must_use]
     pub fn give_weapon(&self, data: WeaponSlotData) -> bool {
         functions::Player_GiveWeapon(self, data.id as i32, data.ammo as i32)
     }
-
     /// ลบดึงเอาอาวุธเป้าหมายออกจากตัวผู้เล่น
     #[must_use]
     pub fn remove_weapon(&self, weaponid: u8) -> bool {
         functions::Player_RemoveWeapon(self, i32::from(weaponid))
     }
-
     /// ตรวจสอบจำนวนเงินสดในตัวผู้เล่น
     #[must_use]
     pub fn get_money(&self) -> i32 {
         functions::Player_GetMoney(self)
     }
-
     /// รีเซ็ตลบเงินทั้งหมดในตัวผู้เล่นให้กลายเป็น 0
     #[must_use]
     pub fn reset_money(&self) -> bool {
         functions::Player_ResetMoney(self)
     }
-
     /// เปลี่ยนหรือตั้งชื่อในเกมให้กับผู้เล่น
     #[must_use]
     pub fn set_name(&self, name: &str) -> PlayerNameStatus {
         PlayerNameStatus::from(functions::Player_SetName(self, name))
     }
-
     /// ตรวจสอบสถานะการเล่นปัจจุบัน (เดิน, ขับรถ, เกิดใหม่ ฯลฯ)
     #[must_use]
     pub fn get_state(&self) -> PlayerState {
         PlayerState::from(functions::Player_GetState(self))
     }
-
     /// ดึงค่าความหน่วงของอินเทอร์เน็ต (Ping) ที่เชื่อมต่อกับเซิร์ฟเวอร์
     #[must_use]
     pub fn get_ping(&self) -> i32 {
         functions::Player_GetPing(self)
     }
-
     /// ดึงรหัสไอดีอาวุธที่ตัวผู้เล่นกำลังถือยู่ปัจจุบัน
     #[must_use]
     pub fn get_weapon(&self) -> PlayerWeapon {
-        // Safe conversion utilizing FromPrimitive
         num_traits::FromPrimitive::from_i32(functions::Player_GetWeapon(self)).unwrap_or_default()
     }
-
     /// ตั้งค่าเวลาโลกภายในเกมบังคับเฉพาะมุมมองเจาะจงที่ผู้เล่นนี้
     #[must_use]
     pub fn set_time(&self, hour: i32, minute: i32) -> bool {
         functions::Player_SetTime(self, hour, minute)
     }
-
     /// ดึงค่าเวลาโลกภายในมุมมองเกมของผู้เล่นนี้
     #[must_use]
     pub fn get_time(&self) -> (i32, i32) {
@@ -339,52 +287,44 @@ impl Player {
         functions::Player_GetTime(self, &mut hour, &mut minute);
         (hour, minute)
     }
-
     /// เปิด-ปิดนาฬิกาแสดงเวลาภายในมุมขวาบนของเกมผู้เล่น
     #[must_use]
     pub fn toggle_clock(&self, enable: bool) -> bool {
         functions::Player_ToggleClock(self, enable)
     }
-
     /// ตรวจสอบว่านาฬิกามุมจอของผู้เล่นนี้กำลังเปิดอยู่หรือไม่
     #[must_use]
     pub fn has_clock_enabled(&self) -> bool {
         functions::Player_HasClock(self)
     }
-
     /// บังคับเตะผู้เล่นคนนี้กลับไปยังหน้าต่างเลือกคลาสตัวละคร
     pub fn force_class_selection(&self) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_ForceClassSelection(&player);
         }));
     }
-
     /// อ่านจำนวนดาวจับกุม (Wanted Level) ของผู้เล่น
     #[must_use]
     pub fn get_wanted_level(&self) -> i32 {
         functions::Player_GetWantedLevel(self)
     }
-
     /// กำหนดรูปแบบศิลปะการต่อสู้ (Fighting Style) ให้ผู้เล่นใช้เตะต่อย
     #[must_use]
     pub fn set_fighting_style(&self, style: PlayerFightingStyle) -> bool {
         functions::Player_SetFightingStyle(self, style as i32)
     }
-
     /// ดึงประเภทของศิลปะการต่อสู้ที่ผู้เล่นใช้งานอยู่
     #[must_use]
     pub fn get_fighting_style(&self) -> PlayerFightingStyle {
         num_traits::FromPrimitive::from_i32(functions::Player_GetFightingStyle(self))
             .unwrap_or(PlayerFightingStyle::Normal)
     }
-
     /// กำหนดสปีดแรงผลักความเร็วให้ตัวผู้เล่นพุ่งไปในอวกาศแนวระนาบแกน X, Y, Z
     pub fn set_velocity(&self, pos: Vector3) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_SetVelocity(&player, pos.x, pos.y, pos.z);
         }));
     }
-
     /// อ่านความเร็วและทิศทางการเคลื่อนที่ของตัวผู้เล่นในขณะที่มีแรงกระทำหรือการร่วงหล่น
     #[must_use]
     pub fn get_velocity(&self) -> Vector3 {
@@ -396,7 +336,6 @@ impl Player {
         functions::Player_GetVelocity(self, &mut pos.x, &mut pos.y, &mut pos.z);
         pos
     }
-
     /// ดึงพิกัดตำแหน่งของมุมกล้องผู้เล่น
     #[must_use]
     pub fn get_camera_pos(&self) -> Vector3 {
@@ -408,26 +347,22 @@ impl Player {
         functions::Player_GetCameraPos(self, &mut pos.x, &mut pos.y, &mut pos.z);
         pos
     }
-
     /// คำนวณระยะห่างระหว่างตัวผู้เล่นกับพิกัดเป้าหมาย (3 มิติ)
     #[must_use]
     pub fn get_distance_from_point(&self, pos: Vector3) -> f32 {
         functions::Player_GetDistanceFromPoint(self, pos.x, pos.y, pos.z)
     }
-
     /// ดึงหมายเลขโลกภายในอาคาร (Interior) ที่ผู้เล่นอยู่ ณ ปัจจุบัน
     #[must_use]
     pub fn get_interior(&self) -> i32 {
         functions::Player_GetInterior(self)
     }
-
     /// วาร์ปผู้เล่นไปยังพิกัดเป้าหมาย (X, Y, Z)
     pub fn set_pos(&self, pos: Vector3) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_SetPos(&player, pos.x, pos.y, pos.z);
         }));
     }
-
     /// ดึงตำแหน่งพิกัดปัจจุบัน (X, Y, Z) ของตัวผู้เล่น
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
@@ -439,31 +374,26 @@ impl Player {
         functions::Player_GetPos(self, &mut pos.x, &mut pos.y, &mut pos.z);
         pos
     }
-
     /// อ่านหมายเลข Virtual World ปัจจุบันของผู้เล่น
     #[must_use]
     pub fn get_virtual_world(&self) -> i32 {
         functions::Player_GetVirtualWorld(self)
     }
-
     /// ตรวจสอบว่าบัญชีไอดีนี้เป็นผู้เล่นบอท (NPC) หรือคนจริง
     #[must_use]
     pub fn is_npc(&self) -> bool {
         functions::Player_IsNPC(self)
     }
-
     /// ตรวจสอบว่าผู้เล่นคนนี้โหลดบนหน้าจอผู้เล่นเป้าหมายอีกคนหรือไม่
     #[must_use]
     pub fn is_streamed_in(&self, other: &Player) -> bool {
         functions::Player_IsStreamedIn(self, other)
     }
-
     /// สั่งเล่นเสียงพิเศษในเกม (Game Sound) เจาะจงให้ผู้เล่นได้ยิน
     #[must_use]
     pub fn play_sound(&self, sound: usize, pos: Vector3) -> bool {
         functions::Player_PlayGameSound(self, sound as i32, pos.x, pos.y, pos.z)
     }
-
     /// บังคับให้ผู้เล่นเข้าสู่โหมดส่องดู (Spectate) ผู้เล่นเป้าหมายคนอื่น
     pub fn spectate_player(&self, target: &Player, mode: PlayerSpectateMode) {
         let target_id = target.get_id();
@@ -477,7 +407,6 @@ impl Player {
             functions::Player_SpectatePlayer(&player, &target, mode as i32);
         }));
     }
-
     /// ตั้งค่าให้กล้องของผู้เล่นส่องดู (Spectate) ตามติดยานพาหนะคันเป้าหมาย
     pub fn spectate_vehicle(&self, vehicle: &Vehicle, mode: PlayerSpectateMode) {
         let vehicle_id = vehicle.get_id();
@@ -491,25 +420,21 @@ impl Player {
             functions::Player_SpectateVehicle(&player, &vehicle, mode as i32);
         }));
     }
-
     /// กำหนด Virtual World ให้กับผู้เล่น (จะมองไม่เห็นคนที่อยู่คนละมิติ)
     #[must_use]
     pub fn set_virtual_world(&self, vw: i32) -> bool {
         functions::Player_SetVirtualWorld(self, vw)
     }
-
     /// สร้างเส้นขอบแพทเทิร์นจำกัดพื้นที่ขอบเขตโลกของผู้เล่น
     #[must_use]
     pub fn set_world_bounds(&self, coords: Vector4) -> bool {
         functions::Player_SetWorldBounds(self, coords.x, coords.y, coords.z, coords.w)
     }
-
     /// ยกเลิกข้อกำจัดเขตแดนทั้งหมดออกให้เป็นปกติ
     #[must_use]
     pub fn clear_world_bounds(&self) -> bool {
         functions::Player_ClearWorldBounds(self)
     }
-
     /// ค้นหาขอบเขตพิกัดจินตภาพโลกของผู้เล่นที่ถูกจำกัดไว้ (World Bounds)
     #[must_use]
     pub fn get_world_bounds(&self) -> Vector4 {
@@ -522,14 +447,12 @@ impl Player {
         functions::Player_GetWorldBounds(self, &mut pos.x, &mut pos.y, &mut pos.z, &mut pos.w);
         pos
     }
-
     /// ล้างแอนิเมชันที่กำลังเล่นอยู่ทุกอย่าง (รวมถึงการขับรถ ว่ายน้ำ บินเจ็ทแพ็ค)
     pub fn clear_animations(&self, sync_type: PlayerAnimationSyncType) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_ClearAnimations(&player, sync_type as i32);
         }));
     }
-
     /// ค้นหาต้นทางและทิศทางขอบข่ายกระสุนนัดล่าสุดที่ถูกยิงจากผู้เล่น
     #[must_use]
     pub fn get_last_shot_vectors(&self) -> PlayerBulletData {
@@ -545,31 +468,26 @@ impl Player {
         );
         data
     }
-
     /// สแกนมุมกล้องและส่งออกผู้เล่นคนที่อยู่ใกล้เป้าเล็งของผู้เล่นมากที่สุด
     #[must_use]
     pub fn get_camera_target_player(&self) -> Option<Player> {
         functions::Player_GetCameraTargetPlayer(self)
     }
-
     /// สแกนมุมกล้องและส่งออกบอท (Actor) ที่อยู่ใกล้เป้าเล็งผู้เล่นมากที่สุด
     #[must_use]
     pub fn get_camera_target_actor(&self) -> Option<Actor> {
         functions::Player_GetCameraTargetActor(self)
     }
-
     /// สแกนมุมกล้องส่องเป้าที่ออบเจกต์
     #[must_use]
     pub fn get_camera_target_object(&self) -> Option<Object> {
         functions::Player_GetCameraTargetObject(self)
     }
-
     /// สแกนหารถที่เป็นเป้าหมายกลางจอกล้องของผู้เล่น
     #[must_use]
     pub fn get_camera_target_vehicle(&self) -> Option<Vehicle> {
         functions::Player_GetCameraTargetVehicle(self)
     }
-
     /// จับผู้เล่นยัดเข้านั่งยานพาหนะในที่นั่งที่ต้องการ
     pub fn put_in_vehicle(&self, vehicle: &Vehicle, seat_id: i32) {
         let vehicle_id = vehicle.get_id();
@@ -583,32 +501,27 @@ impl Player {
             functions::Player_PutInVehicle(&player, &vehicle, seat_id);
         }));
     }
-
     /// ลบตึกหรือออบเจกต์พื้นฐานของเกม GTA ออกจากหน้าจอผู้เล่น
     #[must_use]
     pub fn remove_building(&self, model: i32, pos: Vector3, radius: f32) -> bool {
         functions::Player_RemoveBuilding(self, model, pos.x, pos.y, pos.z, radius)
     }
-
     /// นับจำนวนทั้งหมดของอาคารหรือไอเท็มปกติที่ถูกลบไป
     #[must_use]
     pub fn get_buildings_removed(&self) -> i32 {
         functions::Player_GetBuildingsRemoved(self)
     }
-
     /// บังคับดึงเตะผู้เล่นกระเด็นออกจากยานพาหนะ
     pub fn remove_from_vehicle(&self, force: bool) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_RemoveFromVehicle(&player, force);
         }));
     }
-
     /// ลบไอคอนหมุดออกจากแผนที่ของผู้เล่น
     #[must_use]
     pub fn remove_map_icon(&self, icon_id: i32) -> bool {
         functions::Player_RemoveMapIcon(self, icon_id)
     }
-
     /// สร้างไอคอนหมุดรูปต่างๆ ลงบนแผนที่ (Radar/Map) ให้ผู้เล่นเห็น
     #[must_use]
     pub fn set_map_icon(
@@ -630,25 +543,21 @@ impl Player {
             style as i32,
         )
     }
-
     /// ยึดล้างอาวุธทั้งหมดที่มีในตัวผู้เล่น
     #[must_use]
     pub fn reset_weapons(&self) -> bool {
         functions::Player_ResetWeapons(self)
     }
-
     /// กำหนดจำนวนกระสุนให้กับอาวุธที่ระบุในสล็อต
     #[must_use]
     pub fn set_ammo(&self, data: WeaponSlotData) -> bool {
         functions::Player_SetAmmo(self, data.id as u8, data.ammo)
     }
-
     /// เปลี่ยนการถือจับอาวุธในมือให้ตรงกับชนิดที่เลือก
     #[must_use]
     pub fn set_armed_weapon(&self, weapon: PlayerWeapon) -> bool {
         functions::Player_SetArmedWeapon(self, weapon as u8)
     }
-
     /// สร้างข้อความแชทเด้งลอยขึ้นมาบนหัวผู้เล่น
     #[must_use]
     pub fn set_chat_bubble(
@@ -660,45 +569,38 @@ impl Player {
     ) -> bool {
         functions::Player_SetChatBubble(self, text, colour.rgba(), drawdistance, expiretime)
     }
-
     /// วาร์ปตัวผู้เล่นไปจุดหมาย พร้อมหาตำแหน่งแกน Z (พื้นดินปลอดภัย) ให้อัตโนมัติ
     pub fn set_pos_find_z(&self, pos: Vector3) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_SetPosFindZ(&player, pos.x, pos.y, pos.z);
         }));
     }
-
     /// ตั้งค่าระดับความชำนาญการยิง (Skill Weapon) ของปืนแต่ละชนิด
     #[must_use]
     pub fn set_skill_level(&self, weapon: PlayerWeaponSkill, level: i32) -> bool {
         functions::Player_SetSkillLevel(self, weapon as u8, level)
     }
-
     /// บังคับให้ผู้เล่นทำแอ็กชันพิเศษ เช่น สวมบทบาทหรือใช้มือถือ (Special Action)
     #[must_use]
     pub fn set_special_action(&self, action: PlayerSpecialAction) -> bool {
         functions::Player_SetSpecialAction(self, action as u32)
     }
-
     /// เปิด-ปิดการแสดงบัตรชื่อ หลอดเลือดและสกินบนหัวผู้เล่น (Name Tag) แบบรายบุคคล
     #[must_use]
     pub fn show_name_tag(&self, other: &Player, enable: bool) -> bool {
         functions::Player_ShowNameTagForPlayer(self, other, enable)
     }
-
     /// สลับล็อกหรือปลดการบังคับควบคุมตัวละครของผู้เล่น (แช่แข็ง)
     #[must_use]
     pub fn toggle_controllable(&self, enable: bool) -> bool {
         functions::Player_ToggleControllable(self, enable)
     }
-
     /// เปลี่ยนผ่านโหมดการรับชมเข้าสู่โหมดการส่องดู Spectator
     pub fn toggle_spectating(&self, enable: bool) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_ToggleSpectating(&player, enable);
         }));
     }
-
     /// ยัดเยียดแอนิเมชันท่าทางให้ร่างกายผู้เล่นขยับตาม
     #[must_use]
     pub fn apply_animation(
@@ -719,43 +621,36 @@ impl Player {
             sync as i32,
         )
     }
-
     /// เข้าสู่โหมดแก้ไขออบเจกต์ส่วนตัวที่สวมติดอยู่บนตัว (Attachment Edit)
     #[must_use]
     pub fn edit_attached_object(&self, index: i32) -> bool {
         functions::Player_EditAttachedObject(self, index)
     }
-
     /// เปิดการทำงานฟังก์ชันตรวจสอบเป้าหมายกลางมุมกล้องของผู้เล่น
     #[must_use]
     pub fn enable_camera_target(&self, enable: bool) -> bool {
         functions::Player_EnableCameraTarget(self, enable)
     }
-
     /// เปิด-ปิดกลไกโบนัสจากการตีลังการถ (Stunt Bonus) ของเกมดั้งเดิม
     #[must_use]
     pub fn enable_stunt_bonus(&self, enable: bool) -> bool {
         functions::Player_EnableStuntBonus(self, enable)
     }
-
     /// ดึงจำนวนกระสุนทั้งหมดของอาวุธปัจจุบันที่เป้าหมายถืออยู่
     #[must_use]
     pub fn get_ammo(&self) -> i32 {
         functions::Player_GetPlayerAmmo(self)
     }
-
     /// อ่านค่า Index อ้างอิงของไฟล์แอนิเมชันที่กำลังเล่นอยู่
     #[must_use]
     pub fn get_animation_index(&self) -> i32 {
         functions::Player_GetAnimationIndex(self)
     }
-
     /// คืนค่ามุมหมุนทิศการหันหน้าของตัวละคร (Facing Angle)
     #[must_use]
     pub fn get_facing_angle(&self) -> f32 {
         functions::Player_GetFacingAngle(self)
     }
-
     /// สกัดหมายเลขไอพีแอดเดรส (IP) ของผู้เล่นที่เชื่อมต่ออยู่
     #[must_use]
     pub fn get_ip(&self) -> String {
@@ -763,26 +658,22 @@ impl Player {
         functions::Player_GetIp(self, &mut ip, 15);
         ip
     }
-
     /// อ่านแอ็กชันพิเศษตัวปัจจุบันที่ผู้เล่นกำลังทำ (Special Action)
     #[must_use]
     pub fn get_special_action(&self) -> PlayerSpecialAction {
         num_traits::FromPrimitive::from_i32(functions::Player_GetSpecialAction(self))
             .unwrap_or(PlayerSpecialAction::None)
     }
-
     /// ดึงรหัสหมายเลขยานพาหนะที่ผู้เล่นกำลังนั่งอยู่
     #[must_use]
     pub fn get_vehicle_id(&self) -> i32 {
         functions::Player_GetVehicleID(self)
     }
-
     /// ดูเบาะที่นั่งของผู้เล่นที่กำลังประจำการในยานพาหนะ
     #[must_use]
     pub fn get_vehicle_seat(&self) -> i32 {
         functions::Player_GetVehicleSeat(self)
     }
-
     /// อ่านประเภทและกระสุนของอาวุธที่ซ่อนอยู่ในสล็อตกระเป๋าเป้าหมาย
     #[must_use]
     pub fn get_weapon_data(&self, slot: i32) -> WeaponSlotData {
@@ -794,13 +685,11 @@ impl Player {
             id: num_traits::FromPrimitive::from_i32(id).unwrap_or_default(),
         }
     }
-
     /// วิเคราะห์สถานะการณ์ปัจจุบันของปืนที่ถือ (กำลังยิง, ว่าง, เติมกระสุนอยู่)
     #[must_use]
     pub fn get_weapon_state(&self) -> i32 {
         functions::Player_GetWeaponState(self)
     }
-
     /// เลื่อนและวาร์ปมุมกล้องจากจุดเริ่มสู่เป้าหมายด้วยระยะเวลาลื่นไหล (Interpolate)
     #[must_use]
     pub fn interpolate_camera_pos(
@@ -814,7 +703,6 @@ impl Player {
             self, from.x, from.y, from.z, to.x, to.y, to.z, time, cut as i32,
         )
     }
-
     /// ปรับจุดมองของมุมกล้องเลื่อนโฉบไปจากเดิมสู่อันใหม่ (`LookAt` Interpolate)
     #[must_use]
     pub fn interpolate_camera_look_at(
@@ -828,29 +716,21 @@ impl Player {
             self, from.x, from.y, from.z, to.x, to.y, to.z, time, cut as i32,
         )
     }
-
     /// เช็คว่าสล็อตสวมใส่ออบเจกต์แต่งกายนี้ ว่างหรือถูกนำมาสวมทับแล้ว
     #[must_use]
     pub fn is_attached_object_slot_used(&self, index: i32) -> bool {
         functions::Player_IsPlayerAttachedObjectSlotUsed(self, index)
     }
-
     /// ยึดติดมุมกล้องของผู้เล่นไว้กับขอบออบเจกต์ (Object) ตามฉาก
     #[must_use]
     pub fn attach_camera_to_object(&self, object: &Object) -> bool {
         functions::Player_AttachCameraToObject(self, object)
     }
-
     /// ยึดมุมกล้องเข้ากับออบเจกต์ส่วนตัวของผู้เล่นเอง (Player Object)
     #[must_use]
     pub fn attach_camera_to_player_object(&self, object: &PlayerObject) -> bool {
         functions::Player_AttachCameraToPlayerObject(self, object)
     }
-
-    /* pub fn get_aim_data(&self) -> PlayerAimData {
-        functions::GetPlayerAimData(self)
-    } */
-
     /// ค้นหาตรวจสอบกลุ่มปุ่มคีย์บอร์ดที่ผู้เล่นกำลังกดอยู่ (เดินหน้า, กดยิง)
     #[must_use]
     pub fn get_keys(&self) -> PlayerKeyData {
@@ -864,106 +744,88 @@ impl Player {
             up_down: updown as _,
         }
     }
-
     #[must_use]
     pub fn get_surfing_object(&self) -> Option<Object> {
         functions::Player_GetSurfingObject(self)
     }
-
     #[must_use]
     pub fn get_surfing_vehicle(&self) -> Option<Vehicle> {
         functions::Player_GetSurfingVehicle(self)
     }
-
     /// ดูว่าผู้เล่นคนนี้กำลังเล็งปืนส่องเป้าหมายเพลเยอร์ใดอยู่
     #[must_use]
     pub fn get_target_player(&self) -> Option<Player> {
         functions::Player_GetCameraTargetPlayer(self)
     }
-
     /// ตรวจจับบอท (Actor) ที่อยู่ตรงจุดเล็งปืนของผู้เล่น
     #[must_use]
     pub fn get_target_actor(&self) -> Option<Actor> {
         functions::Player_GetCameraTargetActor(self)
     }
-
     /// ตรวจว่าผู้เล่นกำลังนั่งอยู่ภายในยานพาหนะระบุไว้คันนี้ใช่หรือไม่
     #[must_use]
     pub fn is_in_vehicle(&self, target_vehicle: &Vehicle) -> bool {
         functions::Player_IsInVehicle(self, target_vehicle)
     }
-
     /// เช็คว่าเพลเยอร์กำลังอยู่ในยานพาหนะคันใดก็ตามอยู่หรือไม่
     #[must_use]
     pub fn is_in_any_vehicle(&self) -> bool {
         functions::Player_IsInAnyVehicle(self)
     }
-
     /// เช็คระยะทำการเปรียบเทียบว่าผู้เล่นอยู่ในรัสมีพิกัดดังกล่าวหรือไม่
     #[must_use]
     pub fn is_in_range_of_point(&self, range: f32, coord: Vector3) -> bool {
         functions::Player_IsInRangeOfPoint(self, range, coord.x, coord.y, coord.z)
     }
-
     /// สร้างรายงานเสียงวิทยุเรียกตำรวจคล้ายในภาคดั้งเดิมเมื่อก่อนอาชญากรรมรุนแรง
     #[must_use]
     pub fn play_crime_report(&self, suspect: &Player, crime: i32) -> bool {
         functions::Player_PlayCrimeReport(self, suspect, crime)
     }
-
     /// ปลดออบเจกต์เครื่องประดับตกแต่งตามชิ้นส่วนร่ายกายออก
     #[must_use]
     pub fn remove_attached_object(&self, index: i32) -> bool {
         functions::Player_RemoveAttachedObject(self, index)
     }
-
     /// หันองศาหน้าของตัวละครชี้ไปยังจุดใหม่ตามที่เขียนไว้
     #[must_use]
     pub fn set_facing_angle(&self, angle: f32) -> bool {
         functions::Player_SetFacingAngle(self, angle)
     }
-
     /// บังคับปรับปรุงเปลี่ยนสีชื่อผู้เล่นคนนี้ เฉพาะในจอใครบางคน (Marker For Player)
     #[must_use]
     pub fn set_marker_for_player(&self, other: &Player, colour: Colour) -> bool {
         functions::Player_SetMarkerForPlayer(self, other, colour.rgba())
     }
-
     /// ดึงรหัสสีปัจจุบันบนหน้าจอของคนที่เราเคยตั้งมาร์กเกอร์สีให้
     #[must_use]
     pub fn get_marker_for_player(&self, other: &Player) -> u32 {
         functions::Player_GetMarkerForPlayer(self, other)
     }
-
     /// อนุญาตให้ผู้เล่นคลิกขวาที่แผนที่เพื่อนวาร์ปจุดหมายได้หรือไม่
     #[must_use]
     pub fn allow_teleport(&self, allow: bool) -> bool {
         functions::Player_AllowTeleport(self, allow)
     }
-
     /// ตรวจสอบสิทธิ์ว่าผู้เล่นสามารถคลิกขวาวาร์ปแผนที่ได้หรือไม่
     #[must_use]
     pub fn is_teleport_allowed(&self) -> bool {
         functions::Player_IsTeleportAllowed(self)
     }
-
     #[must_use]
     pub fn set_remote_vehicle_collisions(&self, collide: bool) -> bool {
         functions::Player_DisableRemoteVehicleCollisions(self, !collide)
     }
-
     /// แสดงลูกศรเมาส์ขึ้นมากลางจอเพื่อให้ผู้เล่นกดคลิกเลือก Textdraw
     #[must_use]
     pub fn select_text_draw(&self, hover_colour: Colour) -> bool {
         functions::Player_SelectTextDraw(self, hover_colour.rgba())
     }
-
     /// ยกเลิกปิดการเลือก Textdraw และซ่อนเมาส์กลับไปตามเดิม
     #[must_use]
     pub fn cancel_select_text_draw(&self) -> bool {
         functions::Player_CancelSelectTextDraw(self)
     }
-
     /// สั่งตรวจสอบความสมบูรณ์ของหน่วยความจำฝั่งตัวเกมของผู้เล่น (Anti-Cheat)
     #[must_use]
     pub fn send_client_check(
@@ -975,14 +837,12 @@ impl Player {
     ) -> bool {
         functions::Player_SendClientCheck(self, action_type, address, offset, count)
     }
-
     /// สั่งเทเลพอร์ตผู้เล่นไปเกิดใหม่ (Spawn) ตามหน้าต่างคลาส
     pub fn spawn(&self) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_Spawn(&player);
         }));
     }
-
     /// ค้นหาหมายเลขชีเรียลเครื่องคอมพิวเตอร์ (GPCI) ของผู้เล่น (แบบดัดแปลง)
     #[must_use]
     pub fn gpci(&self) -> String {
@@ -990,38 +850,32 @@ impl Player {
         functions::Player_GPCI(self, &mut output, 41);
         output
     }
-
     /// ตรวจสอบว่าผู้เล่นคนนี้ล็อกอินด้วยรหัส RCON Admin แล้วหรือยัง
     #[must_use]
     pub fn is_admin(&self) -> bool {
         functions::Player_IsAdmin(self)
     }
-
     /// แจกใบแดงเตะผู้เล่นคนนี้ออกจากเซิร์ฟเวอร์ (ต้องเข้าเกมใหม่)
     pub fn kick(&self) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_Kick(&player);
         }));
     }
-
     /// แสดงข้อความตัวใหญ่อยู่กลางสไตล์เกมออริจินัล (Game Text) เด้งขึ้นหน้าจอ
     #[must_use]
     pub fn show_game_text(&self, msg: &str, time: i32, style: i32) -> bool {
         functions::Player_ShowGameText(self, msg, time, style)
     }
-
     /// ลบข้อความ Game Text ที่กำลังแสดงอยู่ออกไปจากหน้าจอ
     #[must_use]
     pub fn hide_game_text(&self, style: i32) -> bool {
         functions::Player_HideGameText(self, style)
     }
-
     /// ตรวจสอบว่ามี Game Text สไตล์นี้แช่ปรากฏอยู่บนจอผู้เล่นหรือไม่
     #[must_use]
     pub fn has_game_text(&self, style: i32) -> bool {
         functions::Player_HasGameText(self, style)
     }
-
     #[must_use]
     /// ประติดประต่ออ่านข้อความตัวพิมพ์สไตล์ Game Text ที่ผู้เล่นได้รับ
     pub fn get_game_text(
@@ -1033,14 +887,12 @@ impl Player {
     ) -> bool {
         functions::Player_GetGameText(self, style, message, 32, time, remaining)
     }
-
     /// ลงดาบตราหน้าแบน (Ban) ผู้เล่นคนนี้ไม่ให้เข้าเซิร์ฟเวอร์ได้อีก
     pub fn ban(&self) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_Ban(&player);
         }));
     }
-
     /// พิพากษาแบนผู้เล่นพร้อมแปะป้ายเหตุผลประกอบการแบนเพิ่มเติม
     pub fn ban_ex(&self, msg: &str) {
         let msg = msg.to_owned();
@@ -1048,13 +900,11 @@ impl Player {
             functions::Player_BanEx(&player, &msg);
         }));
     }
-
     /// สร้างข้อความปลอมแปลงชื่อเลียนแบบผู้เล่นส่งไปหาผู้เล่นอีกคน
     #[must_use]
     pub fn send_message_to_player(&self, sender: &Player, message: &str) -> bool {
         functions::Player_SendMessageToPlayer(self, sender, message)
     }
-
     /// เช็คเวอร์ชันเกมภาคเสริม (SA-MP Client) ที่ผู้เล่นกำลังใช้งานอยู่
     #[must_use]
     pub fn get_version(&self) -> String {
@@ -1062,19 +912,16 @@ impl Player {
         functions::Player_GetVersion(self, &mut output, 24);
         output
     }
-
     /// ดึงพอยต์ระดับความชำนาญการใช้งานอาวุธต่างๆ (Skill Level)
     #[must_use]
     pub fn get_skill_level(&self, skill: i32) -> i32 {
         functions::Player_GetSkillLevel(self, skill)
     }
-
     /// ดึงสถานะหมายเลขของสิ่งที่ผู้เล่นกำลังส่องดู (Spectate) อยู่
     #[must_use]
     pub fn get_spectate_id(&self) -> i32 {
         functions::Player_GetPlayerSpectateID(self)
     }
-
     #[must_use]
     pub fn get_spectate_data(&self) -> PlayerSpectateData {
         let mut spectate_data = PlayerSpectateData {
@@ -1086,83 +933,69 @@ impl Player {
             .unwrap_or(SpectateType::None),
         };
         spectate_data.spectating = spectate_data.spectate_id != 0xFFFF;
-
         spectate_data
     }
-
     /// สกัดหมายเลข IP Address จริงๆ ในเครือข่ายของผู้เล่น (รูปแบบตัวเลข)
     #[must_use]
     pub fn get_raw_ip(&self) -> u32 {
         functions::Player_GetRawIp(self)
     }
-
     /// ปรับระดับแรงโน้มถ่วง (Gravity) พิเศษให้ตัวผู้เล่น (คนเดียว)
     pub fn set_gravity(&self, gravity: f32) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_SetGravity(&player, gravity);
         }));
     }
-
     #[must_use]
     /// คืนค่าตัวเลขแรงดึงดูดส่วนตัวที่ถูกกำหนดให้ผู้เล่นนี้
     pub fn get_gravity(&self) -> f32 {
         functions::Player_GetGravity(self)
     }
-
     /// แต่งตั้งผู้เล่นคนนี้เลื่อนขั้นเป็น RCON Admin
     #[must_use]
     pub fn set_admin(&self, set: bool) -> bool {
         functions::Player_SetAdmin(self, set)
     }
-
     /// เช็คว่าตัวละครของผู้เล่นคนนี้กระโดดลงมาเกิดใหม่ในโลกแล้วหรือยัง
     #[must_use]
     pub fn is_spawned(&self) -> bool {
         functions::Player_IsSpawned(self)
     }
-
     /// เช็คว่าตัวละครนี้สามารถบังคับควบคุมเดินไปมาได้หรือไม่
     #[must_use]
     pub fn is_controllable(&self) -> bool {
         functions::Player_IsControllable(self)
     }
-
     /// ตรวจดูว่ามุมกล้องล็อกเป้าทำงานอยู่หรือไม่
     #[must_use]
     pub fn is_camera_target_enabled(&self) -> bool {
         functions::Player_IsCameraTargetEnabled(self)
     }
-
     /// เสกผู้เล่นให้กลายเป็นผี (Ghost Mode) ทุลุผ่านจับต้องสิ่งอื่นไม่ได้
     #[must_use]
     pub fn toggle_ghost_mode(&self, toggle: bool) -> bool {
         functions::Player_ToggleGhostMode(self, toggle)
     }
-
     /// เช็คว่าโหมดผู้เล่นทะลุสิ่งกีดขวาง (Ghost Mode) กำลังทำงานอยู่หรือไม่
     #[must_use]
     pub fn get_ghost_mode(&self) -> bool {
         functions::Player_GetGhostMode(self)
     }
-
     /// เปิดหรืออนุญาตให้ผู้เล่นยิงอาวุธปืนได้
     #[must_use]
     pub fn allow_weapons(&self, allow: bool) -> bool {
         functions::Player_AllowWeapons(self, allow)
     }
-
     /// เช็คว่าผู้เล่นมีสิทธิ์ถือหรือลั่นไกอาวุธปืนตอนนี้ได้หรือไม่
     #[must_use]
     pub fn are_weapons_allowed(&self) -> bool {
         functions::Player_AreWeaponsAllowed(self)
     }
-
     /// ระบุว่าผู้เล่นเชื่อมต่อมาจากตัวเปิดเกมตัวดั้งเดิมของ SA-MP หรือตระกูลดัดแปลง
     #[must_use]
     pub fn is_using_official_client(&self) -> bool {
         functions::Player_IsPlayerUsingOfficialClient(self)
     }
-
     #[must_use]
     pub fn get_animation_data(&self) -> PlayerAnimationData {
         PlayerAnimationData {
@@ -1170,32 +1003,26 @@ impl Player {
             flags: functions::Player_GetAnimationFlags(self) as u16,
         }
     }
-
     /// ตรวจว่าเพลเยอร์ยื่นแขนออกมาจากหน้าต่างรถสาดกระสุนยิงอยู่หรือไม่
     #[must_use]
     pub fn is_in_drive_by_mode(&self) -> bool {
         functions::Player_IsInDriveByMode(self)
     }
-
     /// เช็คว่าผู้เล่นโดนใส่กุญแจมือไพล่หลังเอาไว้หรือเปล่า
     #[must_use]
     pub fn is_cuffed(&self) -> bool {
         functions::Player_IsCuffed(self)
     }
-
     /// อ่านคลาสสกินตัวละครแบบกำหนดเอง (Custom Skin) ที่ดาวน์โหลดมา
     #[must_use]
     pub fn get_custom_skin(&self) -> i32 {
         functions::Player_GetCustomSkin(self)
     }
-
     /// เบี่ยงเส้นทางการดาวน์โหลดโมเดลไฟล์ไปยังลิงก์เว็บโหลดเร็ว URL แทน
     #[must_use]
     pub fn redirect_download(&self, url: &str) -> bool {
         models::functions::CustomModel_RedirectDownload(self, url)
     }
-
-    // Player Checkpoints methods
     /// สร้างจุดเช็คพอยท์ (พายุไฟวงกลมสีแดง) บนพื้นถนนให้ผู้เล่นเดินไปเหยียบ
     #[must_use]
     pub fn set_player_checkpoint(&self, centre_position: Vector3, radius: f32) -> bool {
@@ -1207,19 +1034,16 @@ impl Player {
             radius,
         )
     }
-
     /// ปิดซ่อนเช็คพอยท์เดิมที่เคยมาร์กให้ผู้เล่นเห็นก่อนหน้านี้
     #[must_use]
     pub fn disable_player_checkpoint(&self) -> bool {
         checkpoints::functions::Checkpoint_Disable(self)
     }
-
     /// เช็คดูเงื่อนไขว่าเพลเยอร์ยืนอยู่ในวงกลมเช็คพอยท์แล้วหรือยัง
     #[must_use]
     pub fn is_player_in_checkpoint(&self) -> bool {
         checkpoints::functions::Checkpoint_IsPlayerIn(self)
     }
-
     /// เสกจุดวงกลมเช็คพอยต์สำหรับการนำทางแข่งขันรถ (Race Checkpoint)
     #[must_use]
     pub fn set_player_race_checkpoint(
@@ -1241,25 +1065,21 @@ impl Player {
             radius,
         )
     }
-
     /// ยกเลิกซ่อนจุดนำทางแข่งรถ (Race Checkpoint) วงปัจจุบันออก
     #[must_use]
     pub fn disable_player_race_checkpoint(&self) -> bool {
         checkpoints::functions::Checkpoint_Disable(self)
     }
-
     /// เช็คสถานะว่าผู้เล่นได้ขับรถชนเข้าเส้นชัยของจุดนำทางปัจจุบันแล้วหรือยัง
     #[must_use]
     pub fn is_player_in_race_checkpoint(&self) -> bool {
         checkpoints::functions::Checkpoint_IsPlayerIn(self)
     }
-
     /// ตรวจว่าพิกัดเช็คพอยท์ปกติปรากฏมองเห็นอยู่ ณ ตอนนี้ไหม
     #[must_use]
     pub fn is_player_checkpoint_active(&self) -> bool {
         checkpoints::functions::Checkpoint_IsActive(self)
     }
-
     /// ศึกษาแกะรอยพิกัดที่ตั้งของเช็คพอยท์วงสีแดงในพื่นที่
     #[must_use]
     pub fn get_player_checkpoint(&self) -> PlayerCheckPointData {
@@ -1274,13 +1094,11 @@ impl Player {
         );
         PlayerCheckPointData::new(center_pos, radius)
     }
-
     /// เช็คว่าผู้เล่นกำลังมีจุดเช็คพอยท์แข่งรถ (Race Checkpoint) เล็งนำทางให้บนจอตัวเองหรือไม่
     #[must_use]
     pub fn is_player_race_checkpoint_active(&self) -> bool {
         checkpoints::functions::RaceCheckpoint_IsActive(self)
     }
-
     /// ประติดประต่อแกะรอยตำแหน่งของ Race Checkpoint ในเส้นทางจุดปัจจุบัน
     #[must_use]
     pub fn get_player_race_checkpoint(&self) -> PlayerRaceCheckPointData {
@@ -1299,7 +1117,6 @@ impl Player {
         );
         PlayerRaceCheckPointData::new(center_pos, next_pos, radius)
     }
-
     /// บังคับเปลี่ยนชุดข้อมูลการเกิดใหม่ (Spawn Info) รอการจุติรอบหน้าผู้เล่น
     #[must_use]
     pub fn set_spawn_info(&self, player_class: PlayerClass) -> bool {
@@ -1319,7 +1136,6 @@ impl Player {
             player_class.weapons[2].ammo,
         )
     }
-
     /// ดึงรายละเอียดจุดที่ตัวละครจะไปเกิดใหม่ (Spawn) เมื่อพึ่งเข้าหน้าเลือกคลาส
     #[must_use]
     pub fn get_spawn_info(&self) -> PlayerClass {
@@ -1332,7 +1148,6 @@ impl Player {
             u8,
             u32,
         ) = (0, 0, 0, 0, 0, 0);
-
         functions::Player_GetSpawnInfo(
             self,
             &mut player_class.team,
@@ -1359,7 +1174,6 @@ impl Player {
         player_class.weapons[2].ammo = ammo3;
         player_class
     }
-
     /// แสดงหน้าต่างกล่องข้อความโต้ตอบ (Dialog) บนหน้าจอเกมของผู้เล่น
     #[must_use]
     pub fn show_dialog(
@@ -1373,19 +1187,16 @@ impl Player {
     ) -> bool {
         dialogs::functions::Dialog_Show(self, dialog, style as i32, title, body, button1, button2)
     }
-
     /// อ้างอิงรหัสไอดีไดอะล็อกหน้าต่างข้อความโต้ตอบ ที่ปรากฏค้างอยู่บนจอผู้เล่นขณะนี้
     #[must_use]
     pub fn get_dialog_id(&self) -> i32 {
         functions::Player_GetDialog(self)
     }
-
     /// บังคับซ่อนปิดหน้าต่างโต้ตอบ (Dialog Box) แบบกะทันหัน
     #[must_use]
     pub fn hide_dialog(&self) -> bool {
         dialogs::functions::Dialog_Hide(self)
     }
-
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::Player_GetID(self) as i32
@@ -1399,7 +1210,6 @@ impl Player {
     pub fn get_menu(&self) -> Option<Menu> {
         functions::Player_GetMenu(self)
     }
-
     /// สั่งผู้เล่นเข้าสู่โหมดการแก้ไขออบเจกต์หน้าต่างขยับตามทิศทางเมาส์
     #[must_use]
     pub fn edit_object(&self, object: &Object) -> bool {
@@ -1448,13 +1258,11 @@ impl Player {
     pub fn edit_player_object(&self, object: &PlayerObject) -> bool {
         objects::functions::PlayerObject_BeginEditing(self, object)
     }
-
     /// ค้นหาออบเจกต์ที่มีเจ้าของเป็นคนนี้ด้วยหมายเลขอ้างอิง
     #[must_use]
     pub fn get_player_object_from_id(&self, id: i32) -> Option<PlayerObject> {
         objects::functions::PlayerObject_FromID(self, id)
     }
-
     /// วาดข้อความกราฟิก (Textdraw) แปะติดมุมเจาะจงเฉพาะหน้าจอของผู้เล่น
     #[must_use]
     pub fn create_player_text_draw(&self, position: Vector2, text: &str) -> Option<PlayerTextDraw> {
@@ -1466,7 +1274,6 @@ impl Player {
     pub fn player_text_draw_destroy(&self, textdraw: &PlayerTextDraw) -> bool {
         textdraws::functions::PlayerTextDraw_Destroy(self, textdraw)
     }
-
     #[must_use]
     pub fn create_player_text_label_on_player(
         &self,
@@ -1492,7 +1299,6 @@ impl Player {
             &mut _id,
         )
     }
-
     #[must_use]
     pub fn create_player_text_label_on_vehicle(
         &self,
@@ -1518,7 +1324,6 @@ impl Player {
             &mut _id,
         )
     }
-
     #[must_use]
     /// เสกสร้างป้ายข้อความ 3 มิติลอยอยู่ตรงตำแหน่ง ให้มองเห็นได้แค่คนเดียว
     pub fn create_player_text_label(
@@ -1544,43 +1349,36 @@ impl Player {
             &mut _id,
         )
     }
-
     #[must_use]
     /// ทำลายลบป้ายข้อความ 3 มิติที่เป็นของเพลเยอร์นี้ทิ้งจากการแสดงผล
     pub fn delete_player_text_label(&self, textlabel: PlayerTextLabel) -> bool {
         textlabels::functions::PlayerTextLabel_Destroy(self, &textlabel)
     }
-
     /// ตรวจว่าตัวผู้เล่นกำลังยืนเลือกปรับแต่งยานพาหนะอยู่ในอู่ Mod Shop ไหม
     #[must_use]
     pub fn is_player_in_mod_shop(&self) -> bool {
         functions::Player_IsInModShop(self)
     }
-
     #[must_use]
     /// เช็คสถานะการเปิดใช้งานไซเรนของยานพาหนะที่ผู้เล่นขับอยู่
     pub fn get_player_siren_state(&self) -> i32 {
         functions::Player_GetSirenState(self)
     }
-
     #[must_use]
     /// ตรวจเช็คสถานะฐานล้อหรือปีกการร่อนลงจอดของเครื่องบินที่ผู้เล่นใช้
     pub fn get_player_landing_gear_state(&self) -> i32 {
         functions::Player_GetLandingGearState(self)
     }
-
     #[must_use]
     /// วัดองศาหัวพ่นไอพ่นของเครื่องบินนักสู้ Hydra ที่คนคนนี้กำลังบังคับอยู่
     pub fn get_player_hydra_reactor_angle(&self) -> u32 {
         functions::Player_GetHydraReactorAngle(self)
     }
-
     #[must_use]
     /// ดึงความเร็วของขบวนรถไฟที่คนนี้เป็นผู้บังคับควบคุม
     pub fn get_player_train_speed(&self) -> f32 {
         functions::Player_GetTrainSpeed(self)
     }
-
     /// สรุปภาพรวมสถิติเครือข่ายแพ็กเก็จข้อมูลเชิงลึกของผู้เล่น
     #[must_use]
     pub fn get_net_stats(&self) -> String {
@@ -1588,7 +1386,6 @@ impl Player {
         functions::Player_GetNetworkStats(self, &mut output, 400);
         output
     }
-
     /// ประติดประต่อเลขที่อยู่ IP คู่กับ Port ของผู้เล่นผู้นี้
     #[must_use]
     pub fn net_stats_get_ip_port(&self) -> String {
@@ -1596,12 +1393,6 @@ impl Player {
         functions::Player_NetStatsGetIpPort(self, &mut output, 22);
         output
     }
-
-    /* /// ลบกวาดข้อความเด้งส่งให้เป็นหน้าผู้เล่นท่านนี้ ประกาศออกจาทั่วเซิร์ฟเวอร์
-    pub fn send_message_to_all(&self, message: &str) -> bool {
-        core::functions::All_SendClientMessage(self, message)
-    } */
-
     /// ติดตั้่งสวมใส่ออบเจกต์สิ่งของทับเข้าผสานไปกับกระดูกตัวละครผู้เล่นเลย
     #[must_use]
     pub fn set_attached_object(&self, index: i32, attachment: ObjectAttachmentSlotData) -> bool {
@@ -1648,16 +1439,13 @@ impl Player {
         );
         attachment.colour1 = Colour::from_argb(colour1 as u32);
         attachment.colour2 = Colour::from_argb(colour2 as u32);
-
         attachment
     }
-
     /// ตรวจสอบว่าผู้เล่นใช้การเข้าเกมผ่าน Open.mp Launcher อย่างเป็นทางการหรือไม่
     #[must_use]
     pub fn is_using_omp(&self) -> bool {
         functions::Player_IsUsingOmp(self)
     }
-
     fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
         let player_id = self.get_id();
         queue_api_call(Box::new(move || {
@@ -1671,7 +1459,6 @@ impl Player {
         }));
     }
 }
-
 /// สไตล์รูปแบบไอคอนแผนที่
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1681,7 +1468,6 @@ pub enum MapIconStyle {
     LocalCheckpoint,
     GlobalCheckpoint,
 }
-
 /// ตัวเกมและซอฟต์แวร์ Client Versions
 #[repr(u8)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1690,7 +1476,6 @@ pub enum ClientVersion {
     Samp03dl,
     Openmp,
 }
-
 /// รูปแบบการตวัดทิศทางกล้องของผู้เล่น
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1698,7 +1483,6 @@ pub enum PlayerCameraCutType {
     Cut,
     Move,
 }
-
 /// สถานะการตอบกลับเมื่อพยายามเปลี่ยนป้ายชื่อของเพลเยอร์
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1710,7 +1494,6 @@ pub enum PlayerNameStatus {
     /// ไวยากรณ์ของป้ายชื่อไม่รองรับ (อาจมีอักขระพิเศษเกินรูปแบบที่กำหนด)
     Invalid,
 }
-
 impl From<i32> for PlayerNameStatus {
     fn from(value: i32) -> Self {
         match value {
@@ -1726,12 +1509,10 @@ impl From<i32> for PlayerNameStatus {
 pub enum PlayerAnimationSyncType {
     /// เห็นเฉพาะตน ไม่ซิงค์ไปยังหน้าจอผู้เล่นใดเลย
     NoSync,
-    // Make server sync the animation with all other players in streaming radius
     Sync,
     /// จะไม่ทำงานบนร่างผู้เล่นที่โดนใส่เอง แต่จะบังคับใช้เฉพาะกับทุกคนในระยะรัศมีสตรีมมิ่งที่มองเห็น (คล้ายบอททำแอนิเมชัน)
     SyncOthers,
 }
-
 /// รายละเอียดบรรจุกระสุนพร้อมปืนในสล็อตอาวุธ
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug)]
@@ -1741,14 +1522,12 @@ pub struct WeaponSlotData {
     /// จำนวนกระสุนสำรอง
     pub ammo: u32,
 }
-
 impl WeaponSlotData {
     #[must_use]
     pub fn new(id: PlayerWeapon, ammo: u32) -> Self {
         Self { id, ammo }
     }
 }
-
 /// ตัวอ้างอิงดัชนีภาพเคลื่อนไหวและท่าทางการออกท่วงท่า
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1761,7 +1540,6 @@ pub struct PlayerAnimationData {
     /// `LOOP_FLAG` -> 0b0000100000000
     pub flags: u16,
 }
-
 /// สกิลและชั้นเชิงการต่อสู้เตะต่อยมือเปล่า
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
@@ -1773,7 +1551,6 @@ pub enum PlayerFightingStyle {
     GrabKick = 15,
     Elbow = 16,
 }
-
 /// สภาวะลักษณาการของผู้เล่น (Player State)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1789,7 +1566,6 @@ pub enum PlayerState {
     Spawned = 8,
     Spectating = 9,
 }
-
 impl From<i32> for PlayerState {
     fn from(value: i32) -> Self {
         match value {
@@ -1806,7 +1582,6 @@ impl From<i32> for PlayerState {
         }
     }
 }
-
 /// ระดับพัฒนาการในการจับยิงอาวุธยุทโธปกรณ์ต่างๆ ของตัวละคร
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1823,7 +1598,6 @@ pub enum PlayerWeaponSkill {
     M4,
     Sniper,
 }
-
 /// รายการแอคชันการกระทำพิเศษทั้งหมดของผู้เล่น (Special Actions)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
@@ -1869,7 +1643,6 @@ pub enum PlayerSpecialAction {
     /// เล่นแอนิเมชันยืนปัสสาวะพร้อมเอฟเฟกต์ฉี่
     Pissing = 68,
 }
-
 /// ข้อมูลการทรงตัวยืนเหยียบเกาะบนหลังคารถ (Surfing)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -1878,7 +1651,6 @@ pub struct PlayerSurfingData {
     pub id: i32,
     pub offset: Vector3,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct PlayerKeyData {
@@ -1886,7 +1658,6 @@ pub struct PlayerKeyData {
     pub up_down: i16,
     pub left_right: i16,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, Default)]
 pub struct PlayerBulletData {
@@ -1907,7 +1678,6 @@ pub enum PlayerBulletHitType {
     Object = 3,
     PlayerObject = 4,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
 pub enum SpectateType {
@@ -1915,7 +1685,6 @@ pub enum SpectateType {
     Vehicle,
     Player,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct PlayerSpectateData {
@@ -1923,7 +1692,6 @@ pub struct PlayerSpectateData {
     pub spectate_id: i32,
     pub spectate_type: SpectateType,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerSpectateMode {
@@ -1931,7 +1699,6 @@ pub enum PlayerSpectateMode {
     Fixed,
     Side,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct PlayerAimData {
@@ -1943,7 +1710,6 @@ pub struct PlayerAimData {
     pub weapon_state: PlayerWeaponState,
     pub cam_mode: u8,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerWeaponState {
@@ -1953,7 +1719,6 @@ pub enum PlayerWeaponState {
     MoreBullets,
     Reloading,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum BodyPart {
@@ -1965,15 +1730,12 @@ pub enum BodyPart {
     RightLeg,
     Head,
 }
-
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerClickSource {
     Scoreboard,
 }
-
 pub type WeaponSlots = StaticArray<WeaponSlotData, 13>;
-
 #[repr(u8)]
 #[derive(PartialEq, Copy, Clone, Default, Debug, num_derive::FromPrimitive)]
 pub enum PlayerWeapon {
@@ -2032,7 +1794,6 @@ pub enum PlayerWeapon {
     Disconnect,
     Suicide = 255,
 }
-
 /// ค่าคงที่ของปุ่มกดบนคีย์บอร์ดและจอยสติ๊กของผู้เล่นปรุงแต่ง (Player Keys)
 pub mod PlayerKeys {
     pub const ACTION: u32 = 1;

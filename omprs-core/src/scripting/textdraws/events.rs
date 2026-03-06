@@ -1,13 +1,10 @@
 #![allow(clippy::all)]
-use crate::{events::EventArgs, players::Player, runtime::each_module};
-
 use super::{PlayerTextDraw, TextDraw};
-
+use crate::{events::EventArgs, players::Player, runtime::each_module};
 #[repr(C)]
 pub struct OnPlayerCancelTextDrawSelectionArgs {
     player: *const *const std::ffi::c_void,
 }
-
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelTextDrawSelectionArgs>,
@@ -16,20 +13,16 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
-            script.on_player_cancel_text_draw_selection(Player::new(
-                /* *(*(*args).list).player */ (*args).value(|a| a.player),
-            ));
+        each_module(move |script| {
+            script.on_player_cancel_text_draw_selection(Player::new((*args).value(|a| a.player)));
             None
         });
     }
 }
-
 #[repr(C)]
 pub struct OnPlayerCancelPlayerTextDrawSelectionArgs {
     player: *const *const std::ffi::c_void,
 }
-
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelPlayerTextDrawSelectionArgs>,
@@ -38,21 +31,19 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
+        each_module(move |script| {
             script.on_player_cancel_player_text_draw_selection(Player::new(
-                /* *(*(*args).list).player */ (*args).value(|a| a.player),
+                (*args).value(|a| a.player),
             ));
             None
         });
     }
 }
-
 #[repr(C)]
 pub struct OnPlayerClickTextDrawArgs {
     player: *const *const std::ffi::c_void,
     textdraw: *const *const std::ffi::c_void,
 }
-
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickTextDraw(
     args: *const EventArgs<OnPlayerClickTextDrawArgs>,
@@ -61,26 +52,20 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickTextDraw(
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
+        each_module(move |script| {
             script.on_player_click_text_draw(
-                Player::new(
-                    /* *(*(*args).list).player */ (*args).value(|a| a.player),
-                ),
-                TextDraw::new(
-                    /* *(*(*args).list).textdraw */ (*args).value(|a| a.textdraw),
-                ),
+                Player::new((*args).value(|a| a.player)),
+                TextDraw::new((*args).value(|a| a.textdraw)),
             );
             None
         });
     }
 }
-
 #[repr(C)]
 pub struct OnPlayerClickPlayerTextDrawArgs {
     player: *const *const std::ffi::c_void,
     textdraw: *const *const std::ffi::c_void,
 }
-
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayerTextDraw(
     args: *const EventArgs<OnPlayerClickPlayerTextDrawArgs>,
@@ -89,16 +74,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayerTextDraw(
         if args.is_null() {
             return Default::default();
         }
-        each_module(move |mut script| {
+        each_module(move |script| {
             script.on_player_click_player_text_draw(
-                Player::new(
-                    /* *(*(*args).list).player */ (*args).value(|a| a.player),
-                ),
+                Player::new((*args).value(|a| a.player)),
                 PlayerTextDraw::new(
-                    /* *(*(*args).list).textdraw */ (*args).value(|a| a.textdraw),
-                    Player::new(
-                        /* *(*(*args).list).player */ (*args).value(|a| a.player),
-                    ),
+                    (*args).value(|a| a.textdraw),
+                    Player::new((*args).value(|a| a.player)),
                 ),
             );
             None

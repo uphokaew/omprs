@@ -1,29 +1,39 @@
-use omprs_macros::native;
-
-use crate::players::Player;
-
 use super::Menu;
-
-native!(Menu_Create, title: str, columns: u32, x: f32, y: f32, column1_width: f32, column2_width: f32, id: mut i32, -> struct Menu);
-native!(Menu_Destroy, menu: struct Menu, -> bool);
-native!(Menu_FromID, menuid: i32, -> struct Menu);
-native!(Menu_GetID, menu: struct Menu, -> i32);
-native!(Menu_AddItem, menu: struct Menu, column: u8, text: str, -> i32);
-native!(Menu_SetColumnHeader, menu: struct Menu, column: u8, header_title: str, -> bool);
-native!(Menu_ShowForPlayer, menu: struct Menu, player: struct Player, -> bool);
-native!(Menu_HideForPlayer, menu: struct Menu, player: struct Player, -> bool);
-native!(Menu_Disable, menu: struct Menu, -> bool);
-native!(Menu_DisableRow, menu: struct Menu, row: u8, -> bool);
-native!(Menu_IsValid, menu: struct Menu, -> bool);
-native!(Menu_IsDisabled, menu: struct Menu, -> bool);
-native!(Menu_IsRowDisabled, menu: struct Menu, row: i32, -> bool);
-native!(Menu_GetColumns, menu: struct Menu, -> i32);
-native!(Menu_GetItems, menu: struct Menu, column: i32, -> i32);
-native!(Menu_GetPos, menu: struct Menu, x: mut f32, y: mut f32, -> bool);
-native!(Menu_GetColumnWidth, menu: struct Menu, column1_width: mut f32, column2_width: mut f32, -> bool);
-native!(Menu_GetColumnHeader, menu: struct Menu, column: i32, header: mut str, header_len: usize, -> bool);
-native!(Menu_GetItem, menu: struct Menu, column: i32, row: i32, item: mut str, item_len: usize, -> bool);
-
+use crate::players::Player;
+use omprs_macros::native;
+native!(
+    Menu_Create, title : str, columns : u32, x : f32, y : f32, column1_width : f32,
+    column2_width : f32, id : mut i32, -> struct Menu
+);
+native!(Menu_Destroy, menu : struct Menu, -> bool);
+native!(Menu_FromID, menuid : i32, -> struct Menu);
+native!(Menu_GetID, menu : struct Menu, -> i32);
+native!(Menu_AddItem, menu : struct Menu, column : u8, text : str, -> i32);
+native!(
+    Menu_SetColumnHeader, menu : struct Menu, column : u8, header_title : str, -> bool
+);
+native!(Menu_ShowForPlayer, menu : struct Menu, player : struct Player, -> bool);
+native!(Menu_HideForPlayer, menu : struct Menu, player : struct Player, -> bool);
+native!(Menu_Disable, menu : struct Menu, -> bool);
+native!(Menu_DisableRow, menu : struct Menu, row : u8, -> bool);
+native!(Menu_IsValid, menu : struct Menu, -> bool);
+native!(Menu_IsDisabled, menu : struct Menu, -> bool);
+native!(Menu_IsRowDisabled, menu : struct Menu, row : i32, -> bool);
+native!(Menu_GetColumns, menu : struct Menu, -> i32);
+native!(Menu_GetItems, menu : struct Menu, column : i32, -> i32);
+native!(Menu_GetPos, menu : struct Menu, x : mut f32, y : mut f32, -> bool);
+native!(
+    Menu_GetColumnWidth, menu : struct Menu, column1_width : mut f32, column2_width : mut
+    f32, -> bool
+);
+native!(
+    Menu_GetColumnHeader, menu : struct Menu, column : i32, header : mut str, header_len
+    : usize, -> bool
+);
+native!(
+    Menu_GetItem, menu : struct Menu, column : i32, row : i32, item : mut str, item_len :
+    usize, -> bool
+);
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Menu_Create);

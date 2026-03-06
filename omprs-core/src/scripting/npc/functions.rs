@@ -1,158 +1,231 @@
 use super::NPC;
-use omprs_macros::native;
-
 use crate::{objects::Object, players::Player, vehicles::Vehicle};
-
-native!(NPC_Connect, name: str, script: str, -> bool);
-native!(NPC_Create, name: str, id: mut i32, -> struct NPC);
-native!(NPC_Destroy, npc: struct NPC, -> bool);
-native!(NPC_FromID, npcid: i32, -> struct NPC);
-native!(NPC_GetID, npc: struct NPC, -> i32);
-native!(NPC_IsValid, npc: struct NPC, -> bool);
-native!(NPC_GetPlayer, npc: struct NPC, -> struct Player);
-native!(NPC_Spawn, npc: struct NPC, -> bool);
-native!(NPC_Respawn, npc: struct NPC, -> bool);
-native!(NPC_SetPos, npc: struct NPC, x: f32, y: f32, z: f32, -> bool);
-native!(NPC_GetPos, npc: struct NPC, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(NPC_SetRot, npc: struct NPC, rx: f32, ry: f32, rz: f32, -> bool);
-native!(NPC_GetRot, npc: struct NPC, rx: mut f32, ry: mut f32, rz: mut f32, -> bool);
-native!(NPC_SetFacingAngle, npc: struct NPC, angle: f32, -> bool);
-native!(NPC_GetFacingAngle, npc: struct NPC, angle: mut f32, -> bool);
-native!(NPC_SetVirtualWorld, npc: struct NPC, virtual_world: i32, -> bool);
-native!(NPC_GetVirtualWorld, npc: struct NPC, -> i32);
-native!(NPC_SetInterior, npc: struct NPC, interior: i32, -> bool);
-native!(NPC_GetInterior, npc: struct NPC, -> i32);
-native!(NPC_Move, npc: struct NPC, x: f32, y: f32, z: f32, move_type: i32, move_speed: f32, stop_range: f32, -> bool);
-native!(NPC_MoveToPlayer, npc: struct NPC, player: struct Player, move_type: i32, move_speed: f32, stop_range: f32, pos_check_update_delay: i32, auto_restart: bool, -> bool);
-native!(NPC_StopMove, npc: struct NPC, -> bool);
-native!(NPC_IsMoving, npc: struct NPC, -> bool);
-native!(NPC_SetSkin, npc: struct NPC, model: i32, -> bool);
-native!(NPC_IsStreamedIn, npc: struct NPC, player: struct Player, -> bool);
-native!(NPC_IsAnyStreamedIn, npc: struct NPC, -> bool);
-native!(NPC_GetAll, npcs_arr: mut i32, max_np_cs: i32, -> i32);
-native!(NPC_SetHealth, npc: struct NPC, health: f32, -> bool);
-native!(NPC_GetHealth, npc: struct NPC, -> f32);
-native!(NPC_SetArmour, npc: struct NPC, armour: f32, -> bool);
-native!(NPC_GetArmour, npc: struct NPC, -> f32);
-native!(NPC_IsDead, npc: struct NPC, -> bool);
-native!(NPC_SetInvulnerable, npc: struct NPC, toggle: bool, -> bool);
-native!(NPC_IsInvulnerable, npc: struct NPC, -> bool);
-native!(NPC_SetWeapon, npc: struct NPC, weapon: u8, -> bool);
-native!(NPC_GetWeapon, npc: struct NPC, -> u8);
-native!(NPC_SetAmmo, npc: struct NPC, ammo: i32, -> bool);
-native!(NPC_GetAmmo, npc: struct NPC, -> i32);
-native!(NPC_SetAmmoInClip, npc: struct NPC, ammo: i32, -> bool);
-native!(NPC_GetAmmoInClip, npc: struct NPC, -> i32);
-native!(NPC_EnableReloading, npc: struct NPC, enable: bool, -> bool);
-native!(NPC_IsReloadEnabled, npc: struct NPC, -> bool);
-native!(NPC_IsReloading, npc: struct NPC, -> bool);
-native!(NPC_EnableInfiniteAmmo, npc: struct NPC, enable: bool, -> bool);
-native!(NPC_IsInfiniteAmmoEnabled, npc: struct NPC, -> bool);
-native!(NPC_GetWeaponState, npc: struct NPC, -> i32);
-native!(NPC_SetKeys, npc: struct NPC, up_and_down: u16, left_and_right: u16, keys: u16, -> bool);
-native!(NPC_GetKeys, npc: struct NPC, up_and_down: mut u16, left_and_right: mut u16, keys: mut u16, -> bool);
-native!(NPC_SetWeaponSkillLevel, npc: struct NPC, skill: u8, level: i32, -> bool);
-native!(NPC_GetWeaponSkillLevel, npc: struct NPC, skill: i32, -> i32);
-native!(NPC_MeleeAttack, npc: struct NPC, time: i32, secondary_attack: bool, -> bool);
-native!(NPC_StopMeleeAttack, npc: struct NPC, -> bool);
-native!(NPC_IsMeleeAttacking, npc: struct NPC, -> bool);
-native!(NPC_SetFightingStyle, npc: struct NPC, style: i32, -> bool);
-native!(NPC_GetFightingStyle, npc: struct NPC, -> i32);
-native!(NPC_Shoot, npc: struct NPC, weapon: u8, hit_id: i32, hit_type: i32, end_x: f32, end_y: f32, end_z: f32, offset_x: f32, offset_y: f32, offset_z: f32, is_hit: bool, check_in_between_flags: u8, -> bool);
-native!(NPC_IsShooting, npc: struct NPC, -> bool);
-native!(NPC_AimAt, npc: struct NPC, x: f32, y: f32, z: f32, shoot: bool, shoot_delay: i32, update_angle: bool, offset_from_x: f32, offset_from_y: f32, offset_from_z: f32, check_in_between_flags: u8, -> bool);
-native!(NPC_AimAtPlayer, npc: struct NPC, at_player: struct Player, shoot: bool, shoot_delay: i32, update_angle: bool, offset_x: f32, offset_y: f32, offset_z: f32, offset_from_x: f32, offset_from_y: f32, offset_from_z: f32, check_in_between_flags: u8, -> bool);
-native!(NPC_StopAim, npc: struct NPC, -> bool);
-native!(NPC_IsAiming, npc: struct NPC, -> bool);
-native!(NPC_IsAimingAtPlayer, npc: struct NPC, at_player: struct Player, -> bool);
-native!(NPC_SetWeaponAccuracy, npc: struct NPC, weapon: i32, accuracy: f32, -> bool);
-native!(NPC_GetWeaponAccuracy, npc: struct NPC, weapon: i32, -> f32);
-native!(NPC_SetWeaponReloadTime, npc: struct NPC, weapon: i32, time: i32, -> bool);
-native!(NPC_GetWeaponReloadTime, npc: struct NPC, weapon: i32, -> i32);
-native!(NPC_GetWeaponActualReloadTime, npc: struct NPC, weapon: i32, -> i32);
-native!(NPC_SetWeaponShootTime, npc: struct NPC, weapon: i32, time: i32, -> bool);
-native!(NPC_GetWeaponShootTime, npc: struct NPC, weapon: i32, -> i32);
-native!(NPC_SetWeaponClipSize, npc: struct NPC, weapon: i32, size: i32, -> bool);
-native!(NPC_GetWeaponClipSize, npc: struct NPC, weapon: i32, -> i32);
-native!(NPC_GetWeaponActualClipSize, npc: struct NPC, weapon: i32, -> i32);
-native!(NPC_EnterVehicle, npc: struct NPC, vehicle: struct Vehicle, seat_id: i32, move_type: i32, -> bool);
-native!(NPC_ExitVehicle, npc: struct NPC, -> bool);
-native!(NPC_PutInVehicle, npc: struct NPC, vehicle: struct Vehicle, seat_id: i32, -> bool);
-native!(NPC_RemoveFromVehicle, npc: struct NPC, -> bool);
-native!(NPC_GetVehicle, npc: struct NPC, -> struct Vehicle);
-native!(NPC_GetVehicleID, npc: struct NPC, -> i32);
-native!(NPC_GetEnteringVehicle, npc: struct NPC, -> struct Vehicle);
-native!(NPC_GetEnteringVehicleID, npc: struct NPC, -> i32);
-native!(NPC_GetVehicleSeat, npc: struct NPC, -> i32);
-native!(NPC_GetEnteringVehicleSeat, npc: struct NPC, -> i32);
-native!(NPC_IsEnteringVehicle, npc: struct NPC, -> bool);
-native!(NPC_UseVehicleSiren, npc: struct NPC, use_siren: bool, -> bool);
-native!(NPC_IsVehicleSirenUsed, npc: struct NPC, -> bool);
-native!(NPC_SetVehicleHealth, npc: struct NPC, health: f32, -> bool);
-native!(NPC_GetVehicleHealth, npc: struct NPC, -> f32);
-native!(NPC_SetVehicleHydraThrusters, npc: struct NPC, direction: i32, -> bool);
-native!(NPC_GetVehicleHydraThrusters, npc: struct NPC, -> i32);
-native!(NPC_SetVehicleGearState, npc: struct NPC, gear_state: i32, -> bool);
-native!(NPC_GetVehicleGearState, npc: struct NPC, -> i32);
-native!(NPC_SetVehicleTrainSpeed, npc: struct NPC, speed: f32, -> bool);
-native!(NPC_GetVehicleTrainSpeed, npc: struct NPC, -> f32);
+use omprs_macros::native;
+native!(NPC_Connect, name : str, script : str, -> bool);
+native!(NPC_Create, name : str, id : mut i32, -> struct NPC);
+native!(NPC_Destroy, npc : struct NPC, -> bool);
+native!(NPC_FromID, npcid : i32, -> struct NPC);
+native!(NPC_GetID, npc : struct NPC, -> i32);
+native!(NPC_IsValid, npc : struct NPC, -> bool);
+native!(NPC_GetPlayer, npc : struct NPC, -> struct Player);
+native!(NPC_Spawn, npc : struct NPC, -> bool);
+native!(NPC_Respawn, npc : struct NPC, -> bool);
+native!(NPC_SetPos, npc : struct NPC, x : f32, y : f32, z : f32, -> bool);
+native!(NPC_GetPos, npc : struct NPC, x : mut f32, y : mut f32, z : mut f32, -> bool);
+native!(NPC_SetRot, npc : struct NPC, rx : f32, ry : f32, rz : f32, -> bool);
+native!(NPC_GetRot, npc : struct NPC, rx : mut f32, ry : mut f32, rz : mut f32, -> bool);
+native!(NPC_SetFacingAngle, npc : struct NPC, angle : f32, -> bool);
+native!(NPC_GetFacingAngle, npc : struct NPC, angle : mut f32, -> bool);
+native!(NPC_SetVirtualWorld, npc : struct NPC, virtual_world : i32, -> bool);
+native!(NPC_GetVirtualWorld, npc : struct NPC, -> i32);
+native!(NPC_SetInterior, npc : struct NPC, interior : i32, -> bool);
+native!(NPC_GetInterior, npc : struct NPC, -> i32);
+native!(
+    NPC_Move, npc : struct NPC, x : f32, y : f32, z : f32, move_type : i32, move_speed :
+    f32, stop_range : f32, -> bool
+);
+native!(
+    NPC_MoveToPlayer, npc : struct NPC, player : struct Player, move_type : i32,
+    move_speed : f32, stop_range : f32, pos_check_update_delay : i32, auto_restart :
+    bool, -> bool
+);
+native!(NPC_StopMove, npc : struct NPC, -> bool);
+native!(NPC_IsMoving, npc : struct NPC, -> bool);
+native!(NPC_SetSkin, npc : struct NPC, model : i32, -> bool);
+native!(NPC_IsStreamedIn, npc : struct NPC, player : struct Player, -> bool);
+native!(NPC_IsAnyStreamedIn, npc : struct NPC, -> bool);
+native!(NPC_GetAll, npcs_arr : mut i32, max_np_cs : i32, -> i32);
+native!(NPC_SetHealth, npc : struct NPC, health : f32, -> bool);
+native!(NPC_GetHealth, npc : struct NPC, -> f32);
+native!(NPC_SetArmour, npc : struct NPC, armour : f32, -> bool);
+native!(NPC_GetArmour, npc : struct NPC, -> f32);
+native!(NPC_IsDead, npc : struct NPC, -> bool);
+native!(NPC_SetInvulnerable, npc : struct NPC, toggle : bool, -> bool);
+native!(NPC_IsInvulnerable, npc : struct NPC, -> bool);
+native!(NPC_SetWeapon, npc : struct NPC, weapon : u8, -> bool);
+native!(NPC_GetWeapon, npc : struct NPC, -> u8);
+native!(NPC_SetAmmo, npc : struct NPC, ammo : i32, -> bool);
+native!(NPC_GetAmmo, npc : struct NPC, -> i32);
+native!(NPC_SetAmmoInClip, npc : struct NPC, ammo : i32, -> bool);
+native!(NPC_GetAmmoInClip, npc : struct NPC, -> i32);
+native!(NPC_EnableReloading, npc : struct NPC, enable : bool, -> bool);
+native!(NPC_IsReloadEnabled, npc : struct NPC, -> bool);
+native!(NPC_IsReloading, npc : struct NPC, -> bool);
+native!(NPC_EnableInfiniteAmmo, npc : struct NPC, enable : bool, -> bool);
+native!(NPC_IsInfiniteAmmoEnabled, npc : struct NPC, -> bool);
+native!(NPC_GetWeaponState, npc : struct NPC, -> i32);
+native!(
+    NPC_SetKeys, npc : struct NPC, up_and_down : u16, left_and_right : u16, keys : u16,
+    -> bool
+);
+native!(
+    NPC_GetKeys, npc : struct NPC, up_and_down : mut u16, left_and_right : mut u16, keys
+    : mut u16, -> bool
+);
+native!(NPC_SetWeaponSkillLevel, npc : struct NPC, skill : u8, level : i32, -> bool);
+native!(NPC_GetWeaponSkillLevel, npc : struct NPC, skill : i32, -> i32);
+native!(NPC_MeleeAttack, npc : struct NPC, time : i32, secondary_attack : bool, -> bool);
+native!(NPC_StopMeleeAttack, npc : struct NPC, -> bool);
+native!(NPC_IsMeleeAttacking, npc : struct NPC, -> bool);
+native!(NPC_SetFightingStyle, npc : struct NPC, style : i32, -> bool);
+native!(NPC_GetFightingStyle, npc : struct NPC, -> i32);
+native!(
+    NPC_Shoot, npc : struct NPC, weapon : u8, hit_id : i32, hit_type : i32, end_x : f32,
+    end_y : f32, end_z : f32, offset_x : f32, offset_y : f32, offset_z : f32, is_hit :
+    bool, check_in_between_flags : u8, -> bool
+);
+native!(NPC_IsShooting, npc : struct NPC, -> bool);
+native!(
+    NPC_AimAt, npc : struct NPC, x : f32, y : f32, z : f32, shoot : bool, shoot_delay :
+    i32, update_angle : bool, offset_from_x : f32, offset_from_y : f32, offset_from_z :
+    f32, check_in_between_flags : u8, -> bool
+);
+native!(
+    NPC_AimAtPlayer, npc : struct NPC, at_player : struct Player, shoot : bool,
+    shoot_delay : i32, update_angle : bool, offset_x : f32, offset_y : f32, offset_z :
+    f32, offset_from_x : f32, offset_from_y : f32, offset_from_z : f32,
+    check_in_between_flags : u8, -> bool
+);
+native!(NPC_StopAim, npc : struct NPC, -> bool);
+native!(NPC_IsAiming, npc : struct NPC, -> bool);
+native!(NPC_IsAimingAtPlayer, npc : struct NPC, at_player : struct Player, -> bool);
+native!(NPC_SetWeaponAccuracy, npc : struct NPC, weapon : i32, accuracy : f32, -> bool);
+native!(NPC_GetWeaponAccuracy, npc : struct NPC, weapon : i32, -> f32);
+native!(NPC_SetWeaponReloadTime, npc : struct NPC, weapon : i32, time : i32, -> bool);
+native!(NPC_GetWeaponReloadTime, npc : struct NPC, weapon : i32, -> i32);
+native!(NPC_GetWeaponActualReloadTime, npc : struct NPC, weapon : i32, -> i32);
+native!(NPC_SetWeaponShootTime, npc : struct NPC, weapon : i32, time : i32, -> bool);
+native!(NPC_GetWeaponShootTime, npc : struct NPC, weapon : i32, -> i32);
+native!(NPC_SetWeaponClipSize, npc : struct NPC, weapon : i32, size : i32, -> bool);
+native!(NPC_GetWeaponClipSize, npc : struct NPC, weapon : i32, -> i32);
+native!(NPC_GetWeaponActualClipSize, npc : struct NPC, weapon : i32, -> i32);
+native!(
+    NPC_EnterVehicle, npc : struct NPC, vehicle : struct Vehicle, seat_id : i32,
+    move_type : i32, -> bool
+);
+native!(NPC_ExitVehicle, npc : struct NPC, -> bool);
+native!(
+    NPC_PutInVehicle, npc : struct NPC, vehicle : struct Vehicle, seat_id : i32, -> bool
+);
+native!(NPC_RemoveFromVehicle, npc : struct NPC, -> bool);
+native!(NPC_GetVehicle, npc : struct NPC, -> struct Vehicle);
+native!(NPC_GetVehicleID, npc : struct NPC, -> i32);
+native!(NPC_GetEnteringVehicle, npc : struct NPC, -> struct Vehicle);
+native!(NPC_GetEnteringVehicleID, npc : struct NPC, -> i32);
+native!(NPC_GetVehicleSeat, npc : struct NPC, -> i32);
+native!(NPC_GetEnteringVehicleSeat, npc : struct NPC, -> i32);
+native!(NPC_IsEnteringVehicle, npc : struct NPC, -> bool);
+native!(NPC_UseVehicleSiren, npc : struct NPC, use_siren : bool, -> bool);
+native!(NPC_IsVehicleSirenUsed, npc : struct NPC, -> bool);
+native!(NPC_SetVehicleHealth, npc : struct NPC, health : f32, -> bool);
+native!(NPC_GetVehicleHealth, npc : struct NPC, -> f32);
+native!(NPC_SetVehicleHydraThrusters, npc : struct NPC, direction : i32, -> bool);
+native!(NPC_GetVehicleHydraThrusters, npc : struct NPC, -> i32);
+native!(NPC_SetVehicleGearState, npc : struct NPC, gear_state : i32, -> bool);
+native!(NPC_GetVehicleGearState, npc : struct NPC, -> i32);
+native!(NPC_SetVehicleTrainSpeed, npc : struct NPC, speed : f32, -> bool);
+native!(NPC_GetVehicleTrainSpeed, npc : struct NPC, -> f32);
 native!(NPC_CreatePath, -> i32);
-native!(NPC_DestroyPath, path_id: i32, -> bool);
+native!(NPC_DestroyPath, path_id : i32, -> bool);
 native!(NPC_DestroyAllPath, -> bool);
 native!(NPC_GetPathCount, -> i32);
-native!(NPC_AddPointToPath, path_id: i32, x: f32, y: f32, z: f32, stop_range: f32, -> bool);
-native!(NPC_RemovePointFromPath, path_id: i32, point_index: i32, -> bool);
-native!(NPC_ClearPath, path_id: i32, -> bool);
-native!(NPC_GetPathPointCount, path_id: i32, -> i32);
-native!(NPC_GetPathPoint, path_id: i32, point_index: i32, x: mut f32, y: mut f32, z: mut f32, stop_range: mut f32, -> bool);
-native!(NPC_GetCurrentPathPointIndex, npc: struct NPC, -> i32);
-native!(NPC_IsValidPath, path_id: i32, -> bool);
-native!(NPC_HasPathPointInRange, path_id: i32, x: f32, y: f32, z: f32, radius: f32, -> bool);
-native!(NPC_MoveByPath, npc: struct NPC, path_id: i32, move_type: i32, move_speed: f32, reverse: bool, -> bool);
-native!(NPC_ResetAnimation, npc: struct NPC, -> bool);
-native!(NPC_SetAnimation, npc: struct NPC, animation_id: i32, delta: f32, is_loop: bool, lock_x: bool, lock_y: bool, freeze: bool, time: i32, -> bool);
-native!(NPC_GetAnimation, npc: struct NPC, animation_id: mut i32, delta: mut f32, is_loop: mut bool, lock_x: mut bool, lock_y: mut bool, freeze: mut bool, time: mut i32, -> bool);
-native!(NPC_ApplyAnimation, npc: struct NPC, animlib: str, animname: str, delta: f32, is_loop: bool, lock_x: bool, lock_y: bool, freeze: bool, time: i32, -> bool);
-native!(NPC_ClearAnimations, npc: struct NPC, -> bool);
-native!(NPC_SetSpecialAction, npc: struct NPC, action: i32, -> bool);
-native!(NPC_GetSpecialAction, npc: struct NPC, -> i32);
-native!(NPC_StartPlayback, npc: struct NPC, record_name: str, auto_unload: bool, start_pos_x: f32, start_pos_y: f32, start_pos_z: f32, start_rot_x: f32, start_rot_y: f32, start_rot_z: f32, -> bool);
-native!(NPC_StartPlaybackEx, npc: struct NPC, record_id: i32, auto_unload: bool, start_pos_x: f32, start_pos_y: f32, start_pos_z: f32, start_rot_x: f32, start_rot_y: f32, start_rot_z: f32, -> bool);
-native!(NPC_StopPlayback, npc: struct NPC, -> bool);
-native!(NPC_PausePlayback, npc: struct NPC, paused: bool, -> bool);
-native!(NPC_IsPlayingPlayback, npc: struct NPC, -> bool);
-native!(NPC_IsPlaybackPaused, npc: struct NPC, -> bool);
-native!(NPC_LoadRecord, file_path: str, -> i32);
-native!(NPC_UnloadRecord, record_id: i32, -> bool);
-native!(NPC_IsValidRecord, record_id: i32, -> bool);
+native!(
+    NPC_AddPointToPath, path_id : i32, x : f32, y : f32, z : f32, stop_range : f32, ->
+    bool
+);
+native!(NPC_RemovePointFromPath, path_id : i32, point_index : i32, -> bool);
+native!(NPC_ClearPath, path_id : i32, -> bool);
+native!(NPC_GetPathPointCount, path_id : i32, -> i32);
+native!(
+    NPC_GetPathPoint, path_id : i32, point_index : i32, x : mut f32, y : mut f32, z : mut
+    f32, stop_range : mut f32, -> bool
+);
+native!(NPC_GetCurrentPathPointIndex, npc : struct NPC, -> i32);
+native!(NPC_IsValidPath, path_id : i32, -> bool);
+native!(
+    NPC_HasPathPointInRange, path_id : i32, x : f32, y : f32, z : f32, radius : f32, ->
+    bool
+);
+native!(
+    NPC_MoveByPath, npc : struct NPC, path_id : i32, move_type : i32, move_speed : f32,
+    reverse : bool, -> bool
+);
+native!(NPC_ResetAnimation, npc : struct NPC, -> bool);
+native!(
+    NPC_SetAnimation, npc : struct NPC, animation_id : i32, delta : f32, is_loop : bool,
+    lock_x : bool, lock_y : bool, freeze : bool, time : i32, -> bool
+);
+native!(
+    NPC_GetAnimation, npc : struct NPC, animation_id : mut i32, delta : mut f32, is_loop
+    : mut bool, lock_x : mut bool, lock_y : mut bool, freeze : mut bool, time : mut i32,
+    -> bool
+);
+native!(
+    NPC_ApplyAnimation, npc : struct NPC, animlib : str, animname : str, delta : f32,
+    is_loop : bool, lock_x : bool, lock_y : bool, freeze : bool, time : i32, -> bool
+);
+native!(NPC_ClearAnimations, npc : struct NPC, -> bool);
+native!(NPC_SetSpecialAction, npc : struct NPC, action : i32, -> bool);
+native!(NPC_GetSpecialAction, npc : struct NPC, -> i32);
+native!(
+    NPC_StartPlayback, npc : struct NPC, record_name : str, auto_unload : bool,
+    start_pos_x : f32, start_pos_y : f32, start_pos_z : f32, start_rot_x : f32,
+    start_rot_y : f32, start_rot_z : f32, -> bool
+);
+native!(
+    NPC_StartPlaybackEx, npc : struct NPC, record_id : i32, auto_unload : bool,
+    start_pos_x : f32, start_pos_y : f32, start_pos_z : f32, start_rot_x : f32,
+    start_rot_y : f32, start_rot_z : f32, -> bool
+);
+native!(NPC_StopPlayback, npc : struct NPC, -> bool);
+native!(NPC_PausePlayback, npc : struct NPC, paused : bool, -> bool);
+native!(NPC_IsPlayingPlayback, npc : struct NPC, -> bool);
+native!(NPC_IsPlaybackPaused, npc : struct NPC, -> bool);
+native!(NPC_LoadRecord, file_path : str, -> i32);
+native!(NPC_UnloadRecord, record_id : i32, -> bool);
+native!(NPC_IsValidRecord, record_id : i32, -> bool);
 native!(NPC_GetRecordCount, -> i32);
 native!(NPC_UnloadAllRecords, -> bool);
-native!(NPC_OpenNode, node_id: i32, -> bool);
-native!(NPC_CloseNode, node_id: i32, -> bool);
-native!(NPC_IsNodeOpen, node_id: i32, -> bool);
-native!(NPC_GetNodeType, node_id: i32, -> i32);
-native!(NPC_SetNodePoint, node_id: i32, point_id: i32, -> bool);
-native!(NPC_GetNodePointPosition, node_id: i32, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(NPC_GetNodePointCount, node_id: i32, -> i32);
-native!(NPC_GetNodeInfo, node_id: i32, vehicle_nodes: mut u32, ped_nodes: mut u32, navi_nodes: mut u32, -> bool);
-native!(NPC_PlayNode, npc: struct NPC, node_id: i32, move_type: i32, move_speed: f32, radius: f32, set_angle: bool, -> bool);
-native!(NPC_StopPlayingNode, npc: struct NPC, -> bool);
-native!(NPC_PausePlayingNode, npc: struct NPC, -> bool);
-native!(NPC_ResumePlayingNode, npc: struct NPC, -> bool);
-native!(NPC_IsPlayingNodePaused, npc: struct NPC, -> bool);
-native!(NPC_IsPlayingNode, npc: struct NPC, -> bool);
-native!(NPC_ChangeNode, npc: struct NPC, node_id: i32, link_id: i32, -> i32);
-native!(NPC_UpdateNodePoint, npc: struct NPC, point_id: i32, -> bool);
-native!(NPC_SetSurfingOffset, npc: struct NPC, x: f32, y: f32, z: f32, -> bool);
-native!(NPC_GetSurfingOffset, npc: struct NPC, x: mut f32, y: mut f32, z: mut f32, -> bool);
-native!(NPC_SetSurfingVehicle, npc: struct NPC, vehicle: struct Vehicle, -> bool);
-native!(NPC_GetSurfingVehicle, npc: struct NPC, -> i32);
-native!(NPC_SetSurfingObject, npc: struct NPC, object: struct Object, -> bool);
-native!(NPC_GetSurfingObject, npc: struct NPC, -> i32);
-native!(NPC_SetSurfingPlayerObject, npc: struct NPC, player: struct Player, object_id: i32, -> bool);
-native!(NPC_GetSurfingPlayerObject, npc: struct NPC, -> i32);
-native!(NPC_ResetSurfingData, npc: struct NPC, -> bool);
-
+native!(NPC_OpenNode, node_id : i32, -> bool);
+native!(NPC_CloseNode, node_id : i32, -> bool);
+native!(NPC_IsNodeOpen, node_id : i32, -> bool);
+native!(NPC_GetNodeType, node_id : i32, -> i32);
+native!(NPC_SetNodePoint, node_id : i32, point_id : i32, -> bool);
+native!(
+    NPC_GetNodePointPosition, node_id : i32, x : mut f32, y : mut f32, z : mut f32, ->
+    bool
+);
+native!(NPC_GetNodePointCount, node_id : i32, -> i32);
+native!(
+    NPC_GetNodeInfo, node_id : i32, vehicle_nodes : mut u32, ped_nodes : mut u32,
+    navi_nodes : mut u32, -> bool
+);
+native!(
+    NPC_PlayNode, npc : struct NPC, node_id : i32, move_type : i32, move_speed : f32,
+    radius : f32, set_angle : bool, -> bool
+);
+native!(NPC_StopPlayingNode, npc : struct NPC, -> bool);
+native!(NPC_PausePlayingNode, npc : struct NPC, -> bool);
+native!(NPC_ResumePlayingNode, npc : struct NPC, -> bool);
+native!(NPC_IsPlayingNodePaused, npc : struct NPC, -> bool);
+native!(NPC_IsPlayingNode, npc : struct NPC, -> bool);
+native!(NPC_ChangeNode, npc : struct NPC, node_id : i32, link_id : i32, -> i32);
+native!(NPC_UpdateNodePoint, npc : struct NPC, point_id : i32, -> bool);
+native!(NPC_SetSurfingOffset, npc : struct NPC, x : f32, y : f32, z : f32, -> bool);
+native!(
+    NPC_GetSurfingOffset, npc : struct NPC, x : mut f32, y : mut f32, z : mut f32, ->
+    bool
+);
+native!(NPC_SetSurfingVehicle, npc : struct NPC, vehicle : struct Vehicle, -> bool);
+native!(NPC_GetSurfingVehicle, npc : struct NPC, -> i32);
+native!(NPC_SetSurfingObject, npc : struct NPC, object : struct Object, -> bool);
+native!(NPC_GetSurfingObject, npc : struct NPC, -> i32);
+native!(
+    NPC_SetSurfingPlayerObject, npc : struct NPC, player : struct Player, object_id :
+    i32, -> bool
+);
+native!(NPC_GetSurfingPlayerObject, npc : struct NPC, -> i32);
+native!(NPC_ResetSurfingData, npc : struct NPC, -> bool);
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(NPC_Connect);
