@@ -58,7 +58,6 @@ pub struct Colour {
 }
 
 impl Colour {
-
     #[must_use]
     pub fn from_rgba(from: u32) -> Colour {
         Colour {
@@ -96,7 +95,7 @@ impl Colour {
                 | (u32::from(self.data.rgba.a) & 0x000000FF)
         }
     }
-	
+
     #[must_use]
     pub fn argb(&self) -> u32 {
         unsafe {

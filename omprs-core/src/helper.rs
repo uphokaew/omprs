@@ -50,7 +50,7 @@ macro_rules! load_function {
             } else {
                 log::warn!(
                     "Function '{}' not found in server API — calls will be no-ops. \
-                     (This is normal for optional component functions.)",
+(This is normal for optional component functions.)",
                     prefixed
                 );
             }

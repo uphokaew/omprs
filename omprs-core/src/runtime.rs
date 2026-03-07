@@ -52,7 +52,6 @@ where
             result = f(&mut *events);
 
             if result.is_some() {
-
                 // Check if the event chain should be terminated early.
                 let should_break = __terminate_event_chain.with(|terminate| {
                     if terminate.get() {
@@ -68,7 +67,9 @@ where
                 }
             }
         } else {
-            log::warn!("Re-entrancy detected! A module tried to dispatch an event while currently processing one. Execution skipped.");
+            log::warn!(
+                "Re-entrancy detected! A module tried to dispatch an event while currently processing one. Execution skipped."
+            );
         }
     }
     result

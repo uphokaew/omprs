@@ -13,18 +13,21 @@ where
     F::Output: Send + 'static,
 {
     if let Some(rt) = crate::runtime::TOKIO_RT.get() {
-		rt.spawn(fut)
+        rt.spawn(fut)
     } else {
-
         // Log the error instead of panicking — a panic here would unwind the entire
         // game server process. Spawning an immediately-aborted task is safe and lets
         // callers observe the failure through the JoinHandle if they care.
-        log::error!("Tokio runtime is not initialized! Ensure you called `register!` at the start of your gamemode. Task dropped.");
-        
-		let rt = tokio::runtime::Builder::new_current_thread().build().expect("failed to build fallback runtime for error reporting");
+        log::error!(
+            "Tokio runtime is not initialized! Ensure you called `register!` at the start of your gamemode. Task dropped."
+        );
+
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .build()
+            .expect("failed to build fallback runtime for error reporting");
         let handle = rt.spawn(fut);
 
-    	handle.abort();
+        handle.abort();
         rt.shutdown_background(); // release resources immediately, no leak
         handle
     }

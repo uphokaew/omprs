@@ -17,7 +17,6 @@ pub struct Vector2 {
 }
 
 impl Vector2 {
-
     #[must_use]
     pub fn new(x: f32, y: f32) -> Self {
         Self { x, y }
@@ -80,7 +79,6 @@ pub struct Vector3 {
 }
 
 impl Vector3 {
-
     #[must_use]
     pub fn new(x: f32, y: f32, z: f32) -> Self {
         Self { x, y, z }
@@ -204,7 +202,7 @@ impl Mul for Vector4 {
 
 impl Div for Vector4 {
     type Output = Self;
-	
+
     fn div(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x / rhs.x,

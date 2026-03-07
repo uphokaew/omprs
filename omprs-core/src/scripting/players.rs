@@ -39,7 +39,6 @@ pub struct Player {
 }
 
 impl Player {
-
     #[must_use]
     pub fn new(handle: *const c_void) -> Self {
         Self { handle }
@@ -293,7 +292,7 @@ impl Player {
     pub fn get_money(&self) -> i32 {
         functions::Player_GetMoney(self)
     }
-	
+
     /// รีเซ็ตลบเงินทั้งหมดในตัวผู้เล่นให้กลายเป็น 0
     #[must_use]
     pub fn reset_money(&self) -> bool {
@@ -344,7 +343,7 @@ impl Player {
     pub fn toggle_clock(&self, enable: bool) -> bool {
         functions::Player_ToggleClock(self, enable)
     }
-	
+
     /// ตรวจสอบว่านาฬิกามุมจอของผู้เล่นนี้กำลังเปิดอยู่หรือไม่
     #[must_use]
     pub fn has_clock_enabled(&self) -> bool {
@@ -1107,7 +1106,7 @@ impl Player {
     pub fn set_admin(&self, set: bool) -> bool {
         functions::Player_SetAdmin(self, set)
     }
-	
+
     /// เช็คว่าตัวละครของผู้เล่นคนนี้กระโดดลงมาเกิดใหม่ในโลกแล้วหรือยัง
     #[must_use]
     pub fn is_spawned(&self) -> bool {

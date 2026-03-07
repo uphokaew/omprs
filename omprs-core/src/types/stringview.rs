@@ -19,7 +19,6 @@ impl Default for StringView {
 }
 
 impl StringView {
-	
     #[must_use]
     pub fn new(data: *const std::ffi::c_char, size: usize) -> Self {
         StringView { size, data }

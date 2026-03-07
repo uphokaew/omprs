@@ -31,7 +31,11 @@ fn copy_files(src: PathBuf, dest: &PathBuf) {
         for entry in entries.flatten() {
             let path = entry.path();
             if path.is_file() {
-                fs::copy(&path, dest.join(path.file_name().unwrap())).ok();
+                let filename = path.file_name().unwrap().to_str().unwrap_or("");
+                
+                if !filename.ends_with(".json") && !filename.ends_with(".env") {
+                    fs::copy(&path, dest.join(filename)).ok();
+                }
             }
         }
     }

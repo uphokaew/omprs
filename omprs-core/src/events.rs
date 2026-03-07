@@ -84,7 +84,8 @@ use crate::{
 use std::ffi::{c_char, c_void};
 use std::sync::OnceLock;
 
-pub type EventAddHandlerFn = unsafe extern "C" fn(name: *const c_char, priority: i32, callback: *const c_void) -> bool;
+pub type EventAddHandlerFn =
+    unsafe extern "C" fn(name: *const c_char, priority: i32, callback: *const c_void) -> bool;
 
 /// ฟังก์ชัน Event_AddHandler ที่โหลดมาจาก C-API ใช้ OnceLock เพื่อไม่ให้เกิด data race
 pub static OMPRS_Event_AddHandler: OnceLock<EventAddHandlerFn> = OnceLock::new();
@@ -335,8 +336,8 @@ pub trait Events {
 
     /// ทริกเกอร์เมื่อผู้เล่นมีการย้ายข้ามโลกจำลองระหว่างภายนอกกับภายในอาคาร (Interior)
     fn on_player_interior_change(&mut self, player: Player, new_interior: i32, old_interior: i32) {}
-    
-	/// ทำงานเมื่อผู้เล่นเปลี่ยนสภาวะ (State) เช่น จากเดินเท้าเป็นคนขับรถ, ตายเป็นเกิดใหม่
+
+    /// ทำงานเมื่อผู้เล่นเปลี่ยนสภาวะ (State) เช่น จากเดินเท้าเป็นคนขับรถ, ตายเป็นเกิดใหม่
     fn on_player_state_change(
         &mut self,
         player: Player,
@@ -347,11 +348,11 @@ pub trait Events {
 
     /// เรียกใช้งานเมื่อปุ่มคีย์บอร์ดหรือคอนโทรลเลอร์ที่ระบบรองรับถูกกดหรือปล่อย
     fn on_player_key_state_change(&mut self, player: Player, new_keys: i32, old_keys: i32) {}
-    
-	/// ทริกเกอร์เมื่อตัวละครผู้เล่นเสียชีวิต (ไม่ว่าจะฆ่าตัวตายหรือถูกฝีมือคนอื่นฆ่า)
+
+    /// ทริกเกอร์เมื่อตัวละครผู้เล่นเสียชีวิต (ไม่ว่าจะฆ่าตัวตายหรือถูกฝีมือคนอื่นฆ่า)
     fn on_player_death(&mut self, player: Player, killer: Option<Player>, reason: i32) {}
-    
-	/// ระบบแจ้งว่าผู้เล่นคนนี้ได้รับความเสียหาย (Take Damage)
+
+    /// ระบบแจ้งว่าผู้เล่นคนนี้ได้รับความเสียหาย (Take Damage)
     fn on_player_take_damage(
         &mut self,
         player: Player,
@@ -567,20 +568,20 @@ pub trait Events {
 
     /// ทริกเกอร์เมื่อผู้เล่นเปิดประตูเดินลงมาจากรถ
     fn on_player_exit_vehicle(&mut self, player: Player, vehicle: Vehicle) {}
-   
+
     /// ระบบบันทึกร่องรอยการบุบ ประตูหลุด หรือการเปลี่ยนความเสียหายภายนอกของรถ
     fn on_vehicle_damage_status_update(&mut self, vehicle: Vehicle, player: Player) {}
-   
+
     /// เรียกใช้งานเมื่อผู้เล่นเปลี่ยนลวดลายสติกเกอร์ (Paintjob) ของรถในอู่ Mod Shop
     fn on_vehicle_paint_job(&mut self, player: Player, vehicle: Vehicle, paintjob: i32) -> bool {
         true
     }
- 
+
     /// เรียกใช้งานเมื่อผู้เล่นติดชิ้นส่วนกันชน หรือท่อไอเสียแต่งเติมให้ยานพาหนะ
     fn on_vehicle_mod(&mut self, player: Player, vehicle: Vehicle, component: i32) -> bool {
         true
     }
- 
+
     /// แจ้งว่าผู้เล่นเปลี่ยนสีรถ ทาสีใหม่ และกำลังขับพ้นปากประตูอู่ Mod Shop
     fn on_vehicle_respray(
         &mut self,
@@ -591,14 +592,14 @@ pub trait Events {
     ) -> bool {
         true
     }
-  
+
     /// เรียกทำงานเมื่อยานพาหนะวิ่งเข้าจอดหรือถอยออกจากอู่ Mod Shop
     fn on_enter_exit_mod_shop(&mut self, player: Player, enterexit: bool, interior_id: i32) {}
-  
-  /// ทริกเกอร์เมื่อรถที่ระบุเสกเวียนว่ายถือกำเนิดขึ้นมาบนท้องถนน (Respawn)
-	fn on_vehicle_spawn(&mut self, vehicle: Vehicle) {}
+
+    /// ทริกเกอร์เมื่อรถที่ระบุเสกเวียนว่ายถือกำเนิดขึ้นมาบนท้องถนน (Respawn)
+    fn on_vehicle_spawn(&mut self, vehicle: Vehicle) {}
+
     /// แจ้งระบบเมื่อพิกัดของยานมพาหนะไร้คนขับหรือที่ผู้เล่นโดยสารอยู่มีการอัปเดตซิงก์ใหม่
-   
     fn on_unoccupied_vehicle_update(
         &mut self,
         vehicle: Vehicle,
@@ -607,12 +608,12 @@ pub trait Events {
     ) -> bool {
         true
     }
- 
+
     /// แจ้งว่าพ่วงบรรทุกของถูกดึงพ่วงพิกัดอัปเทดตามยานพาหนะหลัก
     fn on_trailer_update(&mut self, player: Player, vehicle: Vehicle) -> bool {
         true
     }
- 
+
     /// ทริกเกอร์เมื่อตัวต้านทานไฟไซเรนรถตำรวจของเกมดับหรือถูกเปิดใช้งาน
     fn on_vehicle_siren_state_change(
         &mut self,
@@ -622,35 +623,35 @@ pub trait Events {
     ) -> bool {
         true
     }
-  
+
     /// ทริกเกอร์เมื่อมีผู้ควบคุมป้อนคำสั่งเข้ามาผ่านระบบ RCON Remote เครือข่าย หรือผ่านโปรแกรม Console
     fn on_rcon_command(&mut self, cmd: String) -> bool {
         true
     }
- 
+
     /// ตรวจจับการเดาสุ่มรหัสผ่าน (Login Rate) ในการเจาะเข้า RCON ของผู้ไม่หวังดี
     fn on_rcon_login_attempt(&mut self, ip: String, password: String, success: bool) -> bool {
         true
     }
-    
-	fn on_tick(&mut self, elapsed: i32) {}
-  
+
+    fn on_tick(&mut self, elapsed: i32) {}
+
     fn on_npc_finish_move(&mut self, npc: NPC) -> bool {
         true
     }
-    
-	fn on_npc_create(&mut self, npc: NPC) -> bool {
+
+    fn on_npc_create(&mut self, npc: NPC) -> bool {
         true
     }
-    
-	fn on_npc_destroy(&mut self, npc: NPC) -> bool {
+
+    fn on_npc_destroy(&mut self, npc: NPC) -> bool {
         true
     }
-    
-	fn on_npc_weapon_state_change(&mut self, npc: NPC, new_state: i32, old_state: i32) -> bool {
+
+    fn on_npc_weapon_state_change(&mut self, npc: NPC, new_state: i32, old_state: i32) -> bool {
         true
     }
-   
+
     fn on_npc_take_damage(
         &mut self,
         npc: NPC,

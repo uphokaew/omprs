@@ -107,7 +107,47 @@ cross build --release --target i686-unknown-linux-gnu
 cargo build --target i686-pc-windows-msvc --release
 ```
 
-**6. นำไปติดตั้งบนเซิร์ฟเวอร์**
+**5. RUN (RUN)**
+ทำการคอมไพล์โค้ดของคุณตามระบบปฏิบัติการของเซิร์ฟเวอร์เป้าหมาย:
+```bash
+# บน Linux
+cargo run --release 
+# or
+cargo run-server --release 
+
+# หรือบน Windows
+cargo build --target i686-pc-windows-msvc --release
+```
+
+**6. ตั้งค่า**
+.cargo/config.toml
+
+```toml
+		[build]
+		# เป้าหมายเริ่มต้นของ workspace คือ i686 — ทั้ง cdylib และ server binary
+		target = "i686-unknown-linux-gnu"
+
+		[target.i686-unknown-linux-gnu]
+		linker = "gcc"
+		rustflags = [
+			"-C", "link-arg=-m32",
+			"-C", "link-arg=-Wl,-rpath,$ORIGIN/components",
+		]
+
+		# CC/AR สำหรับ build ผ่าน cargo โดยตรงบน host
+		# ทำให้ crate ที่ต้องการ C compiler (เช่น mimalloc) build ได้โดยไม่ต้องใช้ cross/Docker
+		[env]
+		CC_i686_unknown_linux_gnu = "gcc"
+		CFLAGS_i686_unknown_linux_gnu = "-m32"
+		AR_i686_unknown_linux_gnu = "gcc-ar"
+
+		[alias]
+		# cargo build i686 ทั้งคู่ (cdylib + server binary) แล้วรัน server (i686)
+		# ไม่ต้อง override target — workspace default คือ i686 อยู่แล้ว
+		run-server = "run -p gamemode --bin server"
+```
+
+**7. นำไปติดตั้งบนเซิร์ฟเวอร์**
 - ลากไฟล์ `my_first_gm.dll` (หรือ `libmy_first_gm.so`) ที่ได้จากโฟลเดอร์ `target/release/`
 - นำไปวางในโฟลเดอร์ `components` ของเซิร์ฟเวอร์ open.mp
 - เปิดเซิร์ฟเวอร์และเชื่อมต่อเข้าเกมได้เลย!

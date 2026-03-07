@@ -1,5 +1,6 @@
 /target
 *.py
+*.txt
 open.mp-capi
 .env
 examples/
@@ -7,3 +8,5 @@ analyt.md
 task.md
 todo.md
 .server
+config.json
+bans.json

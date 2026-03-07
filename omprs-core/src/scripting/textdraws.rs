@@ -16,7 +16,6 @@ pub struct TextDraw {
 
 #[deny(non_snake_case)]
 impl TextDraw {
-	
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
@@ -121,7 +120,7 @@ impl TextDraw {
     pub fn hide_for_player(&self, player: &Player) -> bool {
         functions::TextDraw_HideForPlayer(player, self)
     }
-	
+
     /// แสดง TextDraw นี้ให้กับผู้เล่นทุกคน
     #[must_use]
     pub fn show_for_all(&self) -> bool {
@@ -185,7 +184,7 @@ impl TextDraw {
         functions::TextDraw_GetTextSize(self, &mut size.x, &mut size.y);
         size
     }
-	
+
     /// ดึงพิกัดตำแหน่งปัจจุบันของ TextDraw
     #[must_use]
     pub fn get_pos(&self) -> Vector2 {
@@ -305,7 +304,6 @@ pub struct PlayerTextDraw {
 }
 
 impl PlayerTextDraw {
-
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
