@@ -1,0 +1,22 @@
+[build]
+# เป้าหมายเริ่มต้นของ workspace คือ i686 — ทั้ง cdylib และ server binary
+target = "i686-unknown-linux-gnu"
+
+[target.i686-unknown-linux-gnu]
+linker = "gcc"
+rustflags = [
+    "-C", "link-arg=-m32",
+    "-C", "link-arg=-Wl,-rpath,$ORIGIN/components",
+]
+
+# CC/AR สำหรับ build ผ่าน cargo โดยตรงบน host
+# ทำให้ crate ที่ต้องการ C compiler (เช่น mimalloc) build ได้โดยไม่ต้องใช้ cross/Docker
+[env]
+CC_i686_unknown_linux_gnu = "gcc"
+CFLAGS_i686_unknown_linux_gnu = "-m32"
+AR_i686_unknown_linux_gnu = "gcc-ar"
+
+[alias]
+# cargo build i686 ทั้งคู่ (cdylib + server binary) แล้วรัน server (i686)
+# ไม่ต้อง override target — workspace default คือ i686 อยู่แล้ว
+run-server = "run -p gamemode --bin server"

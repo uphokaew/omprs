@@ -13,11 +13,20 @@ where
     F::Output: Send + 'static,
 {
     if let Some(rt) = crate::runtime::TOKIO_RT.get() {
-        rt.spawn(fut)
+		rt.spawn(fut)
     } else {
-        panic!(
-            "Tokio runtime is not initialized! Ensure you called `register!` at the start of your gamemode."
-        );
+
+        // Log the error instead of panicking — a panic here would unwind the entire
+        // game server process. Spawning an immediately-aborted task is safe and lets
+        // callers observe the failure through the JoinHandle if they care.
+        log::error!("Tokio runtime is not initialized! Ensure you called `register!` at the start of your gamemode. Task dropped.");
+        
+		let rt = tokio::runtime::Builder::new_current_thread().build().expect("failed to build fallback runtime for error reporting");
+        let handle = rt.spawn(fut);
+
+    	handle.abort();
+        rt.shutdown_background(); // release resources immediately, no leak
+        handle
     }
 }
 
@@ -29,13 +38,10 @@ where
 macro_rules! register {
     ($($name:expr),+ $(,)?) => {
         {
-
             log::info!("Starting register gamemode...");
 
             $crate::runtime::init_async_queue();
-
             if $crate::runtime::TOKIO_RT.get().is_none() {
-
                 let _ = $crate::runtime::TOKIO_RT.set(
                     tokio::runtime::Builder::new_multi_thread()
                         .enable_all()
@@ -45,14 +51,11 @@ macro_rules! register {
             }
 
             $crate::runtime::Runtime.with(|runtime| {
-
                 let mut rt = runtime.borrow_mut();
-
                 $(
                     let obj = std::rc::Rc::new(std::cell::RefCell::new($name));
                     rt.push(obj);
                 )+
-
             });
         }
     };
@@ -64,7 +67,6 @@ macro_rules! terminate_event {
         omp::runtime::__terminate_event_chain.with(|terminate| {
             terminate.set(true);
         });
-
         return $name;
     };
 }
@@ -72,17 +74,18 @@ macro_rules! terminate_event {
 /// ส่ง Closure โค้ดที่อาจมี C-FFI หรือไม่ Thread-safe กลับมารันแบบ Sync บน Main Thread
 /// ของ SA-MP (CPP) และรอรับค่ากลับแบบ Async อย่างปลอดภัย
 /// รับประกันว่าโค้ดที่รันใน Closure นี้จะไม่หลุดไปทำงานค้างใน Background Threads
-pub async fn run_on_main<F, R>(f: F) -> R
+///
+/// คืนค่า `Err(())` หาก main thread หยุดทำงานก่อนที่ผลลัพธ์จะส่งกลับ (เช่น ระหว่าง shutdown)
+pub async fn run_on_main<F, R>(f: F) -> Result<R, ()>
 where
     F: FnOnce() -> R + Send + 'static,
     R: Send + 'static,
 {
     let (tx, rx) = tokio::sync::oneshot::channel();
-
     run_on_main_thread(move || {
         let _ = tx.send(f());
     });
-
-    rx.await
-        .expect("Main Thread execution channel dropped abruptly.")
+    rx.await.map_err(|_| {
+        log::warn!("run_on_main: main thread channel dropped (server shutting down?)");
+    })
 }

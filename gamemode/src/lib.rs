@@ -1,12 +1,17 @@
-pub mod events;
+use omprs::{types::colour::Colour, *};
+
+struct MyPlugin;
+
+impl Events for MyPlugin {
+    fn on_player_connect(&mut self, player: Player) {
+        let _ = player.send_client_message(Colour::from_rgba(0xFFFFFFFF), "Hello World");
+    }
+}
 
 #[omprs::main]
-pub fn main() {
-    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info"))
-        .target(env_logger::Target::Stdout)
-        .init();
+fn main() {
+	env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
 
-    log::info!("Omnivault Testbed starting...");
-
-    omprs::register!(events::ServerEvents);
+    log::info!("Hello World");
+	register!(MyPlugin);
 }

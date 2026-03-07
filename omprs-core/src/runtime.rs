@@ -42,36 +42,35 @@ where
     F: FnMut(&mut dyn Events) -> Option<bool>,
 {
     let mut result = None;
-    let mut break_iteration = false;
 
-    // Clone The Rc Map here to drop the lock immediately, allowing other functions to freely borrow Runtime afterwards!
+    // Clone the Rc map here to drop the borrow immediately, allowing other
+    // functions to freely borrow Runtime during event dispatch.
     let modules = Runtime.with(|runtime| runtime.borrow().clone());
 
-    for module in modules.iter() {
+    'outer: for module in modules.iter() {
         if let Ok(mut events) = module.try_borrow_mut() {
-            let ret = f(&mut *events);
-            result = ret;
-            if result.is_none() {
-                continue;
-            }
+            result = f(&mut *events);
 
-            crate::runtime::__terminate_event_chain.with(|terminate| {
-                if terminate.get() {
-                    terminate.set(false);
-                    break_iteration = true;
+            if result.is_some() {
+
+                // Check if the event chain should be terminated early.
+                let should_break = __terminate_event_chain.with(|terminate| {
+                    if terminate.get() {
+                        terminate.set(false);
+                        true
+                    } else {
+                        false
+                    }
+                });
+
+                if should_break {
+                    break 'outer;
                 }
-            });
-
-            if break_iteration {
-                break;
             }
         } else {
-            log::warn!(
-                "Re-entrancy detected! A module tried to dispatch an event while currently processing one. Execution skipped."
-            );
+            log::warn!("Re-entrancy detected! A module tried to dispatch an event while currently processing one. Execution skipped.");
         }
     }
-
     result
 }
 

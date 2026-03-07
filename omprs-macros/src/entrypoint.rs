@@ -87,7 +87,11 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
 
             let component = create_fn(
                 omprs::gen_uid(),
-                component_name_cstr.into_raw(),
+                // as_ptr() keeps ownership in `component_name_cstr`; the C-API
+                // only needs the pointer during this call and does not retain it.
+                // into_raw() would transfer ownership to C with no way to reclaim it,
+                // causing a memory leak on every component load.
+                component_name_cstr.as_ptr(),
                 omprs::ComponentVersion {
                     major: #component_version.0,
                     minor: #component_version.1,

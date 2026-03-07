@@ -12,11 +12,8 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
         if args.is_null() {
             return Default::default();
         }
-        let api_calls = std::cell::RefCell::new(Vec::new());
-        crate::runtime::API_QUEUE.with(|queue| {
-            queue.swap(&api_calls);
-        });
-        for callback in api_calls.into_inner() {
+        let api_calls = crate::runtime::API_QUEUE.with_borrow_mut(|q| std::mem::take(q));
+        for callback in api_calls {
             callback();
         }
         if let Some((_, rx)) = crate::runtime::ASYNC_QUEUE.get() {
@@ -30,17 +27,20 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
         });
     }
 }
+
 #[repr(C)]
 pub struct OnConsoleTextArgs {
     command: *const StringView,
     parameters: *const StringView,
 }
+
 #[repr(C)]
 pub struct OnRconLoginAttemptArgs {
     address: *const StringView,
     password: *const StringView,
     success: *const bool,
 }
+
 /// ฟังก์ชัน Callback เมื่อมีความพยายามในการล็อคอิน RCON
 /// คืนค่า `bool` เพื่อบ่งบอกว่าอนุญาตหรือปฏิเสธ
 #[unsafe(no_mangle)]

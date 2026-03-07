@@ -96,6 +96,8 @@ pub fn game_main() {
 # บน Linux
 cargo +stable-i686 build --release 
 #or
+CC="gcc -m32" AR="gcc-ar" cargo build --release --target i686-unknown-linux-gnu 
+#or
 cargo build --release --target i686-unknown-linux-gnu
 #or
 cargo install cross

@@ -58,8 +58,8 @@
 		"log_sqlite": false,
 		"log_sqlite_queries": false,
 		"timestamp_format": "[%Y-%m-%dT%H:%M:%S]",
-		"use_prefix": true,
-		"use_timestamp": true
+		"use_prefix": false,
+		"use_timestamp": false
 	},
 	"max_bots": 200,
 	"max_players": 500,

@@ -9,3 +9,6 @@ pub use omprs_core::OMPRS_COMPONENT_CREATE as Component_Create;
 pub use omprs_core::gen_uid;
 pub use omprs_core::types;
 pub use omprs_core::{init_functions, main};
+
+// feature-gated or universally available runner
+pub mod server;

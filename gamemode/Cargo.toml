@@ -1,23 +1,20 @@
 [package]
 name = "gamemode"
-version.workspace = true
-authors.workspace = true
-repository.workspace = true
-license.workspace = true
-edition.workspace = true
+version = "0.1.0"
+edition = "2021"
 
+# cdylib สำหรับ open.mp (i686) — ตัว gamemode จริง
 [lib]
+name = "gamemode"
 crate-type = ["cdylib"]
+
+# binary orchestrator ที่ user ควบคุมได้เองทั้งหมด
+# compile เป็น x86_64 ด้วย: cargo run-server
+[[bin]]
+name = "server"
+path = "src/server.rs"
 
 [dependencies]
 omprs = { path = "../omprs" }
-log = { workspace = true }
-env_logger = { workspace = true }
-tokio = { workspace = true }
-
-chrono = "0.4.44"
-dotenvy = "0.15"
-envy = "0.4.2"
-serde = { version = "1.0", features = ["derive"] }
-diesel = { version = "2.3.6", features = ["postgres"] }
-
+log = "0.4"
+env_logger = "0.11"

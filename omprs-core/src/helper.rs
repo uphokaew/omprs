@@ -39,12 +39,20 @@ macro_rules! load_function {
     ($name:expr) => {
         paste::paste! {
             let prefixed = stringify!($name);
-            let address = crate::helper::get_module_symbol_address("$CAPI", &prefixed)
-                .expect(&format!("could not find '{}' address", prefixed));
-
-            #[allow(non_upper_case_globals)]
-            unsafe {
-                [<OMPRS_$name>] = Some(std::mem::transmute(address));
+            // ใช้ if let แทน .expect เพื่อรองรับ optional functions
+            // ฟังก์ชันที่ไม่พบจะยังคงเป็น None — native! wrapper จัดการ None
+            // ด้วย graceful return (Default::default()) อยู่แล้ว
+            if let Some(address) = crate::helper::get_module_symbol_address("$CAPI", &prefixed) {
+                #[allow(non_upper_case_globals)]
+                unsafe {
+                    [<OMPRS_$name>] = Some(std::mem::transmute(address));
+                }
+            } else {
+                log::warn!(
+                    "Function '{}' not found in server API — calls will be no-ops. \
+                     (This is normal for optional component functions.)",
+                    prefixed
+                );
             }
         }
     };
@@ -71,7 +79,14 @@ pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
     use std::ffi::CString;
     let symbol = CString::new(symbol).unwrap();
 
-    unsafe { Some(dlsym(std::ptr::null_mut(), symbol.as_ptr()) as usize) }
+    // dlsym returns NULL when the symbol is not found.
+    // Wrapping NULL as Some(0) would cause silent UB when the pointer is called.
+    let ptr = unsafe { dlsym(std::ptr::null_mut(), symbol.as_ptr()) };
+    if ptr.is_null() {
+        None
+    } else {
+        Some(ptr as usize)
+    }
 }
 
 /// มาโคร `add_handler!` มีหน้าที่ **ส่งฟังก์ชันของเราไปลงทะเบียนกับเซิร์ฟเวอร์ (Event Callbacks)**
@@ -89,16 +104,24 @@ macro_rules! add_handler {
     ($name:expr) => {
         paste::paste! {
             let cstring = std::ffi::CString::new(stringify!($name)).unwrap();
-            OMPRS_Event_AddHandler.unwrap()(
-                cstring.as_ptr(),
-                0,
-                [<OMPRS_$name:camel>] as *const std::ffi::c_void,
-            );
+            // Use OnceLock getter — safe, no static mut access
+            if let Some(func) = crate::events::OMPRS_Event_AddHandler.get() {
+                func(
+                    cstring.as_ptr(),
+                    0,
+                    [<OMPRS_$name:camel>] as *const std::ffi::c_void,
+                );
+            } else {
+                log::error!("Event_AddHandler not initialized when registering '{}'", stringify!($name));
+            }
         }
     };
 }
 
 #[must_use]
 pub fn gen_uid() -> u64 {
-    uuid::Uuid::new_v4().as_u64_pair().0
+    // XOR both halves so we don't throw away the lower 64 bits,
+    // giving us full 64-bit entropy from the UUID v4 random bits.
+    let (hi, lo) = uuid::Uuid::new_v4().as_u64_pair();
+    hi ^ lo
 }

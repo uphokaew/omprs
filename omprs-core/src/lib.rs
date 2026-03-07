@@ -13,10 +13,12 @@ static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 #[macro_use]
 mod helper;
+
 pub mod events;
 pub mod runtime;
 pub mod scripting;
 pub mod types;
+
 pub use events::Events;
 pub use helper::gen_uid;
 pub use omprs_macros::main;
@@ -37,6 +39,7 @@ pub use scripting::textdraws;
 pub use scripting::textlabels;
 pub use scripting::vehicles;
 pub use smallvec;
+
 use std::ffi::c_char;
 use std::os::raw::c_void;
 use std::sync::OnceLock;

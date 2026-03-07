@@ -17,6 +17,7 @@ pub struct Vector2 {
 }
 
 impl Vector2 {
+
     #[must_use]
     pub fn new(x: f32, y: f32) -> Self {
         Self { x, y }
@@ -79,6 +80,7 @@ pub struct Vector3 {
 }
 
 impl Vector3 {
+
     #[must_use]
     pub fn new(x: f32, y: f32, z: f32) -> Self {
         Self { x, y, z }
@@ -92,6 +94,7 @@ impl Vector3 {
 
 impl Add for Vector3 {
     type Output = Self;
+
     fn add(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x + rhs.x,
@@ -103,6 +106,7 @@ impl Add for Vector3 {
 
 impl Sub for Vector3 {
     type Output = Self;
+
     fn sub(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x - rhs.x,
@@ -114,6 +118,7 @@ impl Sub for Vector3 {
 
 impl Mul for Vector3 {
     type Output = Self;
+
     fn mul(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x * rhs.x,
@@ -125,6 +130,7 @@ impl Mul for Vector3 {
 
 impl Div for Vector3 {
     type Output = Self;
+
     fn div(self, rhs: Self) -> Self::Output {
         Vector3 {
             x: self.x / rhs.x,
@@ -159,6 +165,7 @@ impl Vector4 {
 
 impl Add for Vector4 {
     type Output = Self;
+
     fn add(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x + rhs.x,
@@ -171,6 +178,7 @@ impl Add for Vector4 {
 
 impl Sub for Vector4 {
     type Output = Self;
+
     fn sub(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x - rhs.x,
@@ -183,6 +191,7 @@ impl Sub for Vector4 {
 
 impl Mul for Vector4 {
     type Output = Self;
+
     fn mul(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x * rhs.x,
@@ -195,6 +204,7 @@ impl Mul for Vector4 {
 
 impl Div for Vector4 {
     type Output = Self;
+	
     fn div(self, rhs: Self) -> Self::Output {
         Vector4 {
             x: self.x / rhs.x,

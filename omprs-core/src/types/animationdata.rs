@@ -24,6 +24,7 @@ pub struct AnimationData {
 }
 
 impl AnimationData {
+
     #[must_use]
     pub fn new(
         delta: f32,
