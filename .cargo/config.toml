@@ -1,3 +1,6 @@
+[net]
+git-fetch-with-cli = true
+
 [build]
 # เป้าหมายเริ่มต้นของ workspace คือ i686 — ทั้ง cdylib และ server binary
 target = "i686-unknown-linux-gnu"
