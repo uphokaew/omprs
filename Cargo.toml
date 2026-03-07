@@ -1,6 +1,6 @@
 
 [workspace]
-members = ["omprs-core", "omprs-macros", "omprs", "gamemode"]
+members = ["omprs-core", "omprs-macros", "omprs"]
 
 resolver = "3"
 
