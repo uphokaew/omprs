@@ -1,4 +1,4 @@
-use log::{error, info, warn};
+use log::{error, info};
 use rust_embed::RustEmbed;
 use std::env;
 use std::fs;
@@ -8,6 +8,7 @@ use std::process::{Command, Stdio};
 
 #[derive(RustEmbed)]
 #[folder = "../"]
+// ดึง Binary และ Components พื้นฐานมาไว้ในตัว Orchestrator
 #[include = "bin/omp-server"]
 #[include = "components/*.so"]
 #[exclude = "components/libgamemode.so"]
@@ -16,51 +17,41 @@ struct ServerResources;
 pub fn run() {
     info!("OMPRS SDK: Orchestrating Runtime Environment");
 
+    // 1. ตรวจสอบตำแหน่งที่กำลังรัน
     let current_exe = env::current_exe().expect("Cannot determine current executable path");
     let exe_dir = current_exe.parent().expect("Executable has no parent directory");
+    let working_dir = env::current_dir().expect("Failed to get current directory");
 
+    // ตรวจสอบว่าอยู่ใน .server หรือไม่
     let is_running_in_server = exe_dir.file_name().and_then(|s| s.to_str()) == Some(".server");
 
     let server_dir: PathBuf;
     let server_executable: PathBuf;
+    let project_root: PathBuf;
 
     if is_running_in_server {
-        // 🚀 STANDALONE MODE
+        // 🚀 STANDALONE MODE: รันจากใน .server
         info!("Running in Standalone Mode from '.server' directory.");
         server_dir = exe_dir.to_path_buf();
-        server_executable = server_dir.join("omp-server");
+        let _ = server_dir.parent().unwrap_or(&server_dir).to_path_buf();
     } else {
-        // 🛠️ DEV MODE
+        // 🛠️ DEV MODE: รันผ่าน cargo run ในโปรเจกต์ผู้ใช้
         let is_release = !cfg!(debug_assertions);
         let profile_name = if is_release { "release" } else { "debug" };
         info!("Targeting Profile: {}", profile_name);
 
-        // --- จุดที่แก้ไข: ปรับปรุงการหา Project Root ---
-        let crate_dir = if let Ok(dir) = env::var("CARGO_MANIFEST_DIR") {
-            PathBuf::from(dir)
-        } else {
-            exe_dir.to_path_buf()
-        };
-
-        // ถ้าในโฟลเดอร์ปัจจุบันมี Cargo.toml ให้ใช้ที่นี่เลย (Standalone Project)
-        // ถ้าไม่มี ให้ลองถอยหลังไป 1 ก้าว (Workspace Project)
-        let project_root = if crate_dir.join("Cargo.toml").exists() {
-            crate_dir
-        } else {
-            crate_dir.parent().unwrap_or(&crate_dir).to_path_buf()
-        };
-
+        // แก้ไขที่นี่: ใช้ working_dir (ตำแหน่งที่ผู้ใช้พิมพ์คำสั่ง) เป็นหลัก
+        project_root = working_dir.clone();
         server_dir = project_root.join(".server");
-        server_executable = server_dir.join("omp-server");
 
-        // 1. เตรียมโฟลเดอร์ .server
+        // 2. เตรียมโฟลเดอร์ .server
         if !server_dir.exists() {
             fs::create_dir_all(&server_dir).ok();
             #[cfg(unix)]
             set_permission(&server_dir, 0o750);
         }
 
-        // 2. คัดลอก Orchestrator
+        // 3. ก๊อบปี้ตัวเองเข้าไปใน .server
         let orchestrator_dest = server_dir.join(current_exe.file_name().unwrap());
         if current_exe != orchestrator_dest {
             fs::copy(&current_exe, &orchestrator_dest).ok();
@@ -68,7 +59,7 @@ pub fn run() {
             set_permission(&orchestrator_dest, 0o750);
         }
 
-        // 3. Extract Binaries & Components
+        // 4. Extract Core Binaries จาก SDK
         for file in ServerResources::iter() {
             let rel_path = file.as_ref();
             let dest_path = if rel_path.starts_with("bin/") {
@@ -97,39 +88,87 @@ pub fn run() {
             }
         }
 
-        // 4. Build Gamemode
+        // 5. Build Gamemode ของผู้ใช้
         let cargo_bin = env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
         info!("Building gamemode cdylib (i686)...");
         
         let mut build_cmd = Command::new(&cargo_bin);
-        // ใช้ --lib เพื่อบิวด์ cdylib ของโปรเจกต์ปัจจุบัน
-        build_cmd.args(["build", "--lib"]); 
+        build_cmd.args(["build", "--lib"]); // บิวด์ตัวเองในฐานะไลบรารี
         if is_release {
             build_cmd.arg("--release");
         }
 
-        // รันคำสั่งบิวด์ใน project_root ที่เราหามาได้
+        // บังคับให้รันที่ Root ของโปรเจกต์ผู้ใช้
         let build_status = build_cmd.current_dir(&project_root).status();
         
         if !build_status.map(|s| s.success()).unwrap_or(false) {
-            error!("Failed to build gamemode. Check Cargo.toml and multilib.");
+            error!("Failed to build gamemode. Make sure you are in a Rust project directory.");
             std::process::exit(1);
         }
 
-        // 5. ค้นหาและคัดลอก .so ที่บิวด์เสร็จแล้ว
+        // 6. ค้นหาไฟล์ .so และย้ายไปที่ components/
         copy_compiled_lib(&project_root, &server_dir, profile_name);
     }
 
-    // Launch Phase... (ส่วนที่เหลือเหมือนเดิม)
-    launch_server(server_executable, server_dir);
+    server_executable = server_dir.join("omp-server");
+
+    // ==========================================
+    // 🚀 LAUNCH PHASE
+    // ==========================================
+    info!("───────────────────────────────────────────── \n\n");
+    info!("\tLaunching open.mp server...\n\n");
+    info!("─────────────────────────────────────────────");
+
+    let mut child = Command::new(&server_executable)
+        .current_dir(&server_dir)
+        .env("PWD", server_dir.to_str().unwrap_or("."))
+        .env("LD_LIBRARY_PATH", server_dir.join("components").canonicalize().unwrap_or(server_dir.join("components")))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("Failed to start omp-server binary");
+
+    // ระบบ Pipe Logs
+    let stdout = child.stdout.take().unwrap();
+    std::thread::spawn(move || {
+        use std::io::BufRead;
+        let reader = std::io::BufReader::new(stdout);
+        for line in reader.lines().map_while(Result::ok) {
+            log::info!(target: "open.mp", "{}", line);
+        }
+    });
+
+    let stderr = child.stderr.take().unwrap();
+    std::thread::spawn(move || {
+        use std::io::BufRead;
+        let reader = std::io::BufReader::new(stderr);
+        for line in reader.lines().map_while(Result::ok) {
+            log::warn!(target: "open.mp", "{}", line);
+        }
+    });
+
+    let mut child_stdin = child.stdin.take().unwrap();
+    std::thread::spawn(move || {
+        use std::io::BufRead;
+        let stdin = std::io::BufReader::new(std::io::stdin());
+        for line in stdin.lines().map_while(Result::ok) {
+            if writeln!(child_stdin, "{line}").is_err() { break; }
+        }
+    });
+
+    let exit_status = child.wait().expect("Failed to wait on child process");
+    info!("─────────────────────────────────────────────");
+    info!("Server exited with status: {}", exit_status);
 }
 
-/// ฟังก์ชันช่วยค้นหาชื่อไฟล์ .so จาก Cargo.toml และคัดลอกไปยัง components/
-fn copy_compiled_lib(project_root: &Path, server_dir: &Path, profile: &str) {
-    let cargo_toml_path = project_root.join("Cargo.toml");
-    let mut lib_name = "gamemode".to_string(); // default
+// --- Helper Functions ---
 
-    if let Ok(content) = fs::read_to_string(&cargo_toml_path) {
+fn copy_compiled_lib(root: &Path, server_dir: &Path, profile: &str) {
+    let cargo_toml = root.join("Cargo.toml");
+    let mut lib_name = "gamemode".to_string();
+
+    if let Ok(content) = fs::read_to_string(&cargo_toml) {
         let mut in_lib = false;
         for line in content.lines() {
             let t = line.trim();
@@ -144,7 +183,7 @@ fn copy_compiled_lib(project_root: &Path, server_dir: &Path, profile: &str) {
         }
     }
 
-    let source = project_root.join("target").join("i686-unknown-linux-gnu").join(profile).join(format!("lib{}.so", lib_name));
+    let source = root.join("target").join("i686-unknown-linux-gnu").join(profile).join(format!("lib{}.so", lib_name));
     let dest = server_dir.join("components").join(format!("{}.so", lib_name));
 
     if source.exists() {
@@ -152,41 +191,23 @@ fn copy_compiled_lib(project_root: &Path, server_dir: &Path, profile: &str) {
         fs::copy(&source, &dest).ok();
         #[cfg(unix)]
         set_permission(&dest, 0o640);
-        info!("Library updated: {:?}", dest.file_name().unwrap());
+        info!("Gamemode Library updated: {:?}", dest.file_name().unwrap());
     } else {
         error!("Could not find compiled lib at {:?}", source);
         std::process::exit(1);
     }
 }
 
-// ==========================================
-// Helper Functions สำหรับ Performance & Security
-// ==========================================
-
-/// ตรวจสอบว่าไฟล์ในดิสก์ต่างจากข้อมูลในหน่วยความจำหรือไม่ (ลด Disk I/O)
-fn is_file_different(path: &Path, embedded_data: &[u8]) -> bool {
-    if let Ok(mut file) = fs::File::open(path) {
-        let mut buffer = Vec::new();
-
-        if let Ok(meta) = file.metadata()
-            && meta.len() as usize != embedded_data.len() {
-                return true;
-            }
-
-        if file.read_to_end(&mut buffer).is_ok() {
-            return buffer != embedded_data;
-        }
+fn is_file_different(path: &Path, data: &[u8]) -> bool {
+    if let Ok(mut f) = fs::File::open(path) {
+        let mut buf = Vec::new();
+        if f.read_to_end(&mut buf).is_ok() { return buf != data; }
     }
     true
 }
 
-/// Helper กำหนดสิทธิ์บนระบบ Unix (ป้องกันไฟล์สำคัญโดนอ่าน/เขียนโดย User อื่น)
 #[cfg(unix)]
 fn set_permission(path: &Path, mode: u32) {
     use std::os::unix::fs::PermissionsExt;
-    if let Ok(metadata) = fs::metadata(path) {
-        let mut perms = metadata.permissions();
-        perms.set_mode(mode);
-        let _ = fs::set_permissions(path, perms);
-    }
+    let _ = fs::set_permissions(path, fs::Permissions::from_mode(mode));
 }
