@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 #[derive(RustEmbed)]
-#[folder = "../"]
+#[folder = "./"]
 #[include = "bin/omp-server"]
 #[include = "components/*.so"]
 #[exclude = "components/libgamemode.so"]
