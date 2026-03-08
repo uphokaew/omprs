@@ -8,7 +8,6 @@ use std::process::{Command, Stdio};
 
 #[derive(RustEmbed)]
 #[folder = "../"]
-// ดึง Binary และ Components พื้นฐานมาไว้ในตัว Orchestrator
 #[include = "bin/omp-server"]
 #[include = "components/*.so"]
 #[exclude = "components/libgamemode.so"]
@@ -19,23 +18,24 @@ pub fn run() {
 
     // 1. ตรวจสอบตำแหน่งที่กำลังรัน
     let current_exe = env::current_exe().expect("Cannot determine current executable path");
-    let exe_dir = current_exe.parent().expect("Executable has no parent directory");
+    let exe_dir = current_exe
+        .parent()
+        .expect("Executable has no parent directory");
     let working_dir = env::current_dir().expect("Failed to get current directory");
 
     // ตรวจสอบว่าอยู่ใน .server หรือไม่
     let is_running_in_server = exe_dir.file_name().and_then(|s| s.to_str()) == Some(".server");
 
     let server_dir: PathBuf;
-    let server_executable: PathBuf;
     let project_root: PathBuf;
 
     if is_running_in_server {
-        // 🚀 STANDALONE MODE: รันจากใน .server
+        // STANDALONE MODE: รันจากใน .server
         info!("Running in Standalone Mode from '.server' directory.");
         server_dir = exe_dir.to_path_buf();
         let _ = server_dir.parent().unwrap_or(&server_dir).to_path_buf();
     } else {
-        // 🛠️ DEV MODE: รันผ่าน cargo run ในโปรเจกต์ผู้ใช้
+        // DEV MODE: รันผ่าน cargo run ในโปรเจกต์ผู้ใช้
         let is_release = !cfg!(debug_assertions);
         let profile_name = if is_release { "release" } else { "debug" };
         info!("Targeting Profile: {}", profile_name);
@@ -72,17 +72,17 @@ pub fn run() {
                 fs::create_dir_all(parent).ok();
             }
 
-            if let Some(content) = ServerResources::get(rel_path) {
-                if !dest_path.exists() || is_file_different(&dest_path, &content.data) {
-                    let mut f = fs::File::create(&dest_path).expect("Failed to create file");
-                    f.write_all(&content.data).ok();
-                    #[cfg(unix)]
-                    {
-                        if dest_path.file_name().and_then(|s| s.to_str()) == Some("omp-server") {
-                            set_permission(&dest_path, 0o750);
-                        } else {
-                            set_permission(&dest_path, 0o640);
-                        }
+            if let Some(content) = ServerResources::get(rel_path)
+                && (!dest_path.exists() || is_file_different(&dest_path, &content.data))
+            {
+                let mut f = fs::File::create(&dest_path).expect("Failed to create file");
+                f.write_all(&content.data).ok();
+                #[cfg(unix)]
+                {
+                    if dest_path.file_name().and_then(|s| s.to_str()) == Some("omp-server") {
+                        set_permission(&dest_path, 0o750);
+                    } else {
+                        set_permission(&dest_path, 0o640);
                     }
                 }
             }
@@ -91,7 +91,7 @@ pub fn run() {
         // 5. Build Gamemode ของผู้ใช้
         let cargo_bin = env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
         info!("Building gamemode cdylib (i686)...");
-        
+
         let mut build_cmd = Command::new(&cargo_bin);
         build_cmd.args(["build", "--lib"]); // บิวด์ตัวเองในฐานะไลบรารี
         if is_release {
@@ -100,7 +100,7 @@ pub fn run() {
 
         // บังคับให้รันที่ Root ของโปรเจกต์ผู้ใช้
         let build_status = build_cmd.current_dir(&project_root).status();
-        
+
         if !build_status.map(|s| s.success()).unwrap_or(false) {
             error!("Failed to build gamemode. Make sure you are in a Rust project directory.");
             std::process::exit(1);
@@ -110,10 +110,10 @@ pub fn run() {
         copy_compiled_lib(&project_root, &server_dir, profile_name);
     }
 
-    server_executable = server_dir.join("omp-server");
+    let server_executable: PathBuf = server_dir.join("omp-server");
 
     // ==========================================
-    // 🚀 LAUNCH PHASE
+    // LAUNCH PHASE
     // ==========================================
     info!("───────────────────────────────────────────── \n\n");
     info!("\tLaunching open.mp server...\n\n");
@@ -122,29 +122,75 @@ pub fn run() {
     let mut child = Command::new(&server_executable)
         .current_dir(&server_dir)
         .env("PWD", server_dir.to_str().unwrap_or("."))
-        .env("LD_LIBRARY_PATH", server_dir.join("components").canonicalize().unwrap_or(server_dir.join("components")))
+        .env(
+            "LD_LIBRARY_PATH",
+            server_dir
+                .join("components")
+                .canonicalize()
+                .unwrap_or(server_dir.join("components")),
+        )
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .expect("Failed to start omp-server binary");
 
-    // ระบบ Pipe Logs
+    // ระบบ Pipe Logs จาก omp-server
+    // stdout: open.mp C++ logger format "[2026-03-08T..][Info] message"
+    // ใช้ parse_omp_level เพื่อ map level ให้ถูกต้อง
+    fn parse_omp_level(line: &str) -> log::Level {
+        // เพิ่มเงื่อนไขดักจับ [ERROR, [WARN, [DEBUG จาก OmpLogger ของ gamemode ที่ซ่อนอยู่ข้างใน
+        if line.contains("][Error]") || line.contains("] [Error]") || line.contains("[ERROR") {
+            log::Level::Error
+        } else if line.contains("][Warning]")
+            || line.contains("] [Warning]")
+            || line.contains("[WARN")
+        {
+            log::Level::Warn
+        } else if line.contains("][Debug]") || line.contains("] [Debug]") || line.contains("[DEBUG")
+        {
+            log::Level::Debug
+        } else if line.contains("][Trace]") || line.contains("] [Trace]") || line.contains("[TRACE")
+        {
+            log::Level::Trace
+        } else {
+            log::Level::Info
+        }
+    }
+
     let stdout = child.stdout.take().unwrap();
     std::thread::spawn(move || {
         use std::io::BufRead;
         let reader = std::io::BufReader::new(stdout);
         for line in reader.lines().map_while(Result::ok) {
-            log::info!(target: "open.mp", "{}", line);
+            let level = parse_omp_level(&line);
+            log::log!(target: "open.mp", level, "{}", line);
         }
     });
+
+    // stderr: env_logger จาก gamemode .so (Rust log crate)
+    // format: "[INFO  gamemode] message" — parse level จาก keyword
+    fn parse_rust_level(line: &str) -> log::Level {
+        if line.contains(" ERROR ") || line.contains("[ERROR") {
+            log::Level::Error
+        } else if line.contains(" WARN ") || line.contains("[WARN") {
+            log::Level::Warn
+        } else if line.contains(" DEBUG ") || line.contains("[DEBUG") {
+            log::Level::Debug
+        } else if line.contains(" TRACE ") || line.contains("[TRACE") {
+            log::Level::Trace
+        } else {
+            log::Level::Info
+        }
+    }
 
     let stderr = child.stderr.take().unwrap();
     std::thread::spawn(move || {
         use std::io::BufRead;
         let reader = std::io::BufReader::new(stderr);
         for line in reader.lines().map_while(Result::ok) {
-            log::warn!(target: "open.mp", "{}", line);
+            let level = parse_rust_level(&line);
+            log::log!(target: "gamemode", level, "{}", line);
         }
     });
 
@@ -153,7 +199,9 @@ pub fn run() {
         use std::io::BufRead;
         let stdin = std::io::BufReader::new(std::io::stdin());
         for line in stdin.lines().map_while(Result::ok) {
-            if writeln!(child_stdin, "{line}").is_err() { break; }
+            if writeln!(child_stdin, "{line}").is_err() {
+                break;
+            }
         }
     });
 
@@ -172,19 +220,31 @@ fn copy_compiled_lib(root: &Path, server_dir: &Path, profile: &str) {
         let mut in_lib = false;
         for line in content.lines() {
             let t = line.trim();
-            if t == "[lib]" { in_lib = true; continue; }
-            if in_lib && t.starts_with("name") {
-                if let Some(n) = t.split('=').nth(1) {
-                    lib_name = n.trim().trim_matches('"').replace('-', "_");
-                    break;
-                }
+            if t == "[lib]" {
+                in_lib = true;
+                continue;
             }
-            if t.starts_with('[') { in_lib = false; }
+            if in_lib
+                && t.starts_with("name")
+                && let Some(n) = t.split('=').nth(1)
+            {
+                lib_name = n.trim().trim_matches('"').replace('-', "_");
+                break;
+            }
+            if t.starts_with('[') {
+                in_lib = false;
+            }
         }
     }
 
-    let source = root.join("target").join("i686-unknown-linux-gnu").join(profile).join(format!("lib{}.so", lib_name));
-    let dest = server_dir.join("components").join(format!("{}.so", lib_name));
+    let source = root
+        .join("target")
+        .join("i686-unknown-linux-gnu")
+        .join(profile)
+        .join(format!("lib{}.so", lib_name));
+    let dest = server_dir
+        .join("components")
+        .join(format!("{}.so", lib_name));
 
     if source.exists() {
         fs::create_dir_all(dest.parent().unwrap()).ok();
@@ -201,7 +261,9 @@ fn copy_compiled_lib(root: &Path, server_dir: &Path, profile: &str) {
 fn is_file_different(path: &Path, data: &[u8]) -> bool {
     if let Ok(mut f) = fs::File::open(path) {
         let mut buf = Vec::new();
-        if f.read_to_end(&mut buf).is_ok() { return buf != data; }
+        if f.read_to_end(&mut buf).is_ok() {
+            return buf != data;
+        }
     }
     true
 }

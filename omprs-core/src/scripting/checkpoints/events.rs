@@ -1,9 +1,11 @@
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
+
 #[repr(C)]
 pub struct OnPlayerEnterCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterCheckpoint(
     args: *const EventArgs<OnPlayerEnterCheckpointArgs>,
@@ -18,10 +20,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterCheckpoint(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerLeaveCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerLeaveCheckpoint(
     args: *const EventArgs<OnPlayerLeaveCheckpointArgs>,
@@ -36,10 +40,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerLeaveCheckpoint(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerEnterRaceCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterRaceCheckpoint(
     args: *const EventArgs<OnPlayerEnterRaceCheckpointArgs>,
@@ -54,10 +60,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterRaceCheckpoint(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerLeaveRaceCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerLeaveRaceCheckpoint(
     args: *const EventArgs<OnPlayerLeaveRaceCheckpointArgs>,

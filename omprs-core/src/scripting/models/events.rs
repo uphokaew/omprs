@@ -1,11 +1,13 @@
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
 use std::mem::transmute;
+
 #[repr(C)]
 pub struct OnPlayerFinishedDownloadingArgs {
     player: *const *const std::ffi::c_void,
     vw: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerFinishedDownloading(
     args: *const EventArgs<OnPlayerFinishedDownloadingArgs>,
@@ -20,12 +22,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerFinishedDownloading(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerRequestDownloadArgs {
     player: *const *const std::ffi::c_void,
     model_type: *const i32,
     checksum: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerRequestDownload(
     args: *const EventArgs<OnPlayerRequestDownloadArgs>,

@@ -77,7 +77,11 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
 
         #[unsafe(no_mangle)]
         unsafe extern "C" fn ComponentEntryPoint() -> *const std::ffi::c_void {
-            omprs::init_functions();
+            if let Err(e) = omprs::init_functions() {
+                // ไม่สามารถหา C-API ได้ — log error และคืน null เพื่อบอก server ว่า component โหลดไม่ได้
+                eprintln!("[omprs] Fatal: {e}");
+                return std::ptr::null();
+            }
             let Some(&create_fn) = omprs::Component_Create.get() else {
                 return std::ptr::null();
             };

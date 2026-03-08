@@ -2,10 +2,12 @@
 use super::{Object, ObjectAttachmentSlotData, PlayerObject};
 use crate::{events::EventArgs, players::Player, runtime::each_module, types::vector::Vector3};
 use std::mem::transmute;
+
 #[repr(C)]
 pub struct OnObjectMoveArgs {
     object: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnObjectMove(args: *const EventArgs<OnObjectMoveArgs>) {
     unsafe {
@@ -18,11 +20,13 @@ pub unsafe extern "C" fn OMPRS_OnObjectMove(args: *const EventArgs<OnObjectMoveA
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerObjectMoveArgs {
     player: *const *const std::ffi::c_void,
     object: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerObjectMove(args: *const EventArgs<OnPlayerObjectMoveArgs>) {
     unsafe {
@@ -41,6 +45,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerObjectMove(args: *const EventArgs<OnPlaye
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerEditObjectArgs {
     player: *const *const std::ffi::c_void,
@@ -53,6 +58,7 @@ pub struct OnPlayerEditObjectArgs {
     rotation_y: *const f32,
     rotation_z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEditObject(args: *const EventArgs<OnPlayerEditObjectArgs>) {
     unsafe {
@@ -79,6 +85,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditObject(args: *const EventArgs<OnPlaye
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerEditPlayerObjectArgs {
     player: *const *const std::ffi::c_void,
@@ -91,6 +98,7 @@ pub struct OnPlayerEditPlayerObjectArgs {
     rotation_y: *const f32,
     rotation_z: *const f32,
 }
+
 #[repr(C)]
 pub struct OnPlayerEditAttachedObjectArgs {
     player: *const *const std::ffi::c_void,
@@ -108,6 +116,7 @@ pub struct OnPlayerEditAttachedObjectArgs {
     scale_y: *const f32,
     scale_z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEditAttachedObject(
     args: *const EventArgs<OnPlayerEditAttachedObjectArgs>,
@@ -146,6 +155,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditAttachedObject(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerSelectObjectArgs {
     player: *const *const std::ffi::c_void,
@@ -155,6 +165,7 @@ pub struct OnPlayerSelectObjectArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerSelectObject(
     args: *const EventArgs<OnPlayerSelectObjectArgs>,
@@ -178,6 +189,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSelectObject(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerSelectPlayerObjectArgs {
     player: *const *const std::ffi::c_void,

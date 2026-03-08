@@ -7,29 +7,20 @@ pub static TOKIO_RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 /// ฟังก์ชันช่วยรันคำสั่ง Async แบบเบื้องหลัง
 /// เป็น Wrapper ควบคุมการทำงานของ Tokio โดยเฉพาะเพื่อความปลอดภัยของบริบท
 /// แนะนำให้ใช้คู่กับ `run_on_main` เมื่อต้องการเรียก FFI กลับไปที่ฝั่ง C++
-pub fn spawn<F>(fut: F) -> tokio::task::JoinHandle<F::Output>
+///
+/// คืนค่า `None` หาก Tokio runtime ยังไม่ถูกเริ่มต้น (เช่น ลืมเรียก `register!`)
+pub fn spawn<F>(fut: F) -> Option<tokio::task::JoinHandle<F::Output>>
 where
     F: std::future::Future + Send + 'static,
     F::Output: Send + 'static,
 {
     if let Some(rt) = crate::runtime::TOKIO_RT.get() {
-        rt.spawn(fut)
+        Some(rt.spawn(fut))
     } else {
-        // Log the error instead of panicking — a panic here would unwind the entire
-        // game server process. Spawning an immediately-aborted task is safe and lets
-        // callers observe the failure through the JoinHandle if they care.
         log::error!(
             "Tokio runtime is not initialized! Ensure you called `register!` at the start of your gamemode. Task dropped."
         );
-
-        let rt = tokio::runtime::Builder::new_current_thread()
-            .build()
-            .expect("failed to build fallback runtime for error reporting");
-        let handle = rt.spawn(fut);
-
-        handle.abort();
-        rt.shutdown_background(); // release resources immediately, no leak
-        handle
+        None
     }
 }
 

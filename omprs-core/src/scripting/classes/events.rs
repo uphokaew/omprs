@@ -1,10 +1,12 @@
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
+
 #[repr(C)]
 pub struct OnPlayerRequestClassArgs {
     player: *const *const std::ffi::c_void,
     class_id: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerRequestClass(
     args: *const EventArgs<OnPlayerRequestClassArgs>,

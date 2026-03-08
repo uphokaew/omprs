@@ -1,11 +1,13 @@
 #![allow(clippy::all)]
 use super::GangZone;
 use crate::{events::EventArgs, players::Player, runtime::each_module};
+
 #[repr(C)]
 pub struct OnPlayerEnterGangZoneArgs {
     player: *const *const std::ffi::c_void,
     zone: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterGangZone(
     args: *const EventArgs<OnPlayerEnterGangZoneArgs>,
@@ -23,11 +25,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterGangZone(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerLeaveGangZoneArgs {
     player: *const *const std::ffi::c_void,
     zone: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerLeaveGangZone(
     args: *const EventArgs<OnPlayerLeaveGangZoneArgs>,
@@ -45,11 +49,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerLeaveGangZone(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerClickGangZoneArgs {
     player: *const *const std::ffi::c_void,
     zone: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickGangZone(
     args: *const EventArgs<OnPlayerClickGangZoneArgs>,

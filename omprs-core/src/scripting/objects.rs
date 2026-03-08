@@ -1,25 +1,31 @@
 pub mod events;
 pub mod functions;
+
 use crate::{
     players::Player,
     runtime::queue_api_call,
     types::{colour::Colour, vector::Vector3},
     vehicles::Vehicle,
 };
+
 pub use functions::load_functions;
 use std::ffi::c_void;
+
 pub struct Object {
     handle: *const c_void,
 }
+
 impl Object {
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
     }
+
     #[must_use]
     pub fn new(handle: *const c_void) -> Self {
         Self { handle }
     }
+
     /// สร้างออบเจกต์ (Object) ตามพิกัดและโมเดลที่กำหนดบนโลกเกม
     #[must_use]
     pub fn create(
@@ -41,12 +47,14 @@ impl Object {
             &mut _id,
         )
     }
+
     /// ลบทำลายออบเจกต์ที่สร้างไว้ทิ้งไป
     pub fn destroy(&self) {
         self.defer_api_call(Box::new(move |object| {
             functions::Object_Destroy(&object);
         }));
     }
+
     /// ผูกติดออบเจกต์ทาบเข้ากับยานพาหนะ
     #[must_use]
     pub fn attach_to_vehicle(&self, vehicle: &Vehicle, offset: Vector3, rotation: Vector3) -> bool {
@@ -54,6 +62,7 @@ impl Object {
             self, vehicle, offset.x, offset.y, offset.z, rotation.x, rotation.y, rotation.z,
         )
     }
+
     /// ผูกติดออบเจกต์อันนี้เข้ากับออบเจกต์อีกอันหนึ่ง
     #[must_use]
     pub fn attach_to_object(
@@ -75,6 +84,7 @@ impl Object {
             sync_rotation,
         )
     }
+
     /// ผูกติดออบเจกต์ของผู้เล่นเข้ากับตัวผู้เล่น
     #[must_use]
     pub fn attach_to_player(&self, player: &Player, offset: Vector3, rotation: Vector3) -> bool {
@@ -82,11 +92,13 @@ impl Object {
             self, player, offset.x, offset.y, offset.z, rotation.x, rotation.y, rotation.z,
         )
     }
+
     /// กำหนดตำแหน่งพิกัดใหม่ให้ออบเจกต์
     #[must_use]
     pub fn set_pos(&self, position: Vector3) -> bool {
         functions::Object_SetPos(self, position.x, position.y, position.z)
     }
+
     /// ค้นหาพิกัดโลกตั้งอยู่ปัจจุบันของออบเจกต์
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
@@ -94,11 +106,13 @@ impl Object {
         functions::Object_GetPos(self, &mut pos.x, &mut pos.y, &mut pos.z);
         pos
     }
+
     /// ตั้งค่ามุมหันองศาการหมุนของออบเจกต์
     #[must_use]
     pub fn set_rotation(&self, rotation: Vector3) -> bool {
         functions::Object_SetRot(self, rotation.x, rotation.y, rotation.z)
     }
+
     /// ดึงองศาการหมุนปัจจุบันของออบเจกต์
     #[must_use]
     pub fn get_rotation(&self) -> Vector3 {
@@ -106,16 +120,19 @@ impl Object {
         functions::Object_GetRot(self, &mut rotation.x, &mut rotation.y, &mut rotation.z);
         rotation
     }
+
     /// ดึงรหัสไอดีโมเดล 3 มิติของออบเจกต์นี้
     #[must_use]
     pub fn get_model(&self) -> i32 {
         functions::Object_GetModel(self)
     }
+
     /// ปิดระบบการชนของมุมกล้องผู้เล่นกับออบเจกต์นี้
     #[must_use]
     pub fn set_no_camera_collision(&self) -> bool {
         functions::Object_SetNoCameraCollision(self)
     }
+
     /// สั่งให้ออบเจกต์เคลื่อนที่ไปยังพิกัดเป้าหมายด้วยความเร็วที่กำหนด
     #[must_use]
     pub fn move_object(&self, data: ObjectMoveData) -> i32 {
@@ -138,16 +155,19 @@ impl Object {
         let time_ms = (distance / data.speed) * 1000.0;
         time_ms as i32
     }
+
     /// สั่งหยุดการเคลื่อนย้ายออบเจกต์ทันที
     #[must_use]
     pub fn stop(&self) -> bool {
         functions::Object_Stop(self)
     }
+
     /// ตรวจสอบว่าออบเจกต์นี้กำลังอยู่ในสถานะเคลื่อนที่หรือไม่
     #[must_use]
     pub fn is_moving(&self) -> bool {
         functions::Object_IsMoving(self)
     }
+
     /// สลับเปลี่ยนลวดลายพื้นผิว (Texture) ของออบเจกต์นี้ด้วยพื้นผิวจากโมเดลอื่น
     #[must_use]
     pub fn set_material(
@@ -167,6 +187,7 @@ impl Object {
             material_colour.argb(),
         )
     }
+
     /// แปลงพื้นผิวของออบเจกต์ให้กลายเป็นข้อความ (Text Material)
     #[must_use]
     pub fn set_material_text(
@@ -194,21 +215,25 @@ impl Object {
             textalignment as i32,
         )
     }
+
     /// ตั้งค่ากำหนดการปิดชนกล้องเริ่มต้นสำหรับออบเจกต์ที่เพิ่งสร้างใหม่ทั้งหมด
     #[must_use]
     pub fn set_objects_default_camera_collision(disable: bool) -> bool {
         functions::Object_SetDefaultCameraCollision(disable)
     }
+
     /// ดึงระยะทางสายตาสูงสุดที่สามารถมองเห็นออบเจกต์นี้ได้
     #[must_use]
     pub fn get_draw_distance(&self) -> f32 {
         functions::Object_GetDrawDistance(self)
     }
+
     /// ดึงความเร็วของการเคลื่อนย้ายออบเจกต์
     #[must_use]
     pub fn get_move_speed(&self) -> f32 {
         functions::Object_GetMoveSpeed(self)
     }
+
     /// ดึงจุดหมายปลายทางพิกัดและความเร็วที่ออบเจกต์นี้กำลังเคลื่อนที่ไป
     #[must_use]
     pub fn get_move_data(&self) -> ObjectMoveData {
@@ -230,6 +255,7 @@ impl Object {
         );
         data
     }
+
     /// ดึงข้อมูลการผูกเกาะติดของออบเจกต์นี้ (ใครคือ Base)
     #[must_use]
     pub fn get_attached_data(&self) -> ObjectAttachmentData {
@@ -260,11 +286,13 @@ impl Object {
         );
         data
     }
+
     /// ตรวจสอบว่าช่องเปลี่ยนพื้นผิว (Material Slot) นี้ถูกใช้งานอยู่หรือไม่
     #[must_use]
     pub fn is_material_slot_used(&self, material_index: i32) -> bool {
         functions::Object_IsMaterialSlotUsed(self, material_index)
     }
+
     /// ดึงข้อมูลคุณสมบัติพื้นผิวทั้งหมดบนสล็อตที่ระบุ
     #[must_use]
     pub fn get_material_data(&self, material_index: i32) -> ObjectMaterialData {
@@ -334,21 +362,25 @@ impl Object {
             text_alignment,
         )
     }
+
     /// ตรวจสอบว่าออบเจกต์นี้ปิดการชนมุมกล้อง (No Camera Collision) ไว้หรือไม่
     #[must_use]
     pub fn is_no_camera_collision(&self) -> bool {
         functions::Object_IsObjectNoCameraCollision(self)
     }
+
     /// ดึงหมายเลขประจำตัวออบเจกต์
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::Object_GetID(self)
     }
+
     /// เชื่อมต่อสวมออบเจกต์ผ่านไอดี
     #[must_use]
     pub fn from_id(id: i32) -> Option<Object> {
         functions::Object_FromID(id)
     }
+
     fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
         let object_id = self.get_id();
         queue_api_call(Box::new(move || {
@@ -362,19 +394,23 @@ impl Object {
         }));
     }
 }
+
 pub struct PlayerObject {
     handle: *const c_void,
     pub player: Player,
 }
+
 impl PlayerObject {
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
     }
+
     #[must_use]
     pub fn new(handle: *const c_void, player: Player) -> Self {
         Self { handle, player }
     }
+
     /// ผูกติดออบเจกต์ส่วนตัวของผู้เล่นเข้ากับยานพาหนะ
     #[must_use]
     pub fn attach_player_object_to_vehicle(
@@ -395,6 +431,7 @@ impl PlayerObject {
             rotation.z,
         )
     }
+
     /// เกาะติดออบเจกต์ส่วนตัวนี้ไปกับผู้เล่นเป้าหมายอื่น
     #[must_use]
     pub fn attach_player_object_to_player(
@@ -415,6 +452,7 @@ impl PlayerObject {
             rotation.z,
         )
     }
+
     /// เชื่อมโยงออบเจกต์ส่วนตัวนี้ ไปเกาะติดกับออบเจกต์ส่วนตัวอีกชิ้นหนึ่ง
     #[must_use]
     pub fn attach_player_object_to_object(
@@ -435,11 +473,13 @@ impl PlayerObject {
             rotation.z,
         )
     }
+
     /// ย้ายตำแหน่งของ Player Object สู่พิกัดใหม่
     #[must_use]
     pub fn set_player_object_pos(&self, position: Vector3) -> bool {
         functions::PlayerObject_SetPos(&self.player, self, position.x, position.y, position.z)
     }
+
     /// สืบค้นตำแหน่งปัจจุบันของออบเจกต์ผู้เล่น
     #[must_use]
     pub fn get_player_object_pos(&self) -> Vector3 {
@@ -453,11 +493,13 @@ impl PlayerObject {
         );
         position
     }
+
     /// ตั้งค่าการหมุนแกนหันหน้าของออบเจกต์ส่วนตัวนี้
     #[must_use]
     pub fn set_player_object_rotation(&self, rotation: Vector3) -> bool {
         functions::PlayerObject_SetRot(&self.player, self, rotation.x, rotation.y, rotation.z)
     }
+
     /// ดึงข้อมูลมุมปรับทิศทางของออบเจกต์ผู้เล่นปัจจุบัน
     #[must_use]
     pub fn get_player_object_rotation(&self) -> Vector3 {
@@ -471,16 +513,19 @@ impl PlayerObject {
         );
         rotation
     }
+
     /// ดึงโมเดลหมายเลขออบเจกต์ของฝั่งผู้เล่น
     #[must_use]
     pub fn get_player_object_model(&self) -> i32 {
         functions::PlayerObject_GetModel(&self.player, self)
     }
+
     /// สลับเปิด-ปิดระบบการทะลุกล้องสำหรับออบเจกต์ส่วนตัว
     #[must_use]
     pub fn set_player_object_no_camera_collision(&self) -> bool {
         functions::PlayerObject_SetNoCameraCollision(&self.player, self)
     }
+
     /// เลื่อนออบเจกต์ส่วนตัวอย่างช้าๆ หรือตามสปีดสู่เป้าหมาย
     #[must_use]
     pub fn move_player_object(&self, data: ObjectMoveData) -> i32 {
@@ -496,16 +541,19 @@ impl PlayerObject {
             data.target_rot.z,
         )
     }
+
     /// หยุดการเลื่อนไหลของออบเจกต์กลางคัน
     #[must_use]
     pub fn stop_player_object(&self) -> bool {
         functions::PlayerObject_Stop(&self.player, self)
     }
+
     /// ตรวจสอบว่าออบเจกต์ผู้เล่นชิ้นนี้ยังคงเคลื่อนที่อยู่หรือไม่
     #[must_use]
     pub fn is_player_object_moving(&self) -> bool {
         functions::PlayerObject_IsMoving(&self.player, self)
     }
+
     /// เปลี่ยนแปลงพื้นผิวของออบเจกต์ส่วนตัว (`PlayerObject`) ด้วยเท็กซ์เจอร์ใหม่
     #[must_use]
     pub fn set_player_object_material(
@@ -526,6 +574,7 @@ impl PlayerObject {
             material_colour.argb(),
         )
     }
+
     /// เปลี่ยนแปลงส่วนพื้นผิวออบเจกต์ฝั่งผู้เล่นให้เป็นป้ายข้อความ
     #[must_use]
     pub fn set_player_object_material_text(
@@ -554,16 +603,19 @@ impl PlayerObject {
             textalignment as i32,
         )
     }
+
     /// คืนค่าระยะสายตาตื้นลึกของการเรนเดอร์ออบเจกต์นี้
     #[must_use]
     pub fn get_player_object_draw_distance(&self) -> f32 {
         functions::PlayerObject_GetDrawDistance(&self.player, self)
     }
+
     /// คืนค่าความเร็วตั้งต้นที่ออบเจกต์ส่วนตัวใช้วิ่งเคลื่อนที่ช่วงนี้
     #[must_use]
     pub fn get_player_object_move_speed(&self) -> f32 {
         functions::PlayerObject_GetMoveSpeed(&self.player, self)
     }
+
     #[must_use]
     pub fn get_player_object_moving_data(&self) -> ObjectMoveData {
         let mut data = ObjectMoveData {
@@ -586,6 +638,7 @@ impl PlayerObject {
         );
         data
     }
+
     /// เรียกดูเส้นพันธะการเกาะติดของออบเจกต์ส่วนตัวนี้
     #[must_use]
     pub fn get_player_object_attached_data(&self) -> ObjectAttachmentData {
@@ -617,11 +670,13 @@ impl PlayerObject {
         );
         data
     }
+
     /// ตรวจเช็คว่าออบเจกต์ส่วนตัวนี้มีลวดลายช่องที่ถามอยู่ไหม
     #[must_use]
     pub fn is_player_object_material_slot_used(&self, material_index: i32) -> bool {
         functions::PlayerObject_IsMaterialSlotUsed(&self.player, self, material_index)
     }
+
     #[must_use]
     pub fn get_player_object_material_data(&self, material_index: i32) -> ObjectMaterialData {
         let (
@@ -692,17 +747,20 @@ impl PlayerObject {
             text_alignment,
         )
     }
+
     /// ตรวจสอบว่าออบเจกต์ส่วนตัวนี้ทะลุผ่านกล้องได้หรือไม่
     #[must_use]
     pub fn is_player_object_no_camera_collision(&self) -> bool {
         functions::PlayerObject_IsNoCameraCollision(&self.player, self)
     }
+
     /// ดึงไอดีของออบเจกต์ส่วนตัวผู้เล่น
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::PlayerObject_GetID(&self.player, self)
     }
 }
+
 /// ข้อมูลกำหนดพิกัดสำหรับออบเจกต์ที่กำลังเคลื่อนย้ายที่ (Moving)
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug)]
@@ -714,6 +772,7 @@ pub struct ObjectMoveData {
     /// สปีดความเร็วเคลื่อนที่ (ยูนิตต่อวินาที)
     pub speed: f32,
 }
+
 /// ชนิดของจุดเกาะติดของตัวออบเจกต์
 #[repr(C)]
 #[derive(Default, PartialEq, Clone, Copy, Debug)]
@@ -724,6 +783,7 @@ pub enum ObjectAttachmentType {
     Object,
     Player,
 }
+
 /// รายละเอียดข้อมูลเกี่ยวกับการผูกโยงเกาะพื้นผิว
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug)]
@@ -739,6 +799,7 @@ pub struct ObjectAttachmentData {
     /// องศาการหันที่ล็อกตายตอนเกาะ
     pub rotation: Vector3,
 }
+
 /// กำหนดการจัดแนวกระดานข้อความของออบเจกต์
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -747,6 +808,7 @@ pub enum ObjectMaterialTextAlign {
     Center,
     Right,
 }
+
 /// ตัวเลือกแพทเทิร์นขนาดป้ายกระดานข้อความ (Resolution Canvas)
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -766,6 +828,7 @@ pub enum ObjectMaterialSize {
     Size512x256 = 130,
     Size512x512 = 140,
 }
+
 /// สไตล์การกำหนดวาดพื้นผิวออบเจกต์
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
@@ -774,6 +837,7 @@ pub enum ObjectMaterialType {
     Default,
     Text,
 }
+
 /// กระบวยเก็บรายละเอียดพื้นผิวที่สกัดมาได้จากออบเจกต์
 #[derive(PartialEq, Clone, Debug)]
 pub struct ObjectMaterialData {
@@ -790,6 +854,7 @@ pub struct ObjectMaterialData {
     pub background_colour: Colour,
     pub text_alignment: i32,
 }
+
 impl ObjectMaterialData {
     #[must_use]
     pub fn new(
@@ -822,6 +887,7 @@ impl ObjectMaterialData {
         }
     }
 }
+
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum ObjectEditResponse {
@@ -829,6 +895,7 @@ pub enum ObjectEditResponse {
     Final,
     Update,
 }
+
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ObjectAttachmentSlotData {

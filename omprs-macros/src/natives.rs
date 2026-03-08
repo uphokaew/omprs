@@ -160,6 +160,7 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
         name,
         &orig_name,
         &param_list,
+        &orig_param_list,
         &orig_arg_list,
         return_type,
         &address_decl_stmts,
@@ -170,25 +171,18 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
     quote!(# decl_address_var # user_func)
 }
 
-/// ฟังก์ชันตัวช่วยสำหรับสร้างตัวแปร Pointer แบบ Static Mutable (`unsafe extern "C"`)
-/// ที่จะใช้ถือสิทธิและการเข้าถึงจุดเชื่อมต่อของฟังก์ชัน C-FFI ไว้
+/// ฟังก์ชันตัวช่วยสำหรับสร้างตัวแปร static `AtomicUsize` ที่เก็บ function pointer
+/// ของ C-FFI เป็น raw address — ปลอดภัยจาก data race เพราะใช้ atomic store/load
+/// แทน `static mut` ที่เป็น UB หาก read ข้าม thread
 fn build_address_variable(
     orig_name: &Ident,
-    orig_param_list: &[proc_macro2::TokenStream],
-    return_type: &Option<(Type, bool)>,
+    _orig_param_list: &[proc_macro2::TokenStream],
+    _return_type: &Option<(Type, bool)>,
 ) -> proc_macro2::TokenStream {
-    let ret_type_tokens = if let Some((r_type, is_struct)) = return_type {
-        if *is_struct {
-            quote!(-> * const std::ffi::c_void)
-        } else {
-            quote!(-> # r_type)
-        }
-    } else {
-        quote!()
-    };
     quote!(
-        #[doc(hidden)] pub static mut # orig_name : Option < unsafe extern "C" fn (# (#
-        orig_param_list) *) # ret_type_tokens > = None;
+        #[doc(hidden)]
+        pub static # orig_name : std::sync::atomic::AtomicUsize =
+            std::sync::atomic::AtomicUsize::new(0);
     )
 }
 
@@ -199,6 +193,7 @@ fn build_user_function(
     name: &Ident,
     orig_name: &Ident,
     param_list: &[proc_macro2::TokenStream],
+    orig_param_list: &[proc_macro2::TokenStream],
     orig_arg_list: &[proc_macro2::TokenStream],
     return_type: &Option<(Type, bool)>,
     address_decl_stmts: &[proc_macro2::TokenStream],
@@ -208,21 +203,29 @@ fn build_user_function(
     let call_stmt = match return_type {
         Some((_, is_struct)) if *is_struct => {
             quote!(
-                let func_opt = unsafe { # orig_name }; let func = func_opt ?; let ret_val
-                = unsafe { func(# (# orig_arg_list) *) };
+                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Relaxed);
+                if __addr == 0 { return None; }
+                let func: unsafe extern "C" fn(# (# orig_param_list) *) -> *const std::ffi::c_void =
+                    unsafe { ::std::mem::transmute(__addr) };
+                let ret_val = unsafe { func(# (# orig_arg_list) *) };
             )
         }
         Some(_) => {
             quote!(
-                let func_opt = unsafe { # orig_name }; let Some(func) = func_opt else {
-                return Default::default(); }; let ret_val = unsafe { func(# (#
-                orig_arg_list) *) };
+                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Relaxed);
+                if __addr == 0 { return Default::default(); }
+                let func: unsafe extern "C" fn(# (# orig_param_list) *) -> _ =
+                    unsafe { ::std::mem::transmute(__addr) };
+                let ret_val = unsafe { func(# (# orig_arg_list) *) };
             )
         }
         None => {
             quote!(
-                let func_opt = unsafe { # orig_name }; let Some(func) = func_opt else {
-                return; }; let ret_val = unsafe { func(# (# orig_arg_list) *) };
+                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Relaxed);
+                if __addr == 0 { return; }
+                let func: unsafe extern "C" fn(# (# orig_param_list) *) =
+                    unsafe { ::std::mem::transmute(__addr) };
+                let ret_val = unsafe { func(# (# orig_arg_list) *) };
             )
         }
     };

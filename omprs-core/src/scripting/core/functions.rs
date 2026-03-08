@@ -1,5 +1,6 @@
 use crate::players::Player;
 use omprs_macros::native;
+
 native!(Core_TickCount, -> i32);
 native!(Core_MaxPlayers, -> i32);
 native!(Core_Log, text : str, -> bool);
@@ -19,9 +20,7 @@ native!(Core_ShowGameTextForAll, msg : str, time : i32, style : i32, -> bool);
 native!(Core_HideGameTextForAll, style : i32, -> bool);
 native!(Core_NetworkStats, output : mut str, output_len : usize, -> i32);
 native!(Core_ServerTickRate, -> i32);
-native!(
-    Core_GetWeaponName, weaponid : i32, output : mut str, output_len : usize, -> bool
-);
+native!(Core_GetWeaponName, weaponid : i32, output : mut str, output_len : usize, -> bool);
 native!(Core_SetChatRadius, global_chat_radius : f32, -> bool);
 native!(Core_SetMarkerRadius, player_marker_radius : f32, -> bool);
 native!(Core_SendRconCommand, command : str, -> bool);
@@ -49,23 +48,12 @@ native!(Core_AddRule, name : str, value : str, -> bool);
 native!(Core_IsValidRule, name : str, -> bool);
 native!(Core_RemoveRule, name : str, -> bool);
 native!(All_SendClientMessage, color : u32, text : str, -> bool);
-native!(
-    All_CreateExplosion, x : f32, y : f32, z : f32, expolsion_type : i32, radius : f32,
-    -> bool
-);
-native!(
-    All_SendDeathMessage, killer : struct Player, killee : struct Player, weapon : i32,
-    -> bool
-);
+native!(All_CreateExplosion, x : f32, y : f32, z : f32, expolsion_type : i32, radius : f32, -> bool);
+native!(All_SendDeathMessage, killer : struct Player, killee : struct Player, weapon : i32, -> bool);
 native!(All_EnableStuntBonus, enable : bool, -> bool);
-native!(
-    Core_BroadcastPacket, data : usize, length : i32, channel : i32, skipPlayer : i32, ->
-    bool
-);
-native!(
-    Core_BroadcastRPC, id : i32, data : usize, length : i32, channel : i32, skipPlayer :
-    i32, -> bool
-);
+native!(Core_BroadcastPacket, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
+native!(Core_BroadcastRPC, id : i32, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
+
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Core_TickCount);

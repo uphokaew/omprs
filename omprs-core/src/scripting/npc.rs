@@ -2,7 +2,6 @@
 //!
 //! open.mp C-API เปิดเผยแค่ `NPC_Connect` สำหรับ NPC management
 //! ดูข้อมูลอ้างอิง: omp-capi/include/ompcapi.h → struct NPC_t
-pub mod events;
 pub mod functions;
 
 use std::os::raw::c_void;

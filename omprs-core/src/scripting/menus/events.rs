@@ -1,10 +1,12 @@
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
+
 #[repr(C)]
 pub struct OnPlayerSelectedMenuRowArgs {
     player: *const *const std::ffi::c_void,
     row: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerSelectedMenuRow(
     args: *const EventArgs<OnPlayerSelectedMenuRowArgs>,
@@ -22,10 +24,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSelectedMenuRow(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerExitedMenuArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerExitedMenu(args: *const EventArgs<OnPlayerExitedMenuArgs>) {
     unsafe {

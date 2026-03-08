@@ -45,9 +45,12 @@ use std::os::raw::c_void;
 use std::sync::OnceLock;
 
 #[doc(hidden)]
-pub fn init_functions() {
-    let address = helper::get_module_symbol_address("$CAPI", "Component_Create")
-        .expect("could not find 'Component_Create' address");
+pub fn init_functions() -> Result<(), String> {
+    let address =
+        helper::get_module_symbol_address("$CAPI", "Component_Create").ok_or_else(|| {
+            "could not find 'Component_Create' in server API — is the open.mp component loaded?"
+                .to_string()
+        })?;
 
     let create_fn: ComponentCreateFn = unsafe { std::mem::transmute(address) };
     let _ = OMPRS_COMPONENT_CREATE.set(create_fn);
@@ -68,6 +71,7 @@ pub fn init_functions() {
     textlabels::load_functions();
     vehicles::load_functions();
     events::load_event_functions();
+    Ok(())
 }
 
 #[repr(C)]

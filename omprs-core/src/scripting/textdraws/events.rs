@@ -1,10 +1,12 @@
 #![allow(clippy::all)]
 use super::{PlayerTextDraw, TextDraw};
 use crate::{events::EventArgs, players::Player, runtime::each_module};
+
 #[repr(C)]
 pub struct OnPlayerCancelTextDrawSelectionArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelTextDrawSelectionArgs>,
@@ -19,10 +21,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerCancelPlayerTextDrawSelectionArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelPlayerTextDrawSelectionArgs>,
@@ -39,11 +43,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerClickTextDrawArgs {
     player: *const *const std::ffi::c_void,
     textdraw: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickTextDraw(
     args: *const EventArgs<OnPlayerClickTextDrawArgs>,
@@ -61,11 +67,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickTextDraw(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerClickPlayerTextDrawArgs {
     player: *const *const std::ffi::c_void,
     textdraw: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayerTextDraw(
     args: *const EventArgs<OnPlayerClickPlayerTextDrawArgs>,

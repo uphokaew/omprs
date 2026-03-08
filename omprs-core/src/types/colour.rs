@@ -50,7 +50,10 @@ impl PartialEq for ColourData {
 }
 
 /// โครงสร้างมาตรฐานสำหรับจัดการสี (Color) ใน open.mp
-/// รองรับการแปลงรูปแบบสีจากตัวเลข RGBA หรือ ARGB ซึ่งใช้ต่างกันตามระบบของเกม (เช่น ข้อความ vs ยานพาหนะ)
+///
+/// # Byte Order
+/// - `rgba()`/`from_rgba()` — byte order: `0xRRGGBBAA` (ใช้กับ chat, textdraw, marker)
+/// - `argb()`/`from_argb()` — byte order: `0xAARRGGBB` (ใช้กับ vehicle paint, attachment)
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 pub struct Colour {
@@ -103,6 +106,26 @@ impl Colour {
                 | ((u32::from(self.data.rgba.r) << 16) & 0x00FF0000)
                 | ((u32::from(self.data.rgba.g) << 8) & 0x0000FF00)
                 | (u32::from(self.data.rgba.b) & 0x000000FF)
+        }
+    }
+
+    /// สร้างสีจากค่า RGB โดยเติมค่า alpha เป็น 255 (ปิดแสงสนิท 100%)
+    #[must_use]
+    pub fn from_rgb(r: u8, g: u8, b: u8) -> Colour {
+        Colour {
+            data: ColourData {
+                rgba: std::mem::ManuallyDrop::new(Rgba { r, g, b, a: 255 }),
+            },
+        }
+    }
+
+    /// สร้างสีจากค่า RGBA (r, g, b, a) แยกกัน
+    #[must_use]
+    pub fn from_rgba_components(r: u8, g: u8, b: u8, a: u8) -> Colour {
+        Colour {
+            data: ColourData {
+                rgba: std::mem::ManuallyDrop::new(Rgba { r, g, b, a }),
+            },
         }
     }
 }

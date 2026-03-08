@@ -7,10 +7,12 @@ use crate::types::stringview::StringView;
 use crate::types::vector::Vector3;
 use crate::vehicles::Vehicle;
 use std::mem::transmute;
+
 #[repr(C)]
 pub struct OnPlayerConnectArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerConnect(args: *const EventArgs<OnPlayerConnectArgs>) {
     unsafe {
@@ -23,10 +25,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerConnect(args: *const EventArgs<OnPlayerCo
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerSpawnArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerSpawn(args: *const EventArgs<OnPlayerSpawnArgs>) {
     unsafe {
@@ -39,11 +43,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSpawn(args: *const EventArgs<OnPlayerSpaw
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerCommandTextArgs {
     player: *const *const std::ffi::c_void,
     command: *const StringView,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCommandText(
     args: *const EventArgs<OnPlayerCommandTextArgs>,
@@ -61,12 +67,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCommandText(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerKeyStateChangeArgs {
     player: *const *const std::ffi::c_void,
     new_keys: *const i32,
     old_keys: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerKeyStateChange(
     args: *const EventArgs<OnPlayerKeyStateChangeArgs>,
@@ -85,12 +93,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerKeyStateChange(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnIncomingConnectionArgs {
     player: *const *const std::ffi::c_void,
     ip_address: *const StringView,
     port: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnIncomingConnection(
     args: *const EventArgs<OnIncomingConnectionArgs>,
@@ -109,11 +119,13 @@ pub unsafe extern "C" fn OMPRS_OnIncomingConnection(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerDisconnectArgs {
     player: *const *const std::ffi::c_void,
     reason: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerDisconnect(args: *const EventArgs<OnPlayerDisconnectArgs>) {
     unsafe {
@@ -129,10 +141,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerDisconnect(args: *const EventArgs<OnPlaye
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerRequestSpawnArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerRequestSpawn(
     args: *const EventArgs<OnPlayerRequestSpawnArgs>,
@@ -147,11 +161,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestSpawn(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerStreamInArgs {
     player: *const *const std::ffi::c_void,
     for_player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerStreamIn(args: *const EventArgs<OnPlayerStreamInArgs>) {
     unsafe {
@@ -167,11 +183,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStreamIn(args: *const EventArgs<OnPlayerS
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerStreamOutArgs {
     player: *const *const std::ffi::c_void,
     for_player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerStreamOut(args: *const EventArgs<OnPlayerStreamOutArgs>) {
     unsafe {
@@ -187,11 +205,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStreamOut(args: *const EventArgs<OnPlayer
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerTextArgs {
     player: *const *const std::ffi::c_void,
     text: *const StringView,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextArgs>) -> bool {
     unsafe {
@@ -207,6 +227,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextA
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnReceivePacketArgs {
     player: *const *const std::ffi::c_void,
@@ -214,6 +235,7 @@ pub struct OnReceivePacketArgs {
     data_ptr: *const *mut u8,
     data_len: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnReceivePacket(
     args: *const EventArgs<OnReceivePacketArgs>,
@@ -233,6 +255,7 @@ pub unsafe extern "C" fn OMPRS_OnReceivePacket(
         .unwrap_or(true)
     }
 }
+
 #[repr(C)]
 pub struct OnReceiveRpcArgs {
     player: *const *const std::ffi::c_void,
@@ -240,6 +263,7 @@ pub struct OnReceiveRpcArgs {
     data_ptr: *const *mut u8,
     data_len: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnReceiveRpc(args: *const EventArgs<OnReceiveRpcArgs>) -> bool {
     unsafe {
@@ -257,6 +281,7 @@ pub unsafe extern "C" fn OMPRS_OnReceiveRpc(args: *const EventArgs<OnReceiveRpcA
         .unwrap_or(true)
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerShotMissedArgs {
     player: *const *const std::ffi::c_void,
@@ -265,6 +290,7 @@ pub struct OnPlayerShotMissedArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
     args: *const EventArgs<OnPlayerShotMissedArgs>,
@@ -287,6 +313,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerShotPlayerArgs {
     player: *const *const std::ffi::c_void,
@@ -296,6 +323,7 @@ pub struct OnPlayerShotPlayerArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
     args: *const EventArgs<OnPlayerShotPlayerArgs>,
@@ -319,6 +347,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerShotVehicleArgs {
     player: *const *const std::ffi::c_void,
@@ -328,6 +357,7 @@ pub struct OnPlayerShotVehicleArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
     args: *const EventArgs<OnPlayerShotVehicleArgs>,
@@ -351,6 +381,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerShotObjectArgs {
     player: *const *const std::ffi::c_void,
@@ -360,6 +391,7 @@ pub struct OnPlayerShotObjectArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
     args: *const EventArgs<OnPlayerShotObjectArgs>,
@@ -383,6 +415,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerShotPlayerObjectArgs {
     player: *const *const std::ffi::c_void,
@@ -392,6 +425,7 @@ pub struct OnPlayerShotPlayerObjectArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
     args: *const EventArgs<OnPlayerShotPlayerObjectArgs>,
@@ -418,12 +452,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerDeathArgs {
     player: *const *const std::ffi::c_void,
     killer: *const *const std::ffi::c_void,
     reason: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerDeath(args: *const EventArgs<OnPlayerDeathArgs>) {
     unsafe {
@@ -445,6 +481,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerDeath(args: *const EventArgs<OnPlayerDeat
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerTakeDamageArgs {
     player: *const *const std::ffi::c_void,
@@ -453,6 +490,7 @@ pub struct OnPlayerTakeDamageArgs {
     weapon: *const i32,
     bodypart: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerTakeDamage(args: *const EventArgs<OnPlayerTakeDamageArgs>) {
     unsafe {
@@ -476,6 +514,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerTakeDamage(args: *const EventArgs<OnPlaye
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerGiveDamageArgs {
     player: *const *const std::ffi::c_void,
@@ -484,6 +523,7 @@ pub struct OnPlayerGiveDamageArgs {
     weapon: *const i32,
     bodypart: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamage(args: *const EventArgs<OnPlayerGiveDamageArgs>) {
     unsafe {
@@ -502,12 +542,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamage(args: *const EventArgs<OnPlaye
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerInteriorChangeArgs {
     player: *const *const std::ffi::c_void,
     new_interior: *const i32,
     old_interior: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerInteriorChange(
     args: *const EventArgs<OnPlayerInteriorChangeArgs>,
@@ -526,12 +568,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerInteriorChange(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerStateChangeArgs {
     player: *const *const std::ffi::c_void,
     new_state: *const i32,
     old_state: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerStateChange(
     args: *const EventArgs<OnPlayerStateChangeArgs>,
@@ -550,6 +594,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStateChange(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerClickMapArgs {
     player: *const *const std::ffi::c_void,
@@ -557,6 +602,7 @@ pub struct OnPlayerClickMapArgs {
     y: *const f32,
     z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickMap(args: *const EventArgs<OnPlayerClickMapArgs>) {
     unsafe {
@@ -576,12 +622,14 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickMap(args: *const EventArgs<OnPlayerC
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerClickPlayerArgs {
     player: *const *const std::ffi::c_void,
     clicked: *const *const std::ffi::c_void,
     source: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayer(
     args: *const EventArgs<OnPlayerClickPlayerArgs>,
@@ -600,6 +648,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayer(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnClientCheckResponseArgs {
     player: *const *const std::ffi::c_void,
@@ -607,6 +656,7 @@ pub struct OnClientCheckResponseArgs {
     address: *const i32,
     result: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnClientCheckResponse(
     args: *const EventArgs<OnClientCheckResponseArgs>,
@@ -626,10 +676,12 @@ pub unsafe extern "C" fn OMPRS_OnClientCheckResponse(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerUpdateArgs {
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerUpdate(args: *const EventArgs<OnPlayerUpdateArgs>) -> bool {
     unsafe {

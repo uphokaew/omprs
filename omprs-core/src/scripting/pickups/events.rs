@@ -1,11 +1,13 @@
 #![allow(clippy::all)]
 use super::Pickup;
 use crate::{events::EventArgs, players::Player, runtime::each_module};
+
 #[repr(C)]
 pub struct OnPlayerPickUpPickupArgs {
     player: *const *const std::ffi::c_void,
     pickup: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerPickUpPickup(
     args: *const EventArgs<OnPlayerPickUpPickupArgs>,

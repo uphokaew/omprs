@@ -29,6 +29,20 @@ use crate::{
     vehicles::Vehicle,
 };
 
+// ค่าคงที่ขนาด Buffer สำหรับ C-API string output functions
+/// ความยาวสูงสุดของชื่อผู้เล่น (ตาม open.mp C-API)
+pub const MAX_PLAYER_NAME: usize = 24;
+/// ความยาวสูงสุดของ GPCI serial (hashcode ขนาด 40 hex + null)
+pub const GPCI_LEN: usize = 64;
+/// ความยาวสูงสุดของ IP address string ("255.255.255.255" + null)
+pub const MAX_IP_LEN: usize = 16;
+/// ความยาวสูงสุดของ IP:Port string ("255.255.255.255:65535" + null)
+pub const MAX_IP_PORT_LEN: usize = 22;
+/// ความยาวสูงสุดของ client version string
+pub const MAX_VERSION_LEN: usize = 24;
+/// ความยาวสูงสุดของสถิติเครือข่าย (Network Stats string)
+pub const MAX_NET_STATS_LEN: usize = 400;
+
 pub use functions::load_functions;
 use std::os::raw::c_void;
 
@@ -36,6 +50,22 @@ use std::os::raw::c_void;
 #[derive(Clone, Copy)]
 pub struct Player {
     handle: *const c_void,
+}
+
+impl std::fmt::Debug for Player {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        if self.handle.is_null() {
+            write!(f, "Player(invalid)")
+        } else {
+            write!(f, "Player(id={})", functions::Player_GetID(self))
+        }
+    }
+}
+
+impl std::fmt::Display for Player {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(self, f)
+    }
 }
 
 impl Player {
@@ -47,6 +77,13 @@ impl Player {
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
+    }
+
+    /// ตรวจสอบว่า handle ของผู้เล่นนี้ยังใช้งานได้ (ไม่ใช่ null pointer)
+    /// ควรเรียกก่อนใช้งาน methods ต่างๆ เสมอ
+    #[must_use]
+    pub fn is_valid(&self) -> bool {
+        !self.handle.is_null()
     }
 
     /// ส่งข้อความแชทหาผู้เล่นคนนี้โดยเฉพาะ พร้อมกำหนดสีข้อความได้
@@ -84,7 +121,7 @@ impl Player {
     #[must_use]
     pub fn get_name(&self) -> String {
         let mut name = String::new();
-        functions::Player_GetName(self, &mut name, 24);
+        functions::Player_GetName(self, &mut name, MAX_PLAYER_NAME);
         name
     }
 
@@ -758,7 +795,7 @@ impl Player {
     #[must_use]
     pub fn get_ip(&self) -> String {
         let mut ip = String::new();
-        functions::Player_GetIp(self, &mut ip, 15);
+        functions::Player_GetIp(self, &mut ip, MAX_IP_LEN);
         ip
     }
 
@@ -795,8 +832,9 @@ impl Player {
 
     /// วิเคราะห์สถานะการณ์ปัจจุบันของปืนที่ถือ (กำลังยิง, ว่าง, เติมกระสุนอยู่)
     #[must_use]
-    pub fn get_weapon_state(&self) -> i32 {
-        functions::Player_GetWeaponState(self)
+    pub fn get_weapon_state(&self) -> PlayerWeaponState {
+        num_traits::FromPrimitive::from_i32(functions::Player_GetWeaponState(self))
+            .unwrap_or(PlayerWeaponState::Unknown)
     }
 
     /// เลื่อนและวาร์ปมุมกล้องจากจุดเริ่มสู่เป้าหมายด้วยระยะเวลาลื่นไหล (Interpolate)
@@ -869,13 +907,15 @@ impl Player {
         functions::Player_GetSurfingVehicle(self)
     }
 
-    /// ดูว่าผู้เล่นคนนี้กำลังเล็งปืนส่องเป้าหมายเพลเยอร์ใดอยู่
+    /// ดูว่าผู้เล่นคนนี้กำลังเล็งปืน (crosshair) ส่องเป้าหมายเพลเยอร์ใดอยู่
+    /// หมายเหตุ: ต่างจาก `get_camera_target_player` ที่ส่องเป้าตามมุมกล้อง
     #[must_use]
     pub fn get_target_player(&self) -> Option<Player> {
-        functions::Player_GetCameraTargetPlayer(self)
+        functions::Player_GetTargetPlayer(self)
     }
 
-    /// ตรวจจับบอท (Actor) ที่อยู่ตรงจุดเล็งปืนของผู้เล่น
+    /// ตรวจจับบอท (Actor) ที่มุมกล้องวางเล็งเป้าอยู่ (เหมือน `get_camera_target_actor`)
+    /// หมายเหตุ: open.mp C-API ไม่มี crosshair-actor target function แยกต่างจาก camera target
     #[must_use]
     pub fn get_target_actor(&self) -> Option<Actor> {
         functions::Player_GetCameraTargetActor(self)
@@ -923,10 +963,10 @@ impl Player {
         functions::Player_SetMarkerForPlayer(self, other, colour.rgba())
     }
 
-    /// ดึงรหัสสีปัจจุบันบนหน้าจอของคนที่เราเคยตั้งมาร์กเกอร์สีให้
+    /// ดึงรหัสสีปัจจุบันบนหน้าจอของคนที่เราเคยตั้งมาร์กเกอร์สีให้ (คืนค่าเป็น `Colour`)
     #[must_use]
-    pub fn get_marker_for_player(&self, other: &Player) -> u32 {
-        functions::Player_GetMarkerForPlayer(self, other)
+    pub fn get_marker_for_player(&self, other: &Player) -> Colour {
+        Colour::from_rgba(functions::Player_GetMarkerForPlayer(self, other))
     }
 
     /// อนุญาตให้ผู้เล่นคลิกขวาที่แผนที่เพื่อนวาร์ปจุดหมายได้หรือไม่
@@ -980,7 +1020,7 @@ impl Player {
     #[must_use]
     pub fn gpci(&self) -> String {
         let mut output = String::new();
-        functions::Player_GPCI(self, &mut output, 41);
+        functions::Player_GPCI(self, &mut output, GPCI_LEN);
         output
     }
 
@@ -1052,7 +1092,7 @@ impl Player {
     #[must_use]
     pub fn get_version(&self) -> String {
         let mut output = String::new();
-        functions::Player_GetVersion(self, &mut output, 24);
+        functions::Player_GetVersion(self, &mut output, MAX_VERSION_LEN);
         output
     }
 
@@ -1583,7 +1623,7 @@ impl Player {
     #[must_use]
     pub fn get_net_stats(&self) -> String {
         let mut output = String::new();
-        functions::Player_GetNetworkStats(self, &mut output, 400);
+        functions::Player_GetNetworkStats(self, &mut output, MAX_NET_STATS_LEN);
         output
     }
 
@@ -1591,7 +1631,7 @@ impl Player {
     #[must_use]
     pub fn net_stats_get_ip_port(&self) -> String {
         let mut output = String::new();
-        functions::Player_NetStatsGetIpPort(self, &mut output, 22);
+        functions::Player_NetStatsGetIpPort(self, &mut output, MAX_IP_PORT_LEN);
         output
     }
 
@@ -1666,7 +1706,7 @@ impl Player {
 }
 
 /// สไตล์รูปแบบไอคอนแผนที่
-#[repr(C)]
+#[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum MapIconStyle {
     Local,
@@ -1685,7 +1725,7 @@ pub enum ClientVersion {
 }
 
 /// รูปแบบการตวัดทิศทางกล้องของผู้เล่น
-#[repr(C)]
+#[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerCameraCutType {
     Cut,
@@ -1902,7 +1942,7 @@ pub enum PlayerBulletHitType {
     PlayerObject = 4,
 }
 
-#[repr(C)]
+#[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
 pub enum SpectateType {
     None,
@@ -1918,7 +1958,7 @@ pub struct PlayerSpectateData {
     pub spectate_type: SpectateType,
 }
 
-#[repr(C)]
+#[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerSpectateMode {
     Normal = 1,
@@ -1938,8 +1978,8 @@ pub struct PlayerAimData {
     pub cam_mode: u8,
 }
 
-#[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[repr(i32)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
 pub enum PlayerWeaponState {
     Unknown = -1,
     NoBullets,

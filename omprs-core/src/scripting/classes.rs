@@ -3,6 +3,7 @@ pub mod functions;
 use crate::{players::WeaponSlots, types::vector::Vector3};
 pub use functions::{Class_Add as Class_Create, load_functions};
 use std::ffi::c_void;
+
 /// โครงสร้างข้อมูลอาชีพและตัวละครผู้เล่น (Player Class Information)
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
@@ -18,26 +19,32 @@ pub struct PlayerClass {
     /// อาวุธประจำกายของคลาสนี้
     pub weapons: WeaponSlots,
 }
+
 pub struct Class {
     handle: *const c_void,
 }
+
 impl Class {
     #[must_use]
     pub fn new(handle: *const c_void) -> Self {
         Class { handle }
     }
+
     #[must_use]
     pub fn get_handle(&self) -> *const c_void {
         self.handle
     }
+
     #[must_use]
     pub fn from_id(classid: i32) -> Option<Class> {
         functions::Class_FromID(classid)
     }
+
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::Class_GetID(self)
     }
+
     #[must_use]
     pub fn add(
         team: u8,
@@ -63,10 +70,12 @@ impl Class {
             &mut id,
         )
     }
+
     #[must_use]
     pub fn count(&self) -> i32 {
         functions::Class_Count()
     }
+
     #[must_use]
     pub fn getdata(&self) -> PlayerClass {
         let mut data = PlayerClass::default();
@@ -101,6 +110,7 @@ impl Class {
         data.weapons[2].ammo = ammo3;
         data
     }
+
     #[must_use]
     pub fn edit(&self, data: PlayerClass) -> bool {
         functions::Class_Edit(

@@ -3,6 +3,7 @@ use crate::{
     events::EventArgs, players::Player, runtime::each_module, types::stringview::StringView,
 };
 use std::mem::transmute;
+
 #[repr(C)]
 pub struct OnDialogResponseArgs {
     player: *const *const std::ffi::c_void,
@@ -11,6 +12,7 @@ pub struct OnDialogResponseArgs {
     list_item: *const i32,
     input_text: *const StringView,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnDialogResponse(args: *const EventArgs<OnDialogResponseArgs>) {
     unsafe {

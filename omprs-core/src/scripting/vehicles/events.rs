@@ -2,11 +2,13 @@
 use super::{UnoccupiedVehicleUpdate, Vehicle};
 use crate::{events::EventArgs, players::Player, runtime::each_module, types::vector::Vector3};
 use std::mem::transmute;
+
 #[repr(C)]
 pub struct OnVehicleStreamInArgs {
     vehicle: *const *const std::ffi::c_void,
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleStreamIn(args: *const EventArgs<OnVehicleStreamInArgs>) {
     unsafe {
@@ -22,11 +24,13 @@ pub unsafe extern "C" fn OMPRS_OnVehicleStreamIn(args: *const EventArgs<OnVehicl
         });
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleStreamOutArgs {
     vehicle: *const *const std::ffi::c_void,
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleStreamOut(args: *const EventArgs<OnVehicleStreamOutArgs>) {
     unsafe {
@@ -42,11 +46,13 @@ pub unsafe extern "C" fn OMPRS_OnVehicleStreamOut(args: *const EventArgs<OnVehic
         });
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleDeathArgs {
     vehicle: *const *const std::ffi::c_void,
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleDeath(args: *const EventArgs<OnVehicleDeathArgs>) {
     unsafe {
@@ -62,12 +68,14 @@ pub unsafe extern "C" fn OMPRS_OnVehicleDeath(args: *const EventArgs<OnVehicleDe
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerEnterVehicleArgs {
     player: *const *const std::ffi::c_void,
     vehicle: *const *const std::ffi::c_void,
     passenger: *const bool,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterVehicle(
     args: *const EventArgs<OnPlayerEnterVehicleArgs>,
@@ -86,11 +94,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterVehicle(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnPlayerExitVehicleArgs {
     player: *const *const std::ffi::c_void,
     vehicle: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerExitVehicle(
     args: *const EventArgs<OnPlayerExitVehicleArgs>,
@@ -108,11 +118,13 @@ pub unsafe extern "C" fn OMPRS_OnPlayerExitVehicle(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleDamageStatusUpdateArgs {
     vehicle: *const *const std::ffi::c_void,
     player: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleDamageStatusUpdate(
     args: *const EventArgs<OnVehicleDamageStatusUpdateArgs>,
@@ -130,12 +142,14 @@ pub unsafe extern "C" fn OMPRS_OnVehicleDamageStatusUpdate(
         });
     }
 }
+
 #[repr(C)]
 pub struct OnVehiclePaintJobArgs {
     player: *const *const std::ffi::c_void,
     vehicle: *const *const std::ffi::c_void,
     paint_job: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehiclePaintJob(
     args: *const EventArgs<OnVehiclePaintJobArgs>,
@@ -154,12 +168,14 @@ pub unsafe extern "C" fn OMPRS_OnVehiclePaintJob(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleModArgs {
     player: *const *const std::ffi::c_void,
     vehicle: *const *const std::ffi::c_void,
     component: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleMod(args: *const EventArgs<OnVehicleModArgs>) -> bool {
     unsafe {
@@ -176,6 +192,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleMod(args: *const EventArgs<OnVehicleModA
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleResprayArgs {
     player: *const *const std::ffi::c_void,
@@ -183,6 +200,7 @@ pub struct OnVehicleResprayArgs {
     color1: *const i32,
     color2: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleRespray(
     args: *const EventArgs<OnVehicleResprayArgs>,
@@ -202,12 +220,14 @@ pub unsafe extern "C" fn OMPRS_OnVehicleRespray(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnEnterExitModShopArgs {
     player: *const *const std::ffi::c_void,
     enter_exit: *const i32,
     interior_id: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnEnterExitModShop(args: *const EventArgs<OnEnterExitModShopArgs>) {
     unsafe {
@@ -224,10 +244,12 @@ pub unsafe extern "C" fn OMPRS_OnEnterExitModShop(args: *const EventArgs<OnEnter
         });
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleSpawnArgs {
     vehicle: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleSpawn(args: *const EventArgs<OnVehicleSpawnArgs>) {
     unsafe {
@@ -240,6 +262,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleSpawn(args: *const EventArgs<OnVehicleSp
         });
     }
 }
+
 #[repr(C)]
 pub struct OnUnoccupiedVehicleUpdateArgs {
     vehicle: *const *const std::ffi::c_void,
@@ -252,6 +275,7 @@ pub struct OnUnoccupiedVehicleUpdateArgs {
     velocity_y: *const f32,
     velocity_z: *const f32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
     args: *const EventArgs<OnUnoccupiedVehicleUpdateArgs>,
@@ -282,11 +306,13 @@ pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnTrailerUpdateArgs {
     player: *const *const std::ffi::c_void,
     trailer: *const *const std::ffi::c_void,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnTrailerUpdate(
     args: *const EventArgs<OnTrailerUpdateArgs>,
@@ -304,12 +330,14 @@ pub unsafe extern "C" fn OMPRS_OnTrailerUpdate(
         .unwrap_or_default()
     }
 }
+
 #[repr(C)]
 pub struct OnVehicleSirenStateChangeArgs {
     player: *const *const std::ffi::c_void,
     vehicle: *const *const std::ffi::c_void,
     siren_state: *const i32,
 }
+
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleSirenStateChange(
     args: *const EventArgs<OnVehicleSirenStateChangeArgs>,

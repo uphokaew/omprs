@@ -87,6 +87,14 @@ where
     F: FnOnce() + Send + 'static,
 {
     if let Some(queue) = ASYNC_QUEUE.get() {
-        let _ = queue.0.send(Box::new(f));
+        if queue.0.send(Box::new(f)).is_err() {
+            log::warn!(
+                "run_on_main_thread: failed to queue callback — receiver may have been dropped."
+            );
+        }
+    } else {
+        log::warn!(
+            "run_on_main_thread: ASYNC_QUEUE is not initialized. Ensure `register!` was called before any async tasks run. Callback dropped."
+        );
     }
 }

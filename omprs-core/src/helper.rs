@@ -40,13 +40,10 @@ macro_rules! load_function {
         paste::paste! {
             let prefixed = stringify!($name);
             // ใช้ if let แทน .expect เพื่อรองรับ optional functions
-            // ฟังก์ชันที่ไม่พบจะยังคงเป็น None — native! wrapper จัดการ None
-            // ด้วย graceful return (Default::default()) อยู่แล้ว
+            // ฟังก์ชันที่ไม่พบจะเก็บค่า 0 ไว้ใน AtomicUsize
+            // native! wrapper จะตรวจ addr == 0 แล้ว return default โดยอัตโนมัติ
             if let Some(address) = crate::helper::get_module_symbol_address("$CAPI", &prefixed) {
-                #[allow(non_upper_case_globals)]
-                unsafe {
-                    [<OMPRS_$name>] = Some(std::mem::transmute(address));
-                }
+                [<OMPRS_$name>].store(address, ::std::sync::atomic::Ordering::Relaxed);
             } else {
                 log::warn!(
                     "Function '{}' not found in server API — calls will be no-ops. \

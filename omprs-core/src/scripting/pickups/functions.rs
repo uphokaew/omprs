@@ -1,39 +1,26 @@
 use super::Pickup;
 use crate::players::Player;
 use omprs_macros::native;
-native!(
-    Pickup_Create, model : i32, pickup_type : i32, x : f32, y : f32, z : f32,
-    virtual_world : i32, id : mut i32, -> struct Pickup
-);
-native!(
-    Pickup_AddStatic, model : i32, pickup_type : i32, x : f32, y : f32, z : f32,
-    virtual_world : i32, -> bool
-);
+
+native!(Pickup_Create, model : i32, pickup_type : i32, x : f32, y : f32, z : f32, virtual_world : i32, id : mut i32, -> struct Pickup);
+native!(Pickup_AddStatic, model : i32, pickup_type : i32, x : f32, y : f32, z : f32, virtual_world : i32, -> bool);
 native!(Pickup_Destroy, pickup : struct Pickup, -> bool);
 native!(Pickup_FromID, pickupid : i32, -> struct Pickup);
 native!(Pickup_GetID, pickup : struct Pickup, -> i32);
 native!(Pickup_IsValid, pickup : struct Pickup, -> bool);
 native!(Pickup_IsStreamedIn, player : struct Player, pickup : struct Pickup, -> bool);
-native!(
-    Pickup_GetPos, pickup : struct Pickup, x : mut f32, y : mut f32, z : mut f32, -> bool
-);
+native!(Pickup_GetPos, pickup : struct Pickup, x : mut f32, y : mut f32, z : mut f32, -> bool);
 native!(Pickup_GetModel, pickup : struct Pickup, -> i32);
 native!(Pickup_GetType, pickup : struct Pickup, -> i32);
 native!(Pickup_GetVirtualWorld, pickup : struct Pickup, -> i32);
-native!(
-    Pickup_SetPos, pickup : struct Pickup, x : f32, y : f32, z : f32, update : bool, ->
-    bool
-);
+native!(Pickup_SetPos, pickup : struct Pickup, x : f32, y : f32, z : f32, update : bool, ->bool);
 native!(Pickup_SetModel, pickup : struct Pickup, model : i32, update : bool, -> bool);
-native!(
-    Pickup_SetType, pickup : struct Pickup, pickup_type : i32, update : bool, -> bool
-);
+native!(Pickup_SetType, pickup : struct Pickup, pickup_type : i32, update : bool, -> bool);
 native!(Pickup_SetVirtualWorld, pickup : struct Pickup, virtualworld : i32, -> bool);
 native!(Pickup_ShowForPlayer, player : struct Player, pickup : struct Pickup, -> bool);
 native!(Pickup_HideForPlayer, player : struct Player, pickup : struct Pickup, -> bool);
-native!(
-    Pickup_IsHiddenForPlayer, player : struct Player, pickup : struct Pickup, -> bool
-);
+native!(Pickup_IsHiddenForPlayer, player : struct Player, pickup : struct Pickup, -> bool);
+
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Pickup_Create);

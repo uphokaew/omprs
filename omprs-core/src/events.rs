@@ -26,18 +26,6 @@ use crate::{
         ModelDownloadType,
         events::{OMPRS_OnPlayerFinishedDownloading, OMPRS_OnPlayerRequestDownload},
     },
-    npc::{
-        NPC,
-        events::{
-            OMPRS_OnNpcchangeNode, OMPRS_OnNpccreate, OMPRS_OnNpcdeath, OMPRS_OnNpcdestroy,
-            OMPRS_OnNpcfinishMove, OMPRS_OnNpcfinishMovePath, OMPRS_OnNpcfinishMovePathPoint,
-            OMPRS_OnNpcfinishNode, OMPRS_OnNpcfinishNodePoint, OMPRS_OnNpcgiveDamage,
-            OMPRS_OnNpcplaybackEnd, OMPRS_OnNpcplaybackStart, OMPRS_OnNpcrespawn,
-            OMPRS_OnNpcshotMissed, OMPRS_OnNpcshotNpc, OMPRS_OnNpcshotObject,
-            OMPRS_OnNpcshotPlayer, OMPRS_OnNpcshotPlayerObject, OMPRS_OnNpcshotVehicle,
-            OMPRS_OnNpcspawn, OMPRS_OnNpctakeDamage, OMPRS_OnNpcweaponStateChange,
-        },
-    },
     objects::{
         Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject,
         events::{
@@ -193,28 +181,8 @@ pub fn load_event_functions() {
         add_handler!(onUnoccupiedVehicleUpdate);
         add_handler!(onTrailerUpdate);
         add_handler!(onVehicleSirenStateChange);
-        add_handler!(onNPCFinishMove);
-        add_handler!(onNPCCreate);
-        add_handler!(onNPCDestroy);
-        add_handler!(onNPCWeaponStateChange);
-        add_handler!(onNPCTakeDamage);
-        add_handler!(onNPCGiveDamage);
-        add_handler!(onNPCDeath);
-        add_handler!(onNPCSpawn);
-        add_handler!(onNPCRespawn);
-        add_handler!(onNPCPlaybackStart);
-        add_handler!(onNPCPlaybackEnd);
-        add_handler!(onNPCShotMissed);
-        add_handler!(onNPCShotPlayer);
-        add_handler!(onNPCShotNPC);
-        add_handler!(onNPCShotVehicle);
-        add_handler!(onNPCShotObject);
-        add_handler!(onNPCShotPlayerObject);
-        add_handler!(onNPCFinishNodePoint);
-        add_handler!(onNPCFinishNode);
-        add_handler!(onNPCChangeNode);
-        add_handler!(onNPCFinishMovePath);
-        add_handler!(onNPCFinishMovePathPoint);
+        // หมายเหตุ: NPC events ไม่ได้รับการลงทะเบียนเพราะ open.mp C-API
+        // ไม่ส่ง NPC event callbacks มาให้ scripting plugins (ดู ompcapi.h)
     }
 }
 
@@ -635,136 +603,4 @@ pub trait Events {
     }
 
     fn on_tick(&mut self, elapsed: i32) {}
-
-    fn on_npc_finish_move(&mut self, npc: NPC) -> bool {
-        true
-    }
-
-    fn on_npc_create(&mut self, npc: NPC) -> bool {
-        true
-    }
-
-    fn on_npc_destroy(&mut self, npc: NPC) -> bool {
-        true
-    }
-
-    fn on_npc_weapon_state_change(&mut self, npc: NPC, new_state: i32, old_state: i32) -> bool {
-        true
-    }
-
-    fn on_npc_take_damage(
-        &mut self,
-        npc: NPC,
-        damager: Option<Player>,
-        damage: f32,
-        weapon: PlayerWeapon,
-        body_part: BodyPart,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_give_damage(
-        &mut self,
-        npc: NPC,
-        damaged: Option<Player>,
-        damage: f32,
-        weapon: PlayerWeapon,
-        body_part: BodyPart,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_death(&mut self, npc: NPC, killer: Option<Player>, reason: i32) -> bool {
-        true
-    }
-
-    fn on_npc_spawn(&mut self, npc: NPC) -> bool {
-        true
-    }
-
-    fn on_npc_respawn(&mut self, npc: NPC) -> bool {
-        true
-    }
-
-    fn on_npc_playback_start(&mut self, npc: NPC, record_id: i32) -> bool {
-        true
-    }
-
-    fn on_npc_playback_end(&mut self, npc: NPC, record_id: i32) -> bool {
-        true
-    }
-
-    fn on_npc_shot_missed(&mut self, npc: NPC, weapon: PlayerWeapon, offset: Vector3) -> bool {
-        true
-    }
-
-    fn on_npc_shot_player(
-        &mut self,
-        npc: NPC,
-        player: Player,
-        weapon: PlayerWeapon,
-        offset: Vector3,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_shot_npc(
-        &mut self,
-        npc: NPC,
-        npc_target: NPC,
-        weapon: PlayerWeapon,
-        offset: Vector3,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_shot_vehicle(
-        &mut self,
-        npc: NPC,
-        vehicle: Vehicle,
-        weapon: PlayerWeapon,
-        offset: Vector3,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_shot_object(
-        &mut self,
-        npc: NPC,
-        object: Object,
-        weapon: PlayerWeapon,
-        offset: Vector3,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_shot_player_object(
-        &mut self,
-        npc: NPC,
-        player_object: PlayerObject,
-        weapon: PlayerWeapon,
-        offset: Vector3,
-    ) -> bool {
-        true
-    }
-
-    fn on_npc_finish_node_point(&mut self, npc: NPC, node_id: i32, point_id: i32) -> bool {
-        true
-    }
-
-    fn on_npc_finish_node(&mut self, npc: NPC, node_id: i32) -> bool {
-        true
-    }
-
-    fn on_npc_change_node(&mut self, npc: NPC, new_node_id: i32, old_node_id: i32) -> bool {
-        true
-    }
-
-    fn on_npc_finish_move_path(&mut self, npc: NPC, path_id: i32) -> bool {
-        true
-    }
-
-    fn on_npc_finish_move_path_point(&mut self, npc: NPC, path_id: i32, point_id: i32) -> bool {
-        true
-    }
 }

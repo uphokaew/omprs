@@ -1,9 +1,11 @@
 #![allow(clippy::all)]
 use crate::{events::EventArgs, runtime::each_module, types::stringview::StringView};
+
 #[repr(C)]
 pub struct OnTickArgs {
     elapsed: *const i32,
 }
+
 /// ฟังก์ชัน Callback พื้นฐานสำหรับการจัดการ `OnTick`
 /// รับพารามิเตอร์ `args` ที่เป็น Pointer จาก C++ และกระจาย Event นี้ให้กับทุก Module
 #[unsafe(no_mangle)]
