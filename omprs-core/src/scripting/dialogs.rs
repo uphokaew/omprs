@@ -2,11 +2,12 @@ pub mod events;
 pub mod functions;
 pub use functions::load_functions;
 
-/// ประเภทดีไซน์ที่สามารถแสดงผลได้ใน Dialog (`MessageBox`, Input, List ฯลฯ)
+/// ประเภทดีไซน์ที่สามารถแสดงผลได้ใน Dialog (`MsgBox`, Input, List ฯลฯ)
 /// <https://www.open.mp/docs/scripting/resources/dialogstyles>
-#[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[repr(i32)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum DialogStyle {
+    #[default]
     MsgBox = 0,
     Input,
     List,
