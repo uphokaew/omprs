@@ -444,6 +444,52 @@ impl Player {
         pos
     }
 
+    /// ดึงเวกเตอร์ทิศทางการหันของมุมกล้องผู้เล่น
+    #[must_use]
+    pub fn get_camera_front_vector(&self) -> Vector3 {
+        let mut front = Vector3::default();
+        functions::Player_GetCameraFrontVector(self, &mut front.x, &mut front.y, &mut front.z);
+        front
+    }
+
+    /// ดึงอัตราส่วนของมุมกล้อง (Aspect Ratio)
+    #[must_use]
+    pub fn get_camera_aspect_ratio(&self) -> f32 {
+        functions::Player_GetCameraAspectRatio(self)
+    }
+
+    /// ดึงระดับการซูมของมุมกล้อง (Zoom)
+    #[must_use]
+    pub fn get_camera_zoom(&self) -> f32 {
+        functions::Player_GetCameraZoom(self)
+    }
+
+    /// ดึงโหมดของมุมกล้องพื้นฐาน (SA-MP Camera Mode)
+    #[must_use]
+    pub fn get_camera_mode(&self) -> u8 {
+        functions::Player_GetCameraMode(self) as u8
+    }
+
+    /// ดึงค่าตำแหน่งเป้าเล็งในแกน Z (Z Aim)
+    #[must_use]
+    pub fn get_z_aim(&self) -> f32 {
+        functions::Player_GetZAim(self)
+    }
+
+    /// สรุปข้อมูลการเล็งทั้งหมดของผู้เล่นออกมาในรูปแบบ Struct เดียว
+    #[must_use]
+    pub fn get_aim_data(&self) -> PlayerAimData {
+        PlayerAimData {
+            cam_front_vector: self.get_camera_front_vector(),
+            cam_pos: self.get_camera_pos(),
+            aim_z: self.get_z_aim(),
+            cam_zoom: self.get_camera_zoom(),
+            aspect_ratio: self.get_camera_aspect_ratio(),
+            weapon_state: self.get_weapon_state(),
+            cam_mode: self.get_camera_mode(),
+        }
+    }
+
     /// คำนวณระยะห่างระหว่างตัวผู้เล่นกับพิกัดเป้าหมาย (3 มิติ)
     #[must_use]
     pub fn get_distance_from_point(&self, pos: Vector3) -> f32 {
@@ -603,6 +649,12 @@ impl Player {
     #[must_use]
     pub fn get_camera_target_vehicle(&self) -> Option<Vehicle> {
         functions::Player_GetCameraTargetVehicle(self)
+    }
+
+    /// สแกนหาออบเจกต์ส่วนตัว (Player Object) ที่เป็นเป้าหมายในมุมกล้อง
+    #[must_use]
+    pub fn get_camera_target_player_object(&self) -> Option<PlayerObject> {
+        functions::Player_GetCameraTargetPlayerObject(self)
     }
 
     /// จับผู้เล่นยัดเข้านั่งยานพาหนะในที่นั่งที่ต้องการ
@@ -785,6 +837,19 @@ impl Player {
         functions::Player_GetAnimationIndex(self)
     }
 
+    /// ดึงชื่อไลบรารีและชื่อของแอนิเมชันที่กำลังเล่นอยู่
+    #[must_use]
+    pub fn get_animation_name(&self) -> Option<(String, String)> {
+        let index = self.get_animation_index();
+        let mut lib = String::new();
+        let mut name = String::new();
+        if functions::Player_GetAnimationName(index, &mut lib, 64, &mut name, 64) {
+            Some((lib, name))
+        } else {
+            None
+        }
+    }
+
     /// คืนค่ามุมหมุนทิศการหันหน้าของตัวละคร (Facing Angle)
     #[must_use]
     pub fn get_facing_angle(&self) -> f32 {
@@ -905,6 +970,30 @@ impl Player {
     #[must_use]
     pub fn get_surfing_vehicle(&self) -> Option<Vehicle> {
         functions::Player_GetSurfingVehicle(self)
+    }
+
+    #[must_use]
+    pub fn get_surfing_player_object(&self) -> Option<PlayerObject> {
+        functions::Player_GetSurfingPlayerObject(self)
+    }
+
+    /// ดึงค่าพิกัดออฟเซ็ตของการเกาะยานพาหนะหรือออบเจกต์ (Surfing Offsets)
+    #[must_use]
+    pub fn get_surfing_offsets(&self) -> Vector3 {
+        let mut offsets = Vector3::default();
+        functions::Player_GetSurfingOffsets(self, &mut offsets.x, &mut offsets.y, &mut offsets.z);
+        offsets
+    }
+
+    /// ดึงค่าการหมุนของตัวละครในรูปแบบ Quaternions (X, Y, Z, W)
+    #[must_use]
+    pub fn get_rotation_quat(&self) -> (f32, f32, f32, f32) {
+        let mut x = 0.0;
+        let mut y = 0.0;
+        let mut z = 0.0;
+        let mut w = 0.0;
+        functions::Player_GetRotationQuat(self, &mut x, &mut y, &mut z, &mut w);
+        (x, y, z, w)
     }
 
     /// ดูว่าผู้เล่นคนนี้กำลังเล็งปืน (crosshair) ส่องเป้าหมายเพลเยอร์ใดอยู่
@@ -1414,6 +1503,33 @@ impl Player {
     #[must_use]
     pub fn hide_dialog(&self) -> bool {
         dialogs::functions::Dialog_Hide(self)
+    }
+
+    /// ดึงพารามิเตอร์ข้อมูลปัจจุบันจากหน้าต่าง Dialog ที่เปิดค้างอยู่
+    #[must_use]
+    pub fn get_dialog_data(&self) -> Option<DialogData> {
+        let mut id = 0;
+        let mut style = 0;
+        let mut title = String::new();
+        let mut body = String::new();
+        let mut button1 = String::new();
+        let mut button2 = String::new();
+
+        if functions::Player_GetDialogData(
+            self, &mut id, &mut style, &mut title, 128, &mut body, 1024, &mut button1, 64,
+            &mut button2, 64,
+        ) {
+            Some(DialogData {
+                id,
+                style: num_traits::FromPrimitive::from_i32(style).unwrap_or(DialogStyle::MsgBox),
+                title,
+                body,
+                button1,
+                button2,
+            })
+        } else {
+            None
+        }
     }
 
     #[must_use]
@@ -1976,6 +2092,17 @@ pub struct PlayerAimData {
     pub aspect_ratio: f32,
     pub weapon_state: PlayerWeaponState,
     pub cam_mode: u8,
+}
+
+#[repr(C)]
+#[derive(PartialEq, Clone, Debug, Default)]
+pub struct DialogData {
+    pub id: i32,
+    pub style: DialogStyle,
+    pub title: String,
+    pub body: String,
+    pub button1: String,
+    pub button2: String,
 }
 
 #[repr(i32)]
