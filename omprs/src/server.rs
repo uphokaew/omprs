@@ -23,8 +23,9 @@ pub fn run() {
         .expect("Executable has no parent directory");
     let working_dir = env::current_dir().expect("Failed to get current directory");
 
-    // ตรวจสอบว่าอยู่ใน .server หรือไม่
-    let is_running_in_server = exe_dir.file_name().and_then(|s| s.to_str()) == Some(".server");
+    // ตรวจสอบว่าอยู่ใน .server หรือ server หรือไม่
+    let exe_name = exe_dir.file_name().and_then(|s| s.to_str());
+    let is_running_in_server = exe_name == Some(".server") || exe_name == Some("server");
 
     let server_dir: PathBuf;
     let project_root: PathBuf;
