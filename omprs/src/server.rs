@@ -37,7 +37,8 @@ pub fn run() {
         let _ = server_dir.parent().unwrap_or(&server_dir).to_path_buf();
     } else {
         // DEV MODE: รันผ่าน cargo run ในโปรเจกต์ผู้ใช้
-        let is_release = !cfg!(debug_assertions);
+        let is_running_in_standalone = is_running_in_server;
+        let is_release = !cfg!(debug_assertions) || is_running_in_standalone;
         let profile_name = if is_release { "release" } else { "debug" };
         info!("Targeting Profile: {}", profile_name);
 
@@ -245,7 +246,7 @@ fn copy_compiled_lib(root: &Path, server_dir: &Path, profile: &str) {
         .join(format!("lib{}.so", lib_name));
     let dest = server_dir
         .join("components")
-        .join(format!("{}.so", lib_name));
+        .join(format!("lib{}.so", lib_name));
 
     if source.exists() {
         fs::create_dir_all(dest.parent().unwrap()).ok();
