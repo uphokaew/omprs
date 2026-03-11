@@ -1516,8 +1516,17 @@ impl Player {
         let mut button2 = String::new();
 
         if functions::Player_GetDialogData(
-            self, &mut id, &mut style, &mut title, 128, &mut body, 1024, &mut button1, 64,
-            &mut button2, 64,
+            self,
+            &mut id,
+            &mut style,
+            &mut title,
+            128,
+            &mut body,
+            1024,
+            &mut button1,
+            64,
+            &mut button2,
+            64,
         ) {
             Some(DialogData {
                 id,

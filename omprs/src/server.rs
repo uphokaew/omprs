@@ -27,8 +27,12 @@ pub fn run() {
     // ตรวจสอบว่าอยู่ใน .server หรือ server หรือไม่ (หรือมี omp-server ในโฟลเดอร์เดียวกัน)
     let exe_name = exe_dir.file_name().and_then(|s| s.to_str());
     let has_omp_server = exe_dir.join("omp-server").exists();
-    let is_running_in_server = exe_name == Some(".server") || exe_name == Some("server") || has_omp_server;
-    eprintln!("[ORCHESTRATOR] exe_dir: {:?}, has_omp_server: {}, is_running_in_server: {}", exe_dir, has_omp_server, is_running_in_server);
+    let is_running_in_server =
+        exe_name == Some(".server") || exe_name == Some("server") || has_omp_server;
+    eprintln!(
+        "[ORCHESTRATOR] exe_dir: {:?}, has_omp_server: {}, is_running_in_server: {}",
+        exe_dir, has_omp_server, is_running_in_server
+    );
 
     let server_dir: PathBuf;
     let project_root: PathBuf;
@@ -117,7 +121,11 @@ pub fn run() {
 
     eprintln!("[ORCHESTRATOR] Entering launch phase...");
     let server_executable: PathBuf = server_dir.join("omp-server");
-    eprintln!("[ORCHESTRATOR] Server executable: {:?}, exists: {}", server_executable, server_executable.exists());
+    eprintln!(
+        "[ORCHESTRATOR] Server executable: {:?}, exists: {}",
+        server_executable,
+        server_executable.exists()
+    );
 
     // ==========================================
     // LAUNCH PHASE
