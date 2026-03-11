@@ -14,6 +14,7 @@ use std::process::{Command, Stdio};
 struct ServerResources;
 
 pub fn run() {
+    eprintln!("[ORCHESTRATOR] run() called");
     info!("OMPRS SDK: Orchestrating Runtime Environment");
 
     // 1. ตรวจสอบตำแหน่งที่กำลังรัน
@@ -23,9 +24,11 @@ pub fn run() {
         .expect("Executable has no parent directory");
     let working_dir = env::current_dir().expect("Failed to get current directory");
 
-    // ตรวจสอบว่าอยู่ใน .server หรือ server หรือไม่
+    // ตรวจสอบว่าอยู่ใน .server หรือ server หรือไม่ (หรือมี omp-server ในโฟลเดอร์เดียวกัน)
     let exe_name = exe_dir.file_name().and_then(|s| s.to_str());
-    let is_running_in_server = exe_name == Some(".server") || exe_name == Some("server");
+    let has_omp_server = exe_dir.join("omp-server").exists();
+    let is_running_in_server = exe_name == Some(".server") || exe_name == Some("server") || has_omp_server;
+    eprintln!("[ORCHESTRATOR] exe_dir: {:?}, has_omp_server: {}, is_running_in_server: {}", exe_dir, has_omp_server, is_running_in_server);
 
     let server_dir: PathBuf;
     let project_root: PathBuf;
@@ -112,7 +115,9 @@ pub fn run() {
         copy_compiled_lib(&project_root, &server_dir, profile_name);
     }
 
+    eprintln!("[ORCHESTRATOR] Entering launch phase...");
     let server_executable: PathBuf = server_dir.join("omp-server");
+    eprintln!("[ORCHESTRATOR] Server executable: {:?}, exists: {}", server_executable, server_executable.exists());
 
     // ==========================================
     // LAUNCH PHASE
@@ -121,6 +126,7 @@ pub fn run() {
     info!("\tLaunching open.mp server...\n\n");
     info!("─────────────────────────────────────────────");
 
+    eprintln!("[ORCHESTRATOR] Spawning process...");
     let mut child = Command::new(&server_executable)
         .current_dir(&server_dir)
         .env("PWD", server_dir.to_str().unwrap_or("."))
@@ -136,6 +142,7 @@ pub fn run() {
         .stderr(Stdio::piped())
         .spawn()
         .expect("Failed to start omp-server binary");
+    eprintln!("[ORCHESTRATOR] Process spawned with PID: {:?}", child.id());
 
     // ระบบ Pipe Logs จาก omp-server
     // stdout: open.mp C++ logger format "[2026-03-08T..][Info] message"
