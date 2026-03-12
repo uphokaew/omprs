@@ -58,11 +58,11 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCommandText(
         if args.is_null() {
             return Default::default();
         }
+        let player = Player::new((*args).value(|a| a.player));
+        let command = ((*args).value(|a| a.command)).get_data();
+
         each_module(move |script| {
-            Some(script.on_player_command_text(
-                Player::new((*args).value(|a| a.player)),
-                ((*args).value(|a| a.command)).get_data(),
-            ))
+            Some(script.on_player_command_text(player, command.clone()))
         })
         .unwrap_or_default()
     }
@@ -218,11 +218,11 @@ pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextA
         if args.is_null() {
             return Default::default();
         }
+        let player = Player::new((*args).value(|a| a.player));
+        let message = ((*args).value(|a| a.text)).get_data();
+
         each_module(move |script| {
-            Some(script.on_player_text(
-                Player::new((*args).value(|a| a.player)),
-                ((*args).value(|a| a.text)).get_data(),
-            ))
+            Some(script.on_player_text(player, message.clone()))
         })
         .unwrap_or_default()
     }
