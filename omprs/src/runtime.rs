@@ -1,21 +1,16 @@
-pub use omprs_core::{__terminate_event_chain, Runtime, init_async_queue, run_on_main_thread};
-use std::sync::OnceLock;
+pub use omprs_core::{__terminate_event_chain, Runtime, init_async_queue, run_on_main_thread, TOKIO_RT, LOCAL_SET};
 
-/// รันไทม์ Tokio หลักที่ใช้งานร่วมกับโปรเจกต์
-pub static TOKIO_RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
-
-/// ฟังก์ชันช่วยรันคำสั่ง Async แบบเบื้องหลัง
-/// เป็น Wrapper ควบคุมการทำงานของ Tokio โดยเฉพาะเพื่อความปลอดภัยของบริบท
-/// แนะนำให้ใช้คู่กับ `run_on_main` เมื่อต้องการเรียก FFI กลับไปที่ฝั่ง C++
+/// ฟังก์ชันช่วยรันคำสั่ง Async แบบเบื้องหลัง (ทำงานบน Main Thread อย่างปลอดภัย)
+/// ไม่ต้องกังวลเรื่องการชนกันของ C-FFI อีกต่อไป
 ///
 /// คืนค่า `None` หาก Tokio runtime ยังไม่ถูกเริ่มต้น (เช่น ลืมเรียก `register!`)
 pub fn spawn<F>(fut: F) -> Option<tokio::task::JoinHandle<F::Output>>
 where
-    F: std::future::Future + Send + 'static,
-    F::Output: Send + 'static,
+    F: std::future::Future + 'static,
+    F::Output: 'static,
 {
-    if let Some(rt) = crate::runtime::TOKIO_RT.get() {
-        Some(rt.spawn(fut))
+    if TOKIO_RT.get().is_some() {
+        Some(LOCAL_SET.with(|ls| ls.borrow_mut().spawn_local(fut)))
     } else {
         log::error!(
             "Tokio runtime is not initialized! Ensure you called `register!` at the start of your gamemode. Task dropped."
@@ -37,7 +32,7 @@ macro_rules! register {
             $crate::runtime::init_async_queue();
             if $crate::runtime::TOKIO_RT.get().is_none() {
                 let _ = $crate::runtime::TOKIO_RT.set(
-                    tokio::runtime::Builder::new_multi_thread()
+                    tokio::runtime::Builder::new_current_thread()
                         .enable_all()
                         .build()
                         .expect("Failed building Tokio runtime!")

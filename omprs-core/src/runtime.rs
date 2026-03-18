@@ -10,8 +10,11 @@ use std::{
     cell::{Cell, RefCell},
     rc::Rc,
 };
-
 use tokio::sync::OnceCell;
+use std::sync::OnceLock;
+
+/// รันไทม์ Tokio หลักที่ใช้งานร่วมกับโปรเจกต์
+pub static TOKIO_RT: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 
 type OMPRSModule = Rc<RefCell<dyn Events + 'static>>;
 type AsyncCallback = Box<dyn FnOnce() + Send + 'static>;
@@ -32,6 +35,9 @@ thread_local! {
     /// Runtime global object that implements all the callbacks and gamemode data
     pub static Runtime: RefCell<Vec<OMPRSModule>> = RefCell::new(Vec::new());
     pub static API_QUEUE: RefCell<Vec<Box<dyn FnOnce()>>> = RefCell::new(Vec::new());
+    
+    /// LocalSet สำหรับรัน Async Task ภายใน Main Thread
+    pub static LOCAL_SET: RefCell<tokio::task::LocalSet> = RefCell::new(tokio::task::LocalSet::new());
 
     #[doc(hidden)]
     pub static __terminate_event_chain: Cell<bool> = const { Cell::new(false) };

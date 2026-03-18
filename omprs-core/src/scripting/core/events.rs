@@ -23,6 +23,17 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
                 callback();
             }
         }
+        
+        // ขยับเวลาของ LocalSet เพื่อให้ Future ที่ค้างอยู่ได้ทำงานต่อ
+        if let Some(rt) = crate::runtime::TOKIO_RT.get() {
+            crate::runtime::LOCAL_SET.with(|ls| {
+                rt.block_on(ls.borrow().run_until(async {
+                    // ปล่อยให้ Task อื่นๆ ใน LocalSet ได้รับโอกาสรันในรอบ Tick นี้
+                    tokio::task::yield_now().await;
+                }));
+            });
+        }
+
         each_module(move |script| {
             script.on_tick((*args).value(|a| a.elapsed));
             None

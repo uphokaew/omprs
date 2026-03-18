@@ -178,10 +178,17 @@ pub fn run() {
     let stdout = child.stdout.take().unwrap();
     std::thread::spawn(move || {
         use std::io::BufRead;
-        let reader = std::io::BufReader::new(stdout);
-        for line in reader.lines().map_while(Result::ok) {
-            let level = parse_omp_level(&line);
+        let mut reader = std::io::BufReader::new(stdout);
+        let mut buf = Vec::new();
+        while let Ok(n) = reader.read_until(b'\n', &mut buf) {
+            if n == 0 {
+                break;
+            }
+            let line = String::from_utf8_lossy(&buf);
+            let line = line.trim_end();
+            let level = parse_omp_level(line);
             log::log!(target: "open.mp", level, "{}", line);
+            buf.clear();
         }
     });
 
@@ -204,10 +211,17 @@ pub fn run() {
     let stderr = child.stderr.take().unwrap();
     std::thread::spawn(move || {
         use std::io::BufRead;
-        let reader = std::io::BufReader::new(stderr);
-        for line in reader.lines().map_while(Result::ok) {
-            let level = parse_rust_level(&line);
+        let mut reader = std::io::BufReader::new(stderr);
+        let mut buf = Vec::new();
+        while let Ok(n) = reader.read_until(b'\n', &mut buf) {
+            if n == 0 {
+                break;
+            }
+            let line = String::from_utf8_lossy(&buf);
+            let line = line.trim_end();
+            let level = parse_rust_level(line);
             log::log!(target: "gamemode", level, "{}", line);
+            buf.clear();
         }
     });
 

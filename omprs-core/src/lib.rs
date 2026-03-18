@@ -22,7 +22,7 @@ pub mod types;
 pub use events::Events;
 pub use helper::gen_uid;
 pub use omprs_macros::main;
-pub use runtime::{__terminate_event_chain, Runtime, init_async_queue, run_on_main_thread};
+pub use runtime::{__terminate_event_chain, Runtime, init_async_queue, run_on_main_thread, TOKIO_RT, LOCAL_SET};
 pub use scripting::actors;
 pub use scripting::checkpoints;
 pub use scripting::classes;
