@@ -9,6 +9,7 @@ use crate::types::network::PeerDisconnectReason;
 use crate::types::vector::Vector3;
 use crate::players::{Player, PlayerWeapon, PlayerState, BodyPart, PlayerClickSource};
 use crate::actors::Actor;
+use crate::npc::NPC;
 use crate::vehicles::{Vehicle, UnoccupiedVehicleUpdate};
 use crate::objects::{Object, PlayerObject, ObjectAttachmentSlotData, ObjectEditResponse};
 use crate::gangzones::GangZone;
@@ -49,6 +50,8 @@ unsafe impl Send for Vehicle {}
 unsafe impl Sync for Vehicle {}
 unsafe impl Send for Actor {}
 unsafe impl Sync for Actor {}
+unsafe impl Send for NPC {}
+unsafe impl Sync for NPC {}
 unsafe impl Send for Object {}
 unsafe impl Sync for Object {}
 unsafe impl Send for PlayerObject {}

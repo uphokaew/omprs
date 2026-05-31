@@ -75,6 +75,7 @@ pub mod prelude {
     pub use omprs_core::vehicles::{Vehicle, UnoccupiedVehicleUpdate};
     pub use omprs_core::objects::{Object, PlayerObject, ObjectAttachmentSlotData, ObjectEditResponse};
     pub use omprs_core::actors::Actor;
+    pub use omprs_core::npc::NPC;
     pub use omprs_core::pickups::Pickup;
     pub use omprs_core::textdraws::{TextDraw, PlayerTextDraw};
     pub use omprs_core::dialogs::DialogResponse;

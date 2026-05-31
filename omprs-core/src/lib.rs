@@ -32,6 +32,7 @@ pub use scripting::gangzones;
 pub use scripting::menus;
 pub use scripting::models;
 pub use scripting::npc;
+pub use scripting::npc::NPC;
 pub use scripting::objects;
 pub use scripting::pickups;
 pub use scripting::players;
