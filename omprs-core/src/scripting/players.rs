@@ -92,30 +92,30 @@ impl Player {
         functions::Player_SendClientMessage(self, colour.rgba(), message)
     }
 
-    #[must_use]
-    /// ส่งข้อมูล RakNet Packet แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
-    pub fn send_packet(&self, data: &[u8], channel: i32, broadcast: bool) -> bool {
-        functions::Player_SendPacket(
-            self,
-            data.as_ptr() as usize,
-            data.len() as i32,
-            channel,
-            broadcast,
-        )
-    }
+    // #[must_use]
+    // /// ส่งข้อมูล RakNet Packet แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
+    // pub fn send_packet(&self, data: &[u8], channel: i32, broadcast: bool) -> bool {
+    //     functions::Player_SendPacket(
+    //         self,
+    //         data.as_ptr() as usize,
+    //         data.len() as i32,
+    //         channel,
+    //         broadcast,
+    //     )
+    // }
 
-    #[must_use]
-    /// ส่งข้อมูล RakNet RPC แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
-    pub fn send_rpc(&self, id: i32, data: &[u8], channel: i32, broadcast: bool) -> bool {
-        functions::Player_SendRPC(
-            self,
-            id,
-            data.as_ptr() as usize,
-            data.len() as i32,
-            channel,
-            broadcast,
-        )
-    }
+    // #[must_use]
+    // /// ส่งข้อมูล RakNet RPC แบบดิบ (Byte Array) ไปยังผู้เล่นคนนี้เฉพาะเจาะจง
+    // pub fn send_rpc(&self, id: i32, data: &[u8], channel: i32, broadcast: bool) -> bool {
+    //     functions::Player_SendRPC(
+    //         self,
+    //         id,
+    //         data.as_ptr() as usize,
+    //         data.len() as i32,
+    //         channel,
+    //         broadcast,
+    //     )
+    // }
 
     /// ดึงชื่อบัญชีของผู้เล่น
     #[must_use]

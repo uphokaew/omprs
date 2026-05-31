@@ -224,59 +224,59 @@ pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextA
     }
 }
 
-#[repr(C)]
-pub struct OnReceivePacketArgs {
-    player: *const *const std::ffi::c_void,
-    id: *const i32,
-    data_ptr: *const *mut u8,
-    data_len: *const i32,
-}
+// #[repr(C)]
+// pub struct OnReceivePacketArgs {
+//     player: *const *const std::ffi::c_void,
+//     id: *const i32,
+//     data_ptr: *const *mut u8,
+//     data_len: *const i32,
+// }
 
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn OMPRS_OnReceivePacket(
-    args: *const EventArgs<OnReceivePacketArgs>,
-) -> bool {
-    unsafe {
-        if args.is_null() {
-            return true;
-        }
-        each_module(move |script| {
-            Some(script.on_receive_packet(
-                Player::new((*args).value(|a| a.player)),
-                (*args).value(|a| a.id),
-                (*args).value(|a| a.data_ptr),
-                (*args).value(|a| a.data_len),
-            ))
-        })
-        .unwrap_or(true)
-    }
-}
+// #[unsafe(no_mangle)]
+// pub unsafe extern "C" fn OMPRS_OnReceivePacket(
+//     args: *const EventArgs<OnReceivePacketArgs>,
+// ) -> bool {
+//     unsafe {
+//         if args.is_null() {
+//             return true;
+//         }
+//         each_module(move |script| {
+//             Some(script.on_receive_packet(
+//                 Player::new((*args).value(|a| a.player)),
+//                 (*args).value(|a| a.id),
+//                 (*args).value(|a| a.data_ptr),
+//                 (*args).value(|a| a.data_len),
+//             ))
+//         })
+//         .unwrap_or(true)
+//     }
+// }
 
-#[repr(C)]
-pub struct OnReceiveRpcArgs {
-    player: *const *const std::ffi::c_void,
-    id: *const i32,
-    data_ptr: *const *mut u8,
-    data_len: *const i32,
-}
+// #[repr(C)]
+// pub struct OnReceiveRpcArgs {
+//     player: *const *const std::ffi::c_void,
+//     id: *const i32,
+//     data_ptr: *const *mut u8,
+//     data_len: *const i32,
+// }
 
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn OMPRS_OnReceiveRpc(args: *const EventArgs<OnReceiveRpcArgs>) -> bool {
-    unsafe {
-        if args.is_null() {
-            return true;
-        }
-        each_module(move |script| {
-            Some(script.on_receive_rpc(
-                Player::new((*args).value(|a| a.player)),
-                (*args).value(|a| a.id),
-                (*args).value(|a| a.data_ptr),
-                (*args).value(|a| a.data_len),
-            ))
-        })
-        .unwrap_or(true)
-    }
-}
+// #[unsafe(no_mangle)]
+// pub unsafe extern "C" fn OMPRS_OnReceiveRpc(args: *const EventArgs<OnReceiveRpcArgs>) -> bool {
+//     unsafe {
+//         if args.is_null() {
+//             return true;
+//         }
+//         each_module(move |script| {
+//             Some(script.on_receive_rpc(
+//                 Player::new((*args).value(|a| a.player)),
+//                 (*args).value(|a| a.id),
+//                 (*args).value(|a| a.data_ptr),
+//                 (*args).value(|a| a.data_len),
+//             ))
+//         })
+//         .unwrap_or(true)
+//     }
+// }
 
 #[repr(C)]
 pub struct OnPlayerShotMissedArgs {

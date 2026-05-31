@@ -20,24 +20,60 @@ use bevy_ecs::event::Event;
 use std::cell::Cell;
 use std::rc::Rc;
 
+#[derive(Clone)]
+pub struct EventReturn<T>(Rc<Cell<T>>);
+
+impl<T> std::fmt::Debug for EventReturn<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("EventReturn").finish()
+    }
+}
+
+impl<T: Copy> EventReturn<T> {
+    pub fn new(val: T) -> Self {
+        Self(Rc::new(Cell::new(val)))
+    }
+    pub fn get(&self) -> T {
+        self.0.get()
+    }
+    pub fn set(&self, val: T) {
+        self.0.set(val);
+    }
+}
+unsafe impl<T> Send for EventReturn<T> {}
+unsafe impl<T> Sync for EventReturn<T> {}
+
+unsafe impl Send for Player {}
+unsafe impl Sync for Player {}
+unsafe impl Send for Vehicle {}
+unsafe impl Sync for Vehicle {}
+unsafe impl Send for Actor {}
+unsafe impl Sync for Actor {}
+unsafe impl Send for Object {}
+unsafe impl Sync for Object {}
+unsafe impl Send for PlayerObject {}
+unsafe impl Sync for PlayerObject {}
+unsafe impl Send for Pickup {}
+unsafe impl Sync for Pickup {}
+unsafe impl Send for TextDraw {}
+unsafe impl Sync for TextDraw {}
+unsafe impl Send for PlayerTextDraw {}
+unsafe impl Sync for PlayerTextDraw {}
+unsafe impl Send for GangZone {}
+unsafe impl Sync for GangZone {}
+
 // 1
 #[derive(Event)]
 pub struct PlayerRequestSpawnEvent {
     pub player: Player,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerRequestSpawnEvent {}
-unsafe impl Sync for PlayerRequestSpawnEvent {}
 
 // 2
 #[derive(Event, Debug, Clone)]
 pub struct PlayerSpawnEvent {
     pub player: Player,
 }
-
-unsafe impl Send for PlayerSpawnEvent {}
-unsafe impl Sync for PlayerSpawnEvent {}
 
 // 3
 #[derive(Event)]
@@ -47,17 +83,11 @@ pub struct IncomingConnectionEvent {
     pub port: i32,
 }
 
-unsafe impl Send for IncomingConnectionEvent {}
-unsafe impl Sync for IncomingConnectionEvent {}
-
 // 4
 #[derive(Event, Debug, Clone)]
 pub struct PlayerConnectEvent {
     pub player: Player,
 }
-
-unsafe impl Send for PlayerConnectEvent {}
-unsafe impl Sync for PlayerConnectEvent {}
 
 // 5
 #[derive(Event, Debug, Clone)]
@@ -66,18 +96,12 @@ pub struct PlayerDisconnectEvent {
     pub reason: PeerDisconnectReason,
 }
 
-unsafe impl Send for PlayerDisconnectEvent {}
-unsafe impl Sync for PlayerDisconnectEvent {}
-
 // 6
 #[derive(Event)]
 pub struct PlayerStreamInEvent {
     pub player: Player,
     pub for_player: Player,
 }
-
-unsafe impl Send for PlayerStreamInEvent {}
-unsafe impl Sync for PlayerStreamInEvent {}
 
 // 7
 #[derive(Event)]
@@ -86,30 +110,21 @@ pub struct PlayerStreamOutEvent {
     pub for_player: Player,
 }
 
-unsafe impl Send for PlayerStreamOutEvent {}
-unsafe impl Sync for PlayerStreamOutEvent {}
-
 // 8
 #[derive(Event, Clone)]
 pub struct PlayerTextEvent {
     pub player: Player,
     pub message: String,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerTextEvent {}
-unsafe impl Sync for PlayerTextEvent {}
 
 // 9
 #[derive(Event, Clone)]
 pub struct PlayerCommandTextEvent {
     pub player: Player,
     pub message: String,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerCommandTextEvent {}
-unsafe impl Sync for PlayerCommandTextEvent {}
 
 // 10
 #[derive(Event)]
@@ -118,7 +133,7 @@ pub struct ReceivePacketEvent {
     pub id: i32,
     pub data_ptr: *mut u8,
     pub data_len: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
 
 unsafe impl Send for ReceivePacketEvent {}
@@ -131,7 +146,7 @@ pub struct ReceiveRpcEvent {
     pub id: i32,
     pub data_ptr: *mut u8,
     pub data_len: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
 
 unsafe impl Send for ReceiveRpcEvent {}
@@ -143,11 +158,8 @@ pub struct PlayerShotMissedEvent {
     pub player: Player,
     pub weapon: PlayerWeapon,
     pub origin: Vector3,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerShotMissedEvent {}
-unsafe impl Sync for PlayerShotMissedEvent {}
 
 // 13
 #[derive(Event)]
@@ -156,11 +168,8 @@ pub struct PlayerShotPlayerEvent {
     pub target: Player,
     pub weapon: PlayerWeapon,
     pub origin: Vector3,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerShotPlayerEvent {}
-unsafe impl Sync for PlayerShotPlayerEvent {}
 
 // 14
 #[derive(Event)]
@@ -169,11 +178,8 @@ pub struct PlayerShotVehicleEvent {
     pub target: Vehicle,
     pub weapon: PlayerWeapon,
     pub origin: Vector3,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerShotVehicleEvent {}
-unsafe impl Sync for PlayerShotVehicleEvent {}
 
 // 15
 #[derive(Event)]
@@ -182,11 +188,8 @@ pub struct PlayerShotObjectEvent {
     pub target: Object,
     pub weapon: PlayerWeapon,
     pub origin: Vector3,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerShotObjectEvent {}
-unsafe impl Sync for PlayerShotObjectEvent {}
 
 // 16
 #[derive(Event)]
@@ -195,11 +198,8 @@ pub struct PlayerShotPlayerObjectEvent {
     pub target: PlayerObject,
     pub weapon: PlayerWeapon,
     pub origin: Vector3,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerShotPlayerObjectEvent {}
-unsafe impl Sync for PlayerShotPlayerObjectEvent {}
 
 // 17
 #[derive(Event)]
@@ -208,18 +208,12 @@ pub struct PlayerScoreChangeEvent {
     pub score: i32,
 }
 
-unsafe impl Send for PlayerScoreChangeEvent {}
-unsafe impl Sync for PlayerScoreChangeEvent {}
-
 // 18
 #[derive(Event)]
 pub struct PlayerNameChangeEvent {
     pub player: Player,
     pub old_name: String,
 }
-
-unsafe impl Send for PlayerNameChangeEvent {}
-unsafe impl Sync for PlayerNameChangeEvent {}
 
 // 19
 #[derive(Event)]
@@ -229,9 +223,6 @@ pub struct PlayerInteriorChangeEvent {
     pub old_interior: i32,
 }
 
-unsafe impl Send for PlayerInteriorChangeEvent {}
-unsafe impl Sync for PlayerInteriorChangeEvent {}
-
 // 20
 #[derive(Event)]
 pub struct PlayerStateChangeEvent {
@@ -239,9 +230,6 @@ pub struct PlayerStateChangeEvent {
     pub new_state: PlayerState,
     pub old_state: PlayerState,
 }
-
-unsafe impl Send for PlayerStateChangeEvent {}
-unsafe impl Sync for PlayerStateChangeEvent {}
 
 // 21
 #[derive(Event)]
@@ -251,9 +239,6 @@ pub struct PlayerKeyStateChangeEvent {
     pub old_keys: i32,
 }
 
-unsafe impl Send for PlayerKeyStateChangeEvent {}
-unsafe impl Sync for PlayerKeyStateChangeEvent {}
-
 // 22
 #[derive(Event)]
 pub struct PlayerDeathEvent {
@@ -261,9 +246,6 @@ pub struct PlayerDeathEvent {
     pub killer: Option<Player>,
     pub reason: i32,
 }
-
-unsafe impl Send for PlayerDeathEvent {}
-unsafe impl Sync for PlayerDeathEvent {}
 
 // 23
 #[derive(Event)]
@@ -275,9 +257,6 @@ pub struct PlayerTakeDamageEvent {
     pub part: BodyPart,
 }
 
-unsafe impl Send for PlayerTakeDamageEvent {}
-unsafe impl Sync for PlayerTakeDamageEvent {}
-
 // 24
 #[derive(Event)]
 pub struct PlayerGiveDamageEvent {
@@ -288,18 +267,12 @@ pub struct PlayerGiveDamageEvent {
     pub part: BodyPart,
 }
 
-unsafe impl Send for PlayerGiveDamageEvent {}
-unsafe impl Sync for PlayerGiveDamageEvent {}
-
 // 25
 #[derive(Event)]
 pub struct PlayerClickMapEvent {
     pub player: Player,
     pub pos: Vector3,
 }
-
-unsafe impl Send for PlayerClickMapEvent {}
-unsafe impl Sync for PlayerClickMapEvent {}
 
 // 26
 #[derive(Event)]
@@ -308,9 +281,6 @@ pub struct PlayerClickPlayerEvent {
     pub clicked: Player,
     pub source: PlayerClickSource,
 }
-
-unsafe impl Send for PlayerClickPlayerEvent {}
-unsafe impl Sync for PlayerClickPlayerEvent {}
 
 // 27
 #[derive(Event)]
@@ -321,18 +291,12 @@ pub struct ClientCheckResponseEvent {
     pub results: i32,
 }
 
-unsafe impl Send for ClientCheckResponseEvent {}
-unsafe impl Sync for ClientCheckResponseEvent {}
-
 // 28
 #[derive(Event)]
 pub struct PlayerUpdateEvent {
     pub player: Player,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerUpdateEvent {}
-unsafe impl Sync for PlayerUpdateEvent {}
 
 // 29
 #[derive(Event)]
@@ -340,20 +304,14 @@ pub struct PlayerFinishedDownloadingEvent {
     pub player: Player,
 }
 
-unsafe impl Send for PlayerFinishedDownloadingEvent {}
-unsafe impl Sync for PlayerFinishedDownloadingEvent {}
-
 // 30
 #[derive(Event)]
 pub struct PlayerRequestDownloadEvent {
     pub player: Player,
     pub model_type: ModelDownloadType,
     pub checksum: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerRequestDownloadEvent {}
-unsafe impl Sync for PlayerRequestDownloadEvent {}
 
 // 31
 #[derive(Event)]
@@ -365,18 +323,12 @@ pub struct PlayerGiveDamageActorEvent {
     pub part: BodyPart,
 }
 
-unsafe impl Send for PlayerGiveDamageActorEvent {}
-unsafe impl Sync for PlayerGiveDamageActorEvent {}
-
 // 32
 #[derive(Event)]
 pub struct ActorStreamInEvent {
     pub actor: Actor,
     pub player: Player,
 }
-
-unsafe impl Send for ActorStreamInEvent {}
-unsafe impl Sync for ActorStreamInEvent {}
 
 // 33
 #[derive(Event)]
@@ -385,17 +337,11 @@ pub struct ActorStreamOutEvent {
     pub player: Player,
 }
 
-unsafe impl Send for ActorStreamOutEvent {}
-unsafe impl Sync for ActorStreamOutEvent {}
-
 // 34
 #[derive(Event)]
 pub struct PlayerEnterCheckpointEvent {
     pub player: Player,
 }
-
-unsafe impl Send for PlayerEnterCheckpointEvent {}
-unsafe impl Sync for PlayerEnterCheckpointEvent {}
 
 // 35
 #[derive(Event)]
@@ -403,17 +349,11 @@ pub struct PlayerLeaveCheckpointEvent {
     pub player: Player,
 }
 
-unsafe impl Send for PlayerLeaveCheckpointEvent {}
-unsafe impl Sync for PlayerLeaveCheckpointEvent {}
-
 // 36
 #[derive(Event)]
 pub struct PlayerEnterRaceCheckpointEvent {
     pub player: Player,
 }
-
-unsafe impl Send for PlayerEnterRaceCheckpointEvent {}
-unsafe impl Sync for PlayerEnterRaceCheckpointEvent {}
 
 // 37
 #[derive(Event)]
@@ -421,19 +361,13 @@ pub struct PlayerLeaveRaceCheckpointEvent {
     pub player: Player,
 }
 
-unsafe impl Send for PlayerLeaveRaceCheckpointEvent {}
-unsafe impl Sync for PlayerLeaveRaceCheckpointEvent {}
-
 // 38
 #[derive(Event)]
 pub struct PlayerRequestClassEvent {
     pub player: Player,
     pub class_id: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerRequestClassEvent {}
-unsafe impl Sync for PlayerRequestClassEvent {}
 
 // 39
 #[derive(Event)]
@@ -445,18 +379,12 @@ pub struct DialogResponseEvent {
     pub input_text: String,
 }
 
-unsafe impl Send for DialogResponseEvent {}
-unsafe impl Sync for DialogResponseEvent {}
-
 // 40
 #[derive(Event)]
 pub struct PlayerEnterGangZoneEvent {
     pub player: Player,
     pub zone: GangZone,
 }
-
-unsafe impl Send for PlayerEnterGangZoneEvent {}
-unsafe impl Sync for PlayerEnterGangZoneEvent {}
 
 // 41
 #[derive(Event)]
@@ -465,18 +393,12 @@ pub struct PlayerLeaveGangZoneEvent {
     pub zone: GangZone,
 }
 
-unsafe impl Send for PlayerLeaveGangZoneEvent {}
-unsafe impl Sync for PlayerLeaveGangZoneEvent {}
-
 // 42
 #[derive(Event)]
 pub struct PlayerClickGangZoneEvent {
     pub player: Player,
     pub zone: GangZone,
 }
-
-unsafe impl Send for PlayerClickGangZoneEvent {}
-unsafe impl Sync for PlayerClickGangZoneEvent {}
 
 // 43
 #[derive(Event)]
@@ -485,17 +407,11 @@ pub struct PlayerSelectedMenuRowEvent {
     pub row: i32,
 }
 
-unsafe impl Send for PlayerSelectedMenuRowEvent {}
-unsafe impl Sync for PlayerSelectedMenuRowEvent {}
-
 // 44
 #[derive(Event)]
 pub struct PlayerExitedMenuEvent {
     pub player: Player,
 }
-
-unsafe impl Send for PlayerExitedMenuEvent {}
-unsafe impl Sync for PlayerExitedMenuEvent {}
 
 // 45
 #[derive(Event)]
@@ -503,18 +419,12 @@ pub struct ObjectMovedEvent {
     pub object: Object,
 }
 
-unsafe impl Send for ObjectMovedEvent {}
-unsafe impl Sync for ObjectMovedEvent {}
-
 // 46
 #[derive(Event)]
 pub struct PlayerObjectMovedEvent {
     pub player: Player,
     pub object: PlayerObject,
 }
-
-unsafe impl Send for PlayerObjectMovedEvent {}
-unsafe impl Sync for PlayerObjectMovedEvent {}
 
 // 47
 #[derive(Event)]
@@ -526,9 +436,6 @@ pub struct PlayerEditObjectEvent {
     pub rotation: Vector3,
 }
 
-unsafe impl Send for PlayerEditObjectEvent {}
-unsafe impl Sync for PlayerEditObjectEvent {}
-
 // 48
 #[derive(Event)]
 pub struct PlayerObjectEditedEvent {
@@ -539,9 +446,6 @@ pub struct PlayerObjectEditedEvent {
     pub rotation: Vector3,
 }
 
-unsafe impl Send for PlayerObjectEditedEvent {}
-unsafe impl Sync for PlayerObjectEditedEvent {}
-
 // 49
 #[derive(Event)]
 pub struct PlayerEditAttachedObjectEvent {
@@ -550,9 +454,6 @@ pub struct PlayerEditAttachedObjectEvent {
     pub saved: bool,
     pub data: ObjectAttachmentSlotData,
 }
-
-unsafe impl Send for PlayerEditAttachedObjectEvent {}
-unsafe impl Sync for PlayerEditAttachedObjectEvent {}
 
 // 50
 #[derive(Event)]
@@ -563,9 +464,6 @@ pub struct PlayerSelectObjectEvent {
     pub position: Vector3,
 }
 
-unsafe impl Send for PlayerSelectObjectEvent {}
-unsafe impl Sync for PlayerSelectObjectEvent {}
-
 // 51
 #[derive(Event)]
 pub struct PlayerObjectSelectedEvent {
@@ -575,9 +473,6 @@ pub struct PlayerObjectSelectedEvent {
     pub position: Vector3,
 }
 
-unsafe impl Send for PlayerObjectSelectedEvent {}
-unsafe impl Sync for PlayerObjectSelectedEvent {}
-
 // 52
 #[derive(Event)]
 pub struct PlayerPickUpPickupEvent {
@@ -585,28 +480,19 @@ pub struct PlayerPickUpPickupEvent {
     pub pickup: Pickup,
 }
 
-unsafe impl Send for PlayerPickUpPickupEvent {}
-unsafe impl Sync for PlayerPickUpPickupEvent {}
-
 // 53
 #[derive(Event)]
 pub struct PlayerCancelTextDrawSelectionEvent {
     pub player: Player,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerCancelTextDrawSelectionEvent {}
-unsafe impl Sync for PlayerCancelTextDrawSelectionEvent {}
 
 // 54
 #[derive(Event)]
 pub struct PlayerCancelPlayerTextDrawSelectionEvent {
     pub player: Player,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for PlayerCancelPlayerTextDrawSelectionEvent {}
-unsafe impl Sync for PlayerCancelPlayerTextDrawSelectionEvent {}
 
 // 55
 #[derive(Event)]
@@ -615,18 +501,12 @@ pub struct PlayerClickTextDrawEvent {
     pub textdraw: TextDraw,
 }
 
-unsafe impl Send for PlayerClickTextDrawEvent {}
-unsafe impl Sync for PlayerClickTextDrawEvent {}
-
 // 56
 #[derive(Event)]
 pub struct PlayerClickPlayerTextDrawEvent {
     pub player: Player,
     pub textdraw: PlayerTextDraw,
 }
-
-unsafe impl Send for PlayerClickPlayerTextDrawEvent {}
-unsafe impl Sync for PlayerClickPlayerTextDrawEvent {}
 
 // 57
 #[derive(Event)]
@@ -635,9 +515,6 @@ pub struct VehicleStreamInEvent {
     pub player: Player,
 }
 
-unsafe impl Send for VehicleStreamInEvent {}
-unsafe impl Sync for VehicleStreamInEvent {}
-
 // 58
 #[derive(Event)]
 pub struct VehicleStreamOutEvent {
@@ -645,18 +522,12 @@ pub struct VehicleStreamOutEvent {
     pub player: Player,
 }
 
-unsafe impl Send for VehicleStreamOutEvent {}
-unsafe impl Sync for VehicleStreamOutEvent {}
-
 // 59
 #[derive(Event)]
 pub struct VehicleDeathEvent {
     pub vehicle: Vehicle,
     pub player: Player,
 }
-
-unsafe impl Send for VehicleDeathEvent {}
-unsafe impl Sync for VehicleDeathEvent {}
 
 // 60
 #[derive(Event)]
@@ -666,18 +537,12 @@ pub struct PlayerEnterVehicleEvent {
     pub passenger: bool,
 }
 
-unsafe impl Send for PlayerEnterVehicleEvent {}
-unsafe impl Sync for PlayerEnterVehicleEvent {}
-
 // 61
 #[derive(Event)]
 pub struct PlayerExitVehicleEvent {
     pub player: Player,
     pub vehicle: Vehicle,
 }
-
-unsafe impl Send for PlayerExitVehicleEvent {}
-unsafe impl Sync for PlayerExitVehicleEvent {}
 
 // 62
 #[derive(Event)]
@@ -686,20 +551,14 @@ pub struct VehicleDamageStatusUpdateEvent {
     pub player: Player,
 }
 
-unsafe impl Send for VehicleDamageStatusUpdateEvent {}
-unsafe impl Sync for VehicleDamageStatusUpdateEvent {}
-
 // 63
 #[derive(Event)]
 pub struct VehiclePaintJobEvent {
     pub player: Player,
     pub vehicle: Vehicle,
     pub paintjob: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for VehiclePaintJobEvent {}
-unsafe impl Sync for VehiclePaintJobEvent {}
 
 // 64
 #[derive(Event)]
@@ -707,11 +566,8 @@ pub struct VehicleModEvent {
     pub player: Player,
     pub vehicle: Vehicle,
     pub component: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for VehicleModEvent {}
-unsafe impl Sync for VehicleModEvent {}
 
 // 65
 #[derive(Event)]
@@ -720,11 +576,8 @@ pub struct VehicleResprayEvent {
     pub vehicle: Vehicle,
     pub colour1: i32,
     pub colour2: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for VehicleResprayEvent {}
-unsafe impl Sync for VehicleResprayEvent {}
 
 // 66
 #[derive(Event)]
@@ -734,17 +587,11 @@ pub struct EnterExitModShopEvent {
     pub interior_id: i32,
 }
 
-unsafe impl Send for EnterExitModShopEvent {}
-unsafe impl Sync for EnterExitModShopEvent {}
-
 // 67
 #[derive(Event)]
 pub struct VehicleSpawnEvent {
     pub vehicle: Vehicle,
 }
-
-unsafe impl Send for VehicleSpawnEvent {}
-unsafe impl Sync for VehicleSpawnEvent {}
 
 // 68
 #[derive(Event)]
@@ -752,22 +599,16 @@ pub struct UnoccupiedVehicleUpdateEvent {
     pub vehicle: Vehicle,
     pub player: Player,
     pub update_data: UnoccupiedVehicleUpdate,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for UnoccupiedVehicleUpdateEvent {}
-unsafe impl Sync for UnoccupiedVehicleUpdateEvent {}
 
 // 69
 #[derive(Event)]
 pub struct TrailerUpdateEvent {
     pub player: Player,
     pub vehicle: Vehicle,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for TrailerUpdateEvent {}
-unsafe impl Sync for TrailerUpdateEvent {}
 
 // 70
 #[derive(Event)]
@@ -775,21 +616,15 @@ pub struct VehicleSirenStateChangeEvent {
     pub player: Player,
     pub vehicle: Vehicle,
     pub sirenstate: i32,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for VehicleSirenStateChangeEvent {}
-unsafe impl Sync for VehicleSirenStateChangeEvent {}
 
 // 71
 #[derive(Event)]
 pub struct RconCommandEvent {
     pub cmd: String,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
-
-unsafe impl Send for RconCommandEvent {}
-unsafe impl Sync for RconCommandEvent {}
 
 // 72
 #[derive(Event)]
@@ -797,19 +632,14 @@ pub struct RconLoginAttemptEvent {
     pub ip: String,
     pub password: String,
     pub success: bool,
-    pub handled: Rc<Cell<bool>>,
+    pub handled: EventReturn<bool>,
 }
 
-unsafe impl Send for RconLoginAttemptEvent {}
-unsafe impl Sync for RconLoginAttemptEvent {}
-
+// 73
 #[derive(Event)]
 pub struct TickEvent {
     pub elapsed: i32,
 }
-
-unsafe impl Send for TickEvent {}
-unsafe impl Sync for TickEvent {}
 
 /// ตัวจัดการเหตุการณ์และส่งต่อเข้าสู่ระบบ Bevy App (Event Dispatcher)
 pub struct BevyEventDispatcher;
@@ -830,12 +660,12 @@ impl Default for BevyEventDispatcher {
 
 impl Events for BevyEventDispatcher {
     fn on_player_request_spawn(&mut self, player: Player) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerRequestSpawnEvent {
                     player,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -901,13 +731,13 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_text(&mut self, player: Player, message: String) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerTextEvent {
                     player,
                     message,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -915,13 +745,13 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_command_text(&mut self, player: Player, message: String) -> bool {
-        let handled = Rc::new(Cell::new(false));
+        let handled = EventReturn::new(false);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerCommandTextEvent {
                     player,
                     message,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -935,7 +765,7 @@ impl Events for BevyEventDispatcher {
         data_ptr: *mut u8,
         data_len: i32,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(ReceivePacketEvent {
@@ -943,7 +773,7 @@ impl Events for BevyEventDispatcher {
                     id,
                     data_ptr,
                     data_len,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -957,7 +787,7 @@ impl Events for BevyEventDispatcher {
         data_ptr: *mut u8,
         data_len: i32,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(ReceiveRpcEvent {
@@ -965,7 +795,7 @@ impl Events for BevyEventDispatcher {
                     id,
                     data_ptr,
                     data_len,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -978,14 +808,14 @@ impl Events for BevyEventDispatcher {
         weapon: PlayerWeapon,
         origin: Vector3,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerShotMissedEvent {
                     player,
                     weapon,
                     origin,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -999,7 +829,7 @@ impl Events for BevyEventDispatcher {
         weapon: PlayerWeapon,
         origin: Vector3,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerShotPlayerEvent {
@@ -1007,7 +837,7 @@ impl Events for BevyEventDispatcher {
                     target,
                     weapon,
                     origin,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1021,7 +851,7 @@ impl Events for BevyEventDispatcher {
         weapon: PlayerWeapon,
         origin: Vector3,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerShotVehicleEvent {
@@ -1029,7 +859,7 @@ impl Events for BevyEventDispatcher {
                     target,
                     weapon,
                     origin,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1043,7 +873,7 @@ impl Events for BevyEventDispatcher {
         weapon: PlayerWeapon,
         origin: Vector3,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerShotObjectEvent {
@@ -1051,7 +881,7 @@ impl Events for BevyEventDispatcher {
                     target,
                     weapon,
                     origin,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1065,7 +895,7 @@ impl Events for BevyEventDispatcher {
         weapon: PlayerWeapon,
         origin: Vector3,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerShotPlayerObjectEvent {
@@ -1073,7 +903,7 @@ impl Events for BevyEventDispatcher {
                     target,
                     weapon,
                     origin,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1245,12 +1075,12 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_update(&mut self, player: Player) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerUpdateEvent {
                     player,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1271,14 +1101,14 @@ impl Events for BevyEventDispatcher {
         model_type: ModelDownloadType,
         checksum: i32,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerRequestDownloadEvent {
                     player,
                     model_type,
                     checksum,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1361,13 +1191,13 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_request_class(&mut self, player: Player, class_id: i32) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerRequestClassEvent {
                     player,
                     class_id,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1577,12 +1407,12 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_cancel_text_draw_selection(&mut self, player: Player) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerCancelTextDrawSelectionEvent {
                     player,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1590,12 +1420,12 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_cancel_player_text_draw_selection(&mut self, player: Player) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(PlayerCancelPlayerTextDrawSelectionEvent {
                     player,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1692,14 +1522,14 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_vehicle_paint_job(&mut self, player: Player, vehicle: Vehicle, paintjob: i32) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(VehiclePaintJobEvent {
                     player,
                     vehicle,
                     paintjob,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1707,14 +1537,14 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_vehicle_mod(&mut self, player: Player, vehicle: Vehicle, component: i32) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(VehicleModEvent {
                     player,
                     vehicle,
                     component,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1728,7 +1558,7 @@ impl Events for BevyEventDispatcher {
         colour1: i32,
         colour2: i32,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(VehicleResprayEvent {
@@ -1736,7 +1566,7 @@ impl Events for BevyEventDispatcher {
                     vehicle,
                     colour1,
                     colour2,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1769,14 +1599,14 @@ impl Events for BevyEventDispatcher {
         player: Player,
         update_data: UnoccupiedVehicleUpdate,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(UnoccupiedVehicleUpdateEvent {
                     vehicle,
                     player,
                     update_data,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1784,13 +1614,13 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_trailer_update(&mut self, player: Player, vehicle: Vehicle) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(TrailerUpdateEvent {
                     player,
                     vehicle,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1803,14 +1633,14 @@ impl Events for BevyEventDispatcher {
         vehicle: Vehicle,
         sirenstate: i32,
     ) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(VehicleSirenStateChangeEvent {
                     player,
                     vehicle,
                     sirenstate,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1818,12 +1648,12 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_rcon_command(&mut self, cmd: String) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(RconCommandEvent {
                     cmd,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });
@@ -1831,14 +1661,14 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_rcon_login_attempt(&mut self, ip: String, password: String, success: bool) -> bool {
-        let handled = Rc::new(Cell::new(true));
+        let handled = EventReturn::new(true);
         crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
                 app.world_mut().trigger(RconLoginAttemptEvent {
                     ip,
                     password,
                     success,
-                    handled: Rc::clone(&handled),
+                    handled: handled.clone(),
                 });
             }
         });

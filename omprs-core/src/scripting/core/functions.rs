@@ -51,16 +51,16 @@ native!(All_SendClientMessage, color : u32, text : str, -> bool);
 native!(All_CreateExplosion, x : f32, y : f32, z : f32, expolsion_type : i32, radius : f32, -> bool);
 native!(All_SendDeathMessage, killer : struct Player, killee : struct Player, weapon : i32, -> bool);
 native!(All_EnableStuntBonus, enable : bool, -> bool);
-native!(Core_BroadcastPacket, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
-native!(Core_BroadcastRPC, id : i32, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
+// native!(Core_BroadcastPacket, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
+// native!(Core_BroadcastRPC, id : i32, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
 
 #[doc(hidden)]
 pub fn load_functions() {
     load_function!(Core_TickCount);
     load_function!(Core_MaxPlayers);
     load_function!(Core_Log);
-    load_function!(Core_BroadcastPacket);
-    load_function!(Core_BroadcastRPC);
+    // load_function!(Core_BroadcastPacket);
+    // load_function!(Core_BroadcastRPC);
     load_function!(Core_IsAdminTeleportAllowed);
     load_function!(Core_AllowAdminTeleport);
     load_function!(Core_AreAllAnimationsEnabled);

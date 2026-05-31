@@ -45,7 +45,7 @@ use crate::{
             OMPRS_OnPlayerShotPlayerObject, OMPRS_OnPlayerShotVehicle, OMPRS_OnPlayerSpawn,
             OMPRS_OnPlayerStateChange, OMPRS_OnPlayerStreamIn, OMPRS_OnPlayerStreamOut,
             OMPRS_OnPlayerTakeDamage, OMPRS_OnPlayerText, OMPRS_OnPlayerUpdate,
-            OMPRS_OnReceivePacket, OMPRS_OnReceiveRpc,
+            // OMPRS_OnReceivePacket, OMPRS_OnReceiveRpc,
         },
     },
     scripting::dialogs::{DialogResponse, events::OMPRS_OnDialogResponse},
@@ -151,8 +151,8 @@ pub fn load_event_functions() {
         add_handler!(onPlayerStreamIn);
         add_handler!(onPlayerStreamOut);
         add_handler!(onPlayerText);
-        add_handler!(onReceivePacket);
-        add_handler!(onReceiveRPC);
+        // add_handler!(onReceivePacket);
+        // add_handler!(onReceiveRPC);
         add_handler!(onPlayerShotMissed);
         add_handler!(onPlayerShotPlayer);
         add_handler!(onPlayerShotVehicle);
