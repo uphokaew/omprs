@@ -2,8 +2,6 @@
 #[macro_use]
 pub mod runtime;
 
-pub use ::tokio;
-
 pub mod api;
 pub mod logger;
 
@@ -13,7 +11,13 @@ pub use omprs_core::ComponentVersion;
 pub use omprs_core::OMPRS_COMPONENT_CREATE as Component_Create;
 pub use omprs_core::gen_uid;
 pub use omprs_core::types;
-pub use omprs_core::{init_functions, main};
+pub use omprs_core::{
+    init_functions, main, Events, Colour,
+    register_app, BEVY_APP, queue_api_call, Runtime,
+};
+pub use omprs_core::bevy::*;
 
-// feature-gated or universally available runner
-pub mod server;
+// Re-export Bevy crates for the gamemode developer
+pub use bevy_app;
+pub use bevy_ecs;
+pub use bevy_log;

@@ -1,41 +1,37 @@
 #![allow(clippy::all)]
-use crate::{events::EventArgs, runtime::each_module, types::stringview::StringView};
+use crate::{events::EventArgs, runtime::{each_module, BEVY_APP}, types::stringview::StringView};
 
 #[repr(C)]
 pub struct OnTickArgs {
     elapsed: *const i32,
 }
 
-/// ฟังก์ชัน Callback พื้นฐานสำหรับการจัดการ `OnTick`
-/// รับพารามิเตอร์ `args` ที่เป็น Pointer จาก C++ และกระจาย Event นี้ให้กับทุก Module
+/// ฟังก์ชัน Callback สำหรับระบบ OnTick ของเซิร์ฟเวอร์
+/// นำมาขับเคลื่อนระบบรอบเวลา (Game Loop) ของ Bevy App และกระจายเหตุการณ์ให้กับสคริปต์
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return;
         }
+        let elapsed = (*args).value(|a| a.elapsed);
+
+        // ดึงฟังก์ชันที่รอการดีเฟอร์มารันบน Main Thread ก่อนรัน Bevy
         let api_calls = crate::runtime::API_QUEUE.with_borrow_mut(|q| std::mem::take(q));
         for callback in api_calls {
             callback();
         }
-        if let Some((_, rx)) = crate::runtime::ASYNC_QUEUE.get() {
-            while let Ok(callback) = rx.try_recv() {
-                callback();
-            }
-        }
-        
-        // ขยับเวลาของ LocalSet เพื่อให้ Future ที่ค้างอยู่ได้ทำงานต่อ
-        if let Some(rt) = crate::runtime::TOKIO_RT.get() {
-            crate::runtime::LOCAL_SET.with(|ls| {
-                rt.block_on(ls.borrow().run_until(async {
-                    // ปล่อยให้ Task อื่นๆ ใน LocalSet ได้รับโอกาสรันในรอบ Tick นี้
-                    tokio::task::yield_now().await;
-                }));
-            });
-        }
 
+        // อัปเดตเฟรมของ Bevy ECS
+        BEVY_APP.with_borrow_mut(|app_opt| {
+            if let Some(app) = app_opt.as_mut() {
+                app.update();
+            }
+        });
+
+        // กระจายเหตุการณ์ไปยังโมดูลแบบดั้งเดิม
         each_module(move |script| {
-            script.on_tick((*args).value(|a| a.elapsed));
+            script.on_tick(elapsed);
             None
         });
     }
@@ -55,14 +51,13 @@ pub struct OnRconLoginAttemptArgs {
 }
 
 /// ฟังก์ชัน Callback เมื่อมีความพยายามในการล็อคอิน RCON
-/// คืนค่า `bool` เพื่อบ่งบอกว่าอนุญาตหรือปฏิเสธ
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnRconLoginAttempt(
     args: *const EventArgs<OnRconLoginAttemptArgs>,
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_rcon_login_attempt(
@@ -71,6 +66,6 @@ pub unsafe extern "C" fn OMPRS_OnRconLoginAttempt(
                 (*args).value(|a| a.success),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }

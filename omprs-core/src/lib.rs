@@ -8,21 +8,21 @@
 #![allow(clippy::too_many_arguments)]
 #![allow(clippy::missing_transmute_annotations)]
 
-#[global_allocator]
-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
-
 #[macro_use]
 mod helper;
 
+pub mod bevy;
 pub mod events;
 pub mod runtime;
 pub mod scripting;
 pub mod types;
 
+pub use bevy::*;
 pub use events::Events;
 pub use helper::gen_uid;
 pub use omprs_macros::main;
-pub use runtime::{__terminate_event_chain, Runtime, init_async_queue, run_on_main_thread, TOKIO_RT, LOCAL_SET};
+pub use types::colour::Colour;
+pub use runtime::{register_app, BEVY_APP, queue_api_call, Runtime};
 pub use scripting::actors;
 pub use scripting::checkpoints;
 pub use scripting::classes;

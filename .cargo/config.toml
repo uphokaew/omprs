@@ -18,8 +18,3 @@ rustflags = [
 CC_i686_unknown_linux_gnu = "gcc"
 CFLAGS_i686_unknown_linux_gnu = "-m32"
 AR_i686_unknown_linux_gnu = "gcc-ar"
-
-[alias]
-# cargo build i686 ทั้งคู่ (cdylib + server binary) แล้วรัน server (i686)
-# ไม่ต้อง override target — workspace default คือ i686 อยู่แล้ว
-run-server = "run -p gamemode --bin server"

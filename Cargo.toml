@@ -11,16 +11,12 @@ repository = "git@github.com:uphokaew/Omnivault-GM.git"
 license = "Apache-2.0"
 edition = "2024"
 publish = true
-build = "build.rs"
+
 
 [workspace.dependencies]
-tokio = { version = "1.50.0", features = [
-	"rt-multi-thread",
-	"macros",
-	"sync",
-	"time",
-	"net",
-] }
+bevy_app = { version = "0.18.1", default-features = false }
+bevy_ecs = { version = "0.18.1", default-features = false }
+bevy_log = { version = "0.18.1", default-features = false }
 
 syn = { version = "2.0", features = ["full"] }
 quote = "1.0"
