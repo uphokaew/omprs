@@ -2,7 +2,6 @@
 git-fetch-with-cli = true
 
 [build]
-# เป้าหมายเริ่มต้นของ workspace คือ i686 — ทั้ง cdylib และ server binary
 target = "i686-unknown-linux-gnu"
 
 [target.i686-unknown-linux-gnu]
@@ -12,9 +11,9 @@ rustflags = [
     "-C", "link-arg=-Wl,-rpath,$ORIGIN/components",
 ]
 
-# CC/AR สำหรับ build ผ่าน cargo โดยตรงบน host
-# ทำให้ crate ที่ต้องการ C compiler (เช่น mimalloc) build ได้โดยไม่ต้องใช้ cross/Docker
 [env]
 CC_i686_unknown_linux_gnu = "gcc"
-CFLAGS_i686_unknown_linux_gnu = "-m32"
+CXX_i686_unknown_linux_gnu = "g++"
 AR_i686_unknown_linux_gnu = "gcc-ar"
+CFLAGS_i686_unknown_linux_gnu = "-m32"
+CXXFLAGS_i686_unknown_linux_gnu = "-m32"
