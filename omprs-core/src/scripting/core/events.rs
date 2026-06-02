@@ -17,10 +17,7 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
         let elapsed = (*args).value(|a| a.elapsed);
 
         // ดึงฟังก์ชันที่รอการดีเฟอร์มารันบน Main Thread ก่อนรัน Bevy
-        let api_calls = crate::runtime::API_QUEUE.with_borrow_mut(|q| std::mem::take(q));
-        for callback in api_calls {
-            callback();
-        }
+        crate::runtime::drain_api_queue();
 
         // อัปเดตเฟรมของ Bevy ECS
         BEVY_APP.with_borrow_mut(|app_opt| {

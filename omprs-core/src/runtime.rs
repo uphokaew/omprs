@@ -6,11 +6,19 @@ use std::{
     rc::Rc,
 };
 
+use std::sync::{Mutex, OnceLock};
+use std::sync::mpsc::{channel, Sender, Receiver};
+
+type DeferredCall = Box<dyn FnOnce() + Send + 'static>;
+
+static API_SENDER: OnceLock<Sender<DeferredCall>> = OnceLock::new();
+static API_RECEIVER: OnceLock<Mutex<Receiver<DeferredCall>>> = OnceLock::new();
+
 thread_local! {
     /// ตัวแปรหลักสำหรับเก็บ Bevy App ใน Main Thread
     pub static BEVY_APP: RefCell<Option<bevy_app::App>> = const { RefCell::new(None) };
-    
-    /// คิวเก็บ API Call ที่ต้องการดีเฟอร์รันบน Main Thread
+
+    /// คิวเก็บ API Call ที่ต้องการดีเฟอร์รันบน Main Thread (เฉพาะเธรดหลักเท่านั้น เพื่อความเข้ากันได้)
     pub static API_QUEUE: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(Vec::new()) };
 
     /// ทะเบียนโมดูลปลั๊กอิน (Events Module Registry)
@@ -20,11 +28,52 @@ thread_local! {
     pub static __terminate_event_chain: Cell<bool> = const { Cell::new(false) };
 }
 
-/// เพิ่มฟังก์ชันเข้าคิวรอรันเพื่อความเข้ากันได้ของ GDK Core
+/// ส่งฟังก์ชันมาประมวลผลบนเธรดหลัก (Main Thread) อย่างปลอดภัยข้ามเธรด
+pub fn execute_on_main(callback: DeferredCall) {
+    let tx = API_SENDER.get_or_init(|| {
+        let (tx, rx) = channel();
+        let _ = API_RECEIVER.set(Mutex::new(rx));
+        tx
+    });
+    let _ = tx.send(callback);
+}
+
+/// เพิ่มฟังก์ชันเข้าคิวรอรันเพื่อความเข้ากันได้ของ GDK Core (รันเฉพาะใน Main Thread)
 pub fn queue_api_call(callback: Box<dyn FnOnce()>) {
     API_QUEUE.with_borrow_mut(|queue| {
         queue.push(callback);
     });
+}
+
+/// ดึงคิวของฟังก์ชันทั้งหมด (ทั้งจากเธรดหลักและเธรดเบื้องหลัง) และนำมารันบน Main Thread
+///
+/// # Safety
+/// ฟังก์ชันนี้ควรเรียกใช้งานบน Main Thread เท่านั้น
+pub unsafe fn drain_api_queue() {
+    // 1. เคลียร์คิวประมวลผลฝั่ง Thread-local (เดิม)
+    let local_calls = API_QUEUE.with_borrow_mut(|q| std::mem::take(q));
+    for callback in local_calls {
+        callback();
+    }
+
+    // 2. เคลียร์คิวประมวลผลฝั่ง Global (ข้ามเธรด)
+    if let Some(rx_lock) = API_RECEIVER.get() {
+        if let Ok(rx) = rx_lock.lock() {
+            while let Ok(callback) = rx.try_recv() {
+                callback();
+            }
+        }
+    }
+}
+
+/// มาโครช่วยรันตรรกะบน Main Thread จากเธรดเบื้องหลังอย่างรวดเร็วและกระชับ
+#[macro_export]
+macro_rules! execute_on_main {
+    ($($body:tt)*) => {
+        $crate::runtime::execute_on_main(Box::new(move || {
+            $($body)*
+        }));
+    };
 }
 
 /// ลงทะเบียน Bevy App เข้ากับ Global Runtime
