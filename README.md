@@ -279,7 +279,7 @@ fn build(&self, app: &mut App) {
 
 ### 3. การแคชข้อมูลผู้เล่นถาวร (FFI Caching & Allocation Prevention)
 
-การเรียกใช้ฟังก์ชันสอบถามข้อมูลสตริงจาก open.mp เอนจินโดยตรงผ่าน GDK (เช่น `player.get_name()` หรือ `player.get_ip_address()`) ในลูปประมวลผลหลัก จะบังคับให้ Rust ต้องทำงานข้ามภาษา (FFI Call) และสั่งให้ระบบจัดสรรหน่วยความจำจองพื้นที่บน Heap ใหม่เพื่อเก็บ String นั้นเสมอ ส่งผลให้ความเร็วโดยรวมลดลงเรื่อย ๆ
+การเรียกใช้ฟังก์ชันสอบถามข้อมูลสตริงจาก open.mp เอนจินโดยตรงผ่าน GDK (เช่น `player.get_name()` หรือ `player.get_ip()`) ในลูปประมวลผลหลัก จะบังคับให้ Rust ต้องทำงานข้ามภาษา (FFI Call) และสั่งให้ระบบจัดสรรหน่วยความจำจองพื้นที่บน Heap ใหม่เพื่อเก็บ String นั้นเสมอ ส่งผลให้ความเร็วโดยรวมลดลงเรื่อย ๆ
 
 **แนวทางที่ถูกต้อง:** ให้ทำการสอบถามข้อมูลของฟังก์ชันเหล่านี้**เพียงครั้งเดียว**เมื่อผู้เล่นเชื่อมต่อเข้าเซิร์ฟเวอร์ จากนั้นจัดเก็บค่าไว้ใน Component ของผู้เล่นคนนั้นบน Bevy ECS และเรียกใช้สตริงนั้นจาก Bevy เสมอแทนการสั่ง GDK FFI ซ้ำซาก
 
@@ -298,7 +298,7 @@ fn on_player_connect(trigger: On<PlayerConnectEvent>, mut commands: Commands) {
     // สอบถามและ Allocate ข้อมูลเพียงรอบเดียว
     let cached_profile = CachedPlayerProfile {
         name: player.get_name(),
-        ip_address: player.get_ip_address(),
+        ip_address: player.get_ip(),
     };
 
     commands.spawn((player, cached_profile));
