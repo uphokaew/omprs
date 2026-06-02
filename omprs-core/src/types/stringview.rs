@@ -37,6 +37,17 @@ impl StringView {
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow.into_owned()
     }
+
+    /// ดึงข้อมูล String ในรูปแบบ Cow<'_, str> เพื่อป้องกันการ Allocate ใน Heap หากข้อมูลเป็น ASCII ปกติ
+    #[must_use]
+    pub fn to_cow(&self) -> std::borrow::Cow<'_, str> {
+        if self.data.is_null() || self.size == 0 {
+            return std::borrow::Cow::Borrowed("");
+        }
+        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size) };
+        let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
+        cow
+    }
 }
 
 /// เปลี่ยนฟอร์แมต UTF-8 ใน Rust ให้เป็น Byte Array แบบ Windows-874 พร้อมหาง NUL เพื่อส่งให้ C++

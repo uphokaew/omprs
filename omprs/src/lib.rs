@@ -14,7 +14,7 @@ pub use omprs_core::gen_uid;
 pub use omprs_core::types;
 pub use omprs_core::{
     init_functions, main, Events, Colour,
-    register_app, BEVY_APP, queue_api_call, Runtime,
+    register_app, BEVY_APP, queue_api_call, BevyTickConfig, Runtime,
 };
 pub use omprs_core::bevy::*;
 
@@ -34,7 +34,7 @@ pub mod prelude {
     pub use bevy_log::{info, warn, error, debug, trace, LogPlugin};
 
     // 2. นำเข้าเครดิตแกนกลางและระบบมาโคร
-    pub use crate::{main, register_app};
+    pub use crate::{main, register_app, BevyTickConfig};
     pub use omprs_core::types::colour::Colour;
     pub use omprs_core::types::vector::Vector3;
 

@@ -22,7 +22,7 @@ pub use events::Events;
 pub use helper::gen_uid;
 pub use omprs_macros::main;
 pub use types::colour::Colour;
-pub use runtime::{register_app, BEVY_APP, queue_api_call, Runtime};
+pub use runtime::{register_app, BEVY_APP, queue_api_call, BevyTickConfig, Runtime};
 pub use scripting::actors;
 pub use scripting::checkpoints;
 pub use scripting::classes;

@@ -22,10 +22,23 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
             callback();
         }
 
-        // อัปเดตเฟรมของ Bevy ECS
+        // อัปเดตเฟรมของ Bevy ECS พร้อมระบบป้องกันการรันถี่เกินไป (Tick Throttling)
         BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
-                app.update();
+                let throttle_ms = app.world().get_resource::<crate::runtime::BevyTickConfig>()
+                    .map(|cfg| cfg.throttle_ms)
+                    .unwrap_or(0); // 0 = รันปกติในทุกๆ ติ๊กเวลาของ open.mp
+
+                if throttle_ms <= 0 {
+                    app.update();
+                } else {
+                    static mut ACCUMULATED_MS: i32 = 0;
+                    ACCUMULATED_MS += elapsed;
+                    if ACCUMULATED_MS >= throttle_ms {
+                        app.update();
+                        ACCUMULATED_MS = 0;
+                    }
+                }
             }
         });
 

@@ -20,6 +20,21 @@ thread_local! {
     pub static __terminate_event_chain: Cell<bool> = const { Cell::new(false) };
 }
 
+/// ตัวกำหนดค่าความถี่การอัปเดตของ Bevy App เพื่อความประหยัดทรัพยากร (Throttling)
+#[derive(bevy_ecs::prelude::Resource)]
+pub struct BevyTickConfig {
+    /// ระยะเวลาหน่วงขั้นต่ำในการประมวลผลระบบ Bevy (มิลลิวินาที) เช่น 50ms (20Hz)
+    pub throttle_ms: i32,
+}
+
+impl BevyTickConfig {
+    /// สร้างค่าตั้งค่าความถี่ใหม่ระบุเป็นมิลลิวินาที
+    #[must_use]
+    pub fn from_millis(ms: i32) -> Self {
+        Self { throttle_ms: ms }
+    }
+}
+
 /// เพิ่มฟังก์ชันเข้าคิวรอรันเพื่อความเข้ากันได้ของ GDK Core
 pub fn queue_api_call(callback: Box<dyn FnOnce()>) {
     API_QUEUE.with_borrow_mut(|queue| {
