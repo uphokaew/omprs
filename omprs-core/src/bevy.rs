@@ -46,18 +46,52 @@ unsafe impl<T> Sync for EventReturn<T> {}
 
 unsafe impl Send for Player {}
 unsafe impl Sync for Player {}
+impl bevy_ecs::component::Component for Player {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
+
 unsafe impl Send for Vehicle {}
 unsafe impl Sync for Vehicle {}
+impl bevy_ecs::component::Component for Vehicle {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
+
 unsafe impl Send for Actor {}
 unsafe impl Sync for Actor {}
+impl bevy_ecs::component::Component for Actor {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
+
 unsafe impl Send for NPC {}
 unsafe impl Sync for NPC {}
+impl bevy_ecs::component::Component for NPC {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
+
 unsafe impl Send for Object {}
 unsafe impl Sync for Object {}
+impl bevy_ecs::component::Component for Object {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
+
 unsafe impl Send for PlayerObject {}
 unsafe impl Sync for PlayerObject {}
+impl bevy_ecs::component::Component for PlayerObject {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
+
 unsafe impl Send for Pickup {}
 unsafe impl Sync for Pickup {}
+impl bevy_ecs::component::Component for Pickup {
+    const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
+    type Mutability = bevy_ecs::component::Mutable;
+}
 unsafe impl Send for TextDraw {}
 unsafe impl Sync for TextDraw {}
 unsafe impl Send for PlayerTextDraw {}
