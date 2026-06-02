@@ -65,3 +65,26 @@ impl From<&str> for StringView {
         }
     }
 }
+
+/// โครงสร้างสำหรับส่ง Buffer ให้ C++ เขียนข้อมูลกลับมา (open.mp CAPIStringBuffer)
+#[derive(Copy, Clone, Debug)]
+#[repr(C)]
+pub struct StringBuffer {
+    pub capacity: u32,
+    pub len: u32,
+    pub data: *mut std::ffi::c_char,
+}
+
+impl StringBuffer {
+    /// ดึงข้อมูล String ออกมาจาก Raw Pointer อย่างปลอดภัย (Safe Data Extraction)
+    /// แยกวิเคราะห์ข้อมูล Byte กลับเป็น UTF-8 (ซัพพอร์ตภาษาไทย Windows-874)
+    #[must_use]
+    pub fn get_data(&self) -> String {
+        if self.data.is_null() || self.len == 0 {
+            return String::new();
+        }
+        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.len as usize) };
+        let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
+        cow.into_owned()
+    }
+}

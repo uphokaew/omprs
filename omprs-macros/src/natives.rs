@@ -119,17 +119,41 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
                 let addr_var_name = Ident::new(&format!("addr_{p_name}"), p_name.span());
                 let addr_len = Ident::new(&format!("{p_name}_len"), p_name.span());
                 let addr_buf = Ident::new(&format!("{p_name}_buf"), p_name.span());
-                address_decl_stmts.push(quote!(
-                    let mut # addr_buf : crate ::smallvec::SmallVec <
-                    [std::ffi::c_char; 1024] > = crate ::smallvec::smallvec![0 as
-                    std::ffi::c_char; # addr_len + 1]; let mut # addr_var_name =
-                    crate ::types::stringview::StringView::new(# addr_buf
-                    .as_mut_ptr(), # addr_len + 1);
-                ));
-                orig_arg_list.push(quote!(& mut # addr_var_name,));
-                mutate_stmts.push(quote!(*# p_name = # addr_var_name.get_data();));
-                orig_param_list
-                    .push(quote!(# p_name : * mut crate ::types::stringview::StringView,));
+
+                let name_str = name.to_string();
+                let use_string_buffer = name_str == "Player_GetNetworkStats"
+                    || name_str == "Player_NetStatsGetIpPort"
+                    || name_str == "Player_GetIp"
+                    || name_str == "Core_NetworkStats";
+
+                if use_string_buffer {
+                    address_decl_stmts.push(quote!(
+                        let mut # addr_buf : crate ::smallvec::SmallVec <
+                        [std::ffi::c_char; 1024] > = crate ::smallvec::smallvec![0 as
+                        std::ffi::c_char; # addr_len + 1];
+                        let mut # addr_var_name = crate ::types::stringview::StringBuffer {
+                            capacity: (# addr_len + 1) as u32,
+                            len: 0,
+                            data: # addr_buf.as_mut_ptr(),
+                        };
+                    ));
+                    orig_arg_list.push(quote!(& mut # addr_var_name,));
+                    mutate_stmts.push(quote!(*# p_name = # addr_var_name.get_data();));
+                    orig_param_list
+                        .push(quote!(# p_name : * mut crate ::types::stringview::StringBuffer,));
+                } else {
+                    address_decl_stmts.push(quote!(
+                        let mut # addr_buf : crate ::smallvec::SmallVec <
+                        [std::ffi::c_char; 1024] > = crate ::smallvec::smallvec![0 as
+                        std::ffi::c_char; # addr_len + 1];
+                        let mut # addr_var_name = crate ::types::stringview::StringView::new(# addr_buf
+                        .as_mut_ptr(), # addr_len + 1);
+                    ));
+                    orig_arg_list.push(quote!(& mut # addr_var_name,));
+                    mutate_stmts.push(quote!(*# p_name = # addr_var_name.get_data();));
+                    orig_param_list
+                        .push(quote!(# p_name : * mut crate ::types::stringview::StringView,));
+                }
             } else {
                 param_list.push(quote!(# p_name : & mut # p_type,));
                 orig_arg_list.push(quote!(# p_name,));
