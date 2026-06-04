@@ -5,7 +5,7 @@
 //! `[2026-03-08T07:16:11+0700] [Info] ข้อความ`
 //! โดยไม่มี prefix ซ้อนจาก env_logger
 
-use crate::core::log;
+use omprs_core::core::functions::Core_Log as log;
 use log::{Level, Log, Metadata, Record, SetLoggerError};
 
 /// Logger ที่ forward `log` crate ไปยัง open.mp `Core_Log` C-API

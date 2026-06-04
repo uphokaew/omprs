@@ -679,6 +679,16 @@ pub struct TickEvent {
 }
 
 /// ตัวจัดการเหตุการณ์และส่งต่อเข้าสู่ระบบ Bevy App (Event Dispatcher)
+/// ส่งข้อมูลเหตุการณ์ Event เข้าสู่ Bevy App World
+#[inline]
+fn trigger_event<E: Event>(event: E) where for<'a> <E as Event>::Trigger<'a>: std::default::Default {
+    crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
+        if let Some(app) = app_opt.as_mut() {
+            app.world_mut().trigger(event);
+        }
+    });
+}
+
 pub struct BevyEventDispatcher;
 
 impl BevyEventDispatcher {
@@ -698,100 +708,64 @@ impl Default for BevyEventDispatcher {
 impl Events for BevyEventDispatcher {
     fn on_player_request_spawn(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerRequestSpawnEvent {
+        trigger_event(PlayerRequestSpawnEvent {
                     player,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_player_spawn(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerSpawnEvent { player });
-            }
-        });
+        trigger_event(PlayerSpawnEvent { player });
     }
 
     fn on_incoming_connection(&mut self, player: Player, ip_address: String, port: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(IncomingConnectionEvent {
+        trigger_event(IncomingConnectionEvent {
                     player,
                     ip_address,
                     port,
                 });
-            }
-        });
     }
 
     fn on_player_connect(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerConnectEvent { player });
-            }
-        });
+        trigger_event(PlayerConnectEvent { player });
     }
 
     fn on_player_disconnect(&mut self, player: Player, reason: PeerDisconnectReason) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerDisconnectEvent { player, reason });
-            }
-        });
+        trigger_event(PlayerDisconnectEvent { player, reason });
     }
 
     fn on_player_stream_in(&mut self, player: Player, for_player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerStreamInEvent {
+        trigger_event(PlayerStreamInEvent {
                     player,
                     for_player,
                 });
-            }
-        });
     }
 
     fn on_player_stream_out(&mut self, player: Player, for_player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerStreamOutEvent {
+        trigger_event(PlayerStreamOutEvent {
                     player,
                     for_player,
                 });
-            }
-        });
     }
 
     fn on_player_text(&mut self, player: Player, message: String) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerTextEvent {
+        trigger_event(PlayerTextEvent {
                     player,
                     message,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_player_command_text(&mut self, player: Player, message: String) -> bool {
         let handled = EventReturn::new(false);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerCommandTextEvent {
+        trigger_event(PlayerCommandTextEvent {
                     player,
                     message,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -803,17 +777,13 @@ impl Events for BevyEventDispatcher {
         data_len: i32,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(ReceivePacketEvent {
+        trigger_event(ReceivePacketEvent {
                     player,
                     id,
                     data_ptr,
                     data_len,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -825,17 +795,13 @@ impl Events for BevyEventDispatcher {
         data_len: i32,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(ReceiveRpcEvent {
+        trigger_event(ReceiveRpcEvent {
                     player,
                     id,
                     data_ptr,
                     data_len,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -846,16 +812,12 @@ impl Events for BevyEventDispatcher {
         origin: Vector3,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerShotMissedEvent {
+        trigger_event(PlayerShotMissedEvent {
                     player,
                     weapon,
                     origin,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -867,17 +829,13 @@ impl Events for BevyEventDispatcher {
         origin: Vector3,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerShotPlayerEvent {
+        trigger_event(PlayerShotPlayerEvent {
                     player,
                     target,
                     weapon,
                     origin,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -889,17 +847,13 @@ impl Events for BevyEventDispatcher {
         origin: Vector3,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerShotVehicleEvent {
+        trigger_event(PlayerShotVehicleEvent {
                     player,
                     target,
                     weapon,
                     origin,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -911,17 +865,13 @@ impl Events for BevyEventDispatcher {
         origin: Vector3,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerShotObjectEvent {
+        trigger_event(PlayerShotObjectEvent {
                     player,
                     target,
                     weapon,
                     origin,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -933,52 +883,36 @@ impl Events for BevyEventDispatcher {
         origin: Vector3,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerShotPlayerObjectEvent {
+        trigger_event(PlayerShotPlayerObjectEvent {
                     player,
                     target,
                     weapon,
                     origin,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_player_score_change(&mut self, player: Player, score: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerScoreChangeEvent {
+        trigger_event(PlayerScoreChangeEvent {
                     player,
                     score,
                 });
-            }
-        });
     }
 
     fn on_player_name_change(&mut self, player: Player, old_name: String) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerNameChangeEvent {
+        trigger_event(PlayerNameChangeEvent {
                     player,
                     old_name,
                 });
-            }
-        });
     }
 
     fn on_player_interior_change(&mut self, player: Player, new_interior: i32, old_interior: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerInteriorChangeEvent {
+        trigger_event(PlayerInteriorChangeEvent {
                     player,
                     new_interior,
                     old_interior,
                 });
-            }
-        });
     }
 
     fn on_player_state_change(
@@ -987,39 +921,27 @@ impl Events for BevyEventDispatcher {
         new_state: PlayerState,
         old_state: PlayerState,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerStateChangeEvent {
+        trigger_event(PlayerStateChangeEvent {
                     player,
                     new_state,
                     old_state,
                 });
-            }
-        });
     }
 
     fn on_player_key_state_change(&mut self, player: Player, new_keys: i32, old_keys: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerKeyStateChangeEvent {
+        trigger_event(PlayerKeyStateChangeEvent {
                     player,
                     new_keys,
                     old_keys,
                 });
-            }
-        });
     }
 
     fn on_player_death(&mut self, player: Player, killer: Option<Player>, reason: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerDeathEvent {
+        trigger_event(PlayerDeathEvent {
                     player,
                     killer,
                     reason,
                 });
-            }
-        });
     }
 
     fn on_player_take_damage(
@@ -1030,17 +952,13 @@ impl Events for BevyEventDispatcher {
         weapon: i32,
         part: BodyPart,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerTakeDamageEvent {
+        trigger_event(PlayerTakeDamageEvent {
                     player,
                     from,
                     amount,
                     weapon,
                     part,
                 });
-            }
-        });
     }
 
     fn on_player_give_damage(
@@ -1051,28 +969,20 @@ impl Events for BevyEventDispatcher {
         weapon: i32,
         part: BodyPart,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerGiveDamageEvent {
+        trigger_event(PlayerGiveDamageEvent {
                     player,
                     to,
                     amount,
                     weapon,
                     part,
                 });
-            }
-        });
     }
 
     fn on_player_click_map(&mut self, player: Player, pos: Vector3) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerClickMapEvent {
+        trigger_event(PlayerClickMapEvent {
                     player,
                     pos,
                 });
-            }
-        });
     }
 
     fn on_player_click_player(
@@ -1081,15 +991,11 @@ impl Events for BevyEventDispatcher {
         clicked: Player,
         source: PlayerClickSource,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerClickPlayerEvent {
+        trigger_event(PlayerClickPlayerEvent {
                     player,
                     clicked,
                     source,
                 });
-            }
-        });
     }
 
     fn on_client_check_response(
@@ -1099,37 +1005,25 @@ impl Events for BevyEventDispatcher {
         address: i32,
         results: i32,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(ClientCheckResponseEvent {
+        trigger_event(ClientCheckResponseEvent {
                     player,
                     action_type,
                     address,
                     results,
                 });
-            }
-        });
     }
 
     fn on_player_update(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerUpdateEvent {
+        trigger_event(PlayerUpdateEvent {
                     player,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_player_finished_downloading(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerFinishedDownloadingEvent { player });
-            }
-        });
+        trigger_event(PlayerFinishedDownloadingEvent { player });
     }
 
     fn on_player_request_download(
@@ -1139,16 +1033,12 @@ impl Events for BevyEventDispatcher {
         checksum: i32,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerRequestDownloadEvent {
+        trigger_event(PlayerRequestDownloadEvent {
                     player,
                     model_type,
                     checksum,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -1160,84 +1050,52 @@ impl Events for BevyEventDispatcher {
         weapon: i32,
         part: BodyPart,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerGiveDamageActorEvent {
+        trigger_event(PlayerGiveDamageActorEvent {
                     player,
                     actor,
                     amount,
                     weapon,
                     part,
                 });
-            }
-        });
     }
 
     fn on_actor_stream_in(&mut self, actor: Actor, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(ActorStreamInEvent {
+        trigger_event(ActorStreamInEvent {
                     actor,
                     player,
                 });
-            }
-        });
     }
 
     fn on_actor_stream_out(&mut self, actor: Actor, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(ActorStreamOutEvent {
+        trigger_event(ActorStreamOutEvent {
                     actor,
                     player,
                 });
-            }
-        });
     }
 
     fn on_player_enter_checkpoint(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerEnterCheckpointEvent { player });
-            }
-        });
+        trigger_event(PlayerEnterCheckpointEvent { player });
     }
 
     fn on_player_leave_checkpoint(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerLeaveCheckpointEvent { player });
-            }
-        });
+        trigger_event(PlayerLeaveCheckpointEvent { player });
     }
 
     fn on_player_enter_race_checkpoint(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerEnterRaceCheckpointEvent { player });
-            }
-        });
+        trigger_event(PlayerEnterRaceCheckpointEvent { player });
     }
 
     fn on_player_leave_race_checkpoint(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerLeaveRaceCheckpointEvent { player });
-            }
-        });
+        trigger_event(PlayerLeaveRaceCheckpointEvent { player });
     }
 
     fn on_player_request_class(&mut self, player: Player, class_id: i32) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerRequestClassEvent {
+        trigger_event(PlayerRequestClassEvent {
                     player,
                     class_id,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -1249,88 +1107,56 @@ impl Events for BevyEventDispatcher {
         list_item: i32,
         input_text: String,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(DialogResponseEvent {
+        trigger_event(DialogResponseEvent {
                     player,
                     dialog_id,
                     response,
                     list_item,
                     input_text,
                 });
-            }
-        });
     }
 
     fn on_player_enter_gang_zone(&mut self, player: Player, zone: GangZone) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerEnterGangZoneEvent {
+        trigger_event(PlayerEnterGangZoneEvent {
                     player,
                     zone,
                 });
-            }
-        });
     }
 
     fn on_player_leave_gang_zone(&mut self, player: Player, zone: GangZone) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerLeaveGangZoneEvent {
+        trigger_event(PlayerLeaveGangZoneEvent {
                     player,
                     zone,
                 });
-            }
-        });
     }
 
     fn on_player_click_gang_zone(&mut self, player: Player, zone: GangZone) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerClickGangZoneEvent {
+        trigger_event(PlayerClickGangZoneEvent {
                     player,
                     zone,
                 });
-            }
-        });
     }
 
     fn on_player_selected_menu_row(&mut self, player: Player, row: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerSelectedMenuRowEvent {
+        trigger_event(PlayerSelectedMenuRowEvent {
                     player,
                     row,
                 });
-            }
-        });
     }
 
     fn on_player_exited_menu(&mut self, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerExitedMenuEvent { player });
-            }
-        });
+        trigger_event(PlayerExitedMenuEvent { player });
     }
 
     fn on_object_moved(&mut self, object: Object) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(ObjectMovedEvent { object });
-            }
-        });
+        trigger_event(ObjectMovedEvent { object });
     }
 
     fn on_player_object_moved(&mut self, player: Player, object: PlayerObject) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerObjectMovedEvent {
+        trigger_event(PlayerObjectMovedEvent {
                     player,
                     object,
                 });
-            }
-        });
     }
 
     fn on_player_edit_object(
@@ -1341,17 +1167,13 @@ impl Events for BevyEventDispatcher {
         offset: Vector3,
         rotation: Vector3,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerEditObjectEvent {
+        trigger_event(PlayerEditObjectEvent {
                     player,
                     object,
                     response,
                     offset,
                     rotation,
                 });
-            }
-        });
     }
 
     fn on_player_object_edited(
@@ -1362,17 +1184,13 @@ impl Events for BevyEventDispatcher {
         offset: Vector3,
         rotation: Vector3,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerObjectEditedEvent {
+        trigger_event(PlayerObjectEditedEvent {
                     player,
                     object,
                     response,
                     offset,
                     rotation,
                 });
-            }
-        });
     }
 
     fn on_player_edit_attached_object(
@@ -1382,16 +1200,12 @@ impl Events for BevyEventDispatcher {
         saved: bool,
         data: ObjectAttachmentSlotData,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerEditAttachedObjectEvent {
+        trigger_event(PlayerEditAttachedObjectEvent {
                     player,
                     index,
                     saved,
                     data,
                 });
-            }
-        });
     }
 
     fn on_player_select_object(
@@ -1401,16 +1215,12 @@ impl Events for BevyEventDispatcher {
         model: i32,
         position: Vector3,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerSelectObjectEvent {
+        trigger_event(PlayerSelectObjectEvent {
                     player,
                     object,
                     model,
                     position,
                 });
-            }
-        });
     }
 
     fn on_player_object_selected(
@@ -1420,171 +1230,115 @@ impl Events for BevyEventDispatcher {
         model: i32,
         position: Vector3,
     ) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerObjectSelectedEvent {
+        trigger_event(PlayerObjectSelectedEvent {
                     player,
                     object,
                     model,
                     position,
                 });
-            }
-        });
     }
 
     fn on_player_pick_up_pickup(&mut self, player: Player, pickup: Pickup) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerPickUpPickupEvent {
+        trigger_event(PlayerPickUpPickupEvent {
                     player,
                     pickup,
                 });
-            }
-        });
     }
 
     fn on_player_cancel_text_draw_selection(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerCancelTextDrawSelectionEvent {
+        trigger_event(PlayerCancelTextDrawSelectionEvent {
                     player,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_player_cancel_player_text_draw_selection(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerCancelPlayerTextDrawSelectionEvent {
+        trigger_event(PlayerCancelPlayerTextDrawSelectionEvent {
                     player,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_player_click_text_draw(&mut self, player: Player, textdraw: TextDraw) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerClickTextDrawEvent {
+        trigger_event(PlayerClickTextDrawEvent {
                     player,
                     textdraw,
                 });
-            }
-        });
     }
 
     fn on_player_click_player_text_draw(&mut self, player: Player, textdraw: PlayerTextDraw) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerClickPlayerTextDrawEvent {
+        trigger_event(PlayerClickPlayerTextDrawEvent {
                     player,
                     textdraw,
                 });
-            }
-        });
     }
 
     fn on_vehicle_stream_in(&mut self, vehicle: Vehicle, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleStreamInEvent {
+        trigger_event(VehicleStreamInEvent {
                     vehicle,
                     player,
                 });
-            }
-        });
     }
 
     fn on_vehicle_stream_out(&mut self, vehicle: Vehicle, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleStreamOutEvent {
+        trigger_event(VehicleStreamOutEvent {
                     vehicle,
                     player,
                 });
-            }
-        });
     }
 
     fn on_vehicle_death(&mut self, vehicle: Vehicle, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleDeathEvent {
+        trigger_event(VehicleDeathEvent {
                     vehicle,
                     player,
                 });
-            }
-        });
     }
 
     fn on_player_enter_vehicle(&mut self, player: Player, vehicle: Vehicle, passenger: bool) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerEnterVehicleEvent {
+        trigger_event(PlayerEnterVehicleEvent {
                     player,
                     vehicle,
                     passenger,
                 });
-            }
-        });
     }
 
     fn on_player_exit_vehicle(&mut self, player: Player, vehicle: Vehicle) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(PlayerExitVehicleEvent {
+        trigger_event(PlayerExitVehicleEvent {
                     player,
                     vehicle,
                 });
-            }
-        });
     }
 
     fn on_vehicle_damage_status_update(&mut self, vehicle: Vehicle, player: Player) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleDamageStatusUpdateEvent {
+        trigger_event(VehicleDamageStatusUpdateEvent {
                     vehicle,
                     player,
                 });
-            }
-        });
     }
 
     fn on_vehicle_paint_job(&mut self, player: Player, vehicle: Vehicle, paintjob: i32) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehiclePaintJobEvent {
+        trigger_event(VehiclePaintJobEvent {
                     player,
                     vehicle,
                     paintjob,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_vehicle_mod(&mut self, player: Player, vehicle: Vehicle, component: i32) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleModEvent {
+        trigger_event(VehicleModEvent {
                     player,
                     vehicle,
                     component,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -1596,38 +1350,26 @@ impl Events for BevyEventDispatcher {
         colour2: i32,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleResprayEvent {
+        trigger_event(VehicleResprayEvent {
                     player,
                     vehicle,
                     colour1,
                     colour2,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_enter_exit_mod_shop(&mut self, player: Player, enterexit: bool, interior_id: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(EnterExitModShopEvent {
+        trigger_event(EnterExitModShopEvent {
                     player,
                     enterexit,
                     interior_id,
                 });
-            }
-        });
     }
 
     fn on_vehicle_spawn(&mut self, vehicle: Vehicle) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleSpawnEvent { vehicle });
-            }
-        });
+        trigger_event(VehicleSpawnEvent { vehicle });
     }
 
     fn on_unoccupied_vehicle_update(
@@ -1637,30 +1379,22 @@ impl Events for BevyEventDispatcher {
         update_data: UnoccupiedVehicleUpdate,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(UnoccupiedVehicleUpdateEvent {
+        trigger_event(UnoccupiedVehicleUpdateEvent {
                     vehicle,
                     player,
                     update_data,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_trailer_update(&mut self, player: Player, vehicle: Vehicle) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(TrailerUpdateEvent {
+        trigger_event(TrailerUpdateEvent {
                     player,
                     vehicle,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
@@ -1671,52 +1405,36 @@ impl Events for BevyEventDispatcher {
         sirenstate: i32,
     ) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(VehicleSirenStateChangeEvent {
+        trigger_event(VehicleSirenStateChangeEvent {
                     player,
                     vehicle,
                     sirenstate,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_rcon_command(&mut self, cmd: String) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(RconCommandEvent {
+        trigger_event(RconCommandEvent {
                     cmd,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_rcon_login_attempt(&mut self, ip: String, password: String, success: bool) -> bool {
         let handled = EventReturn::new(true);
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(RconLoginAttemptEvent {
+        trigger_event(RconLoginAttemptEvent {
                     ip,
                     password,
                     success,
                     handled: handled.clone(),
                 });
-            }
-        });
         handled.get()
     }
 
     fn on_tick(&mut self, elapsed: i32) {
-        crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                app.world_mut().trigger(TickEvent { elapsed });
-            }
-        });
+        trigger_event(TickEvent { elapsed });
     }
 }
