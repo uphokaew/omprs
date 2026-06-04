@@ -4,19 +4,19 @@
 //! ไปเป็นเหตุการณ์ของ Bevy ECS Event ที่ปลอดภัย ปราศจากพอยน์เตอร์ที่ไม่ปลอดภัย (Raw Pointers)
 //! และทำงานร่วมกับ Observers ของ Bevy ได้อย่างเป็นระบบ
 
+use crate::actors::Actor;
+use crate::dialogs::DialogResponse;
 use crate::events::Events;
+use crate::gangzones::GangZone;
+use crate::models::ModelDownloadType;
+use crate::npc::NPC;
+use crate::objects::{Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject};
+use crate::pickups::Pickup;
+use crate::players::{BodyPart, Player, PlayerClickSource, PlayerState, PlayerWeapon};
+use crate::textdraws::{PlayerTextDraw, TextDraw};
 use crate::types::network::PeerDisconnectReason;
 use crate::types::vector::Vector3;
-use crate::players::{Player, PlayerWeapon, PlayerState, BodyPart, PlayerClickSource};
-use crate::actors::Actor;
-use crate::npc::NPC;
-use crate::vehicles::{Vehicle, UnoccupiedVehicleUpdate};
-use crate::objects::{Object, PlayerObject, ObjectAttachmentSlotData, ObjectEditResponse};
-use crate::gangzones::GangZone;
-use crate::pickups::Pickup;
-use crate::textdraws::{TextDraw, PlayerTextDraw};
-use crate::dialogs::DialogResponse;
-use crate::models::ModelDownloadType;
+use crate::vehicles::{UnoccupiedVehicleUpdate, Vehicle};
 use bevy_ecs::event::Event;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -681,7 +681,10 @@ pub struct TickEvent {
 /// ตัวจัดการเหตุการณ์และส่งต่อเข้าสู่ระบบ Bevy App (Event Dispatcher)
 /// ส่งข้อมูลเหตุการณ์ Event เข้าสู่ Bevy App World
 #[inline]
-fn trigger_event<E: Event>(event: E) where for<'a> <E as Event>::Trigger<'a>: std::default::Default {
+fn trigger_event<E: Event>(event: E)
+where
+    for<'a> <E as Event>::Trigger<'a>: std::default::Default,
+{
     crate::runtime::BEVY_APP.with_borrow_mut(|app_opt| {
         if let Some(app) = app_opt.as_mut() {
             app.world_mut().trigger(event);
@@ -709,9 +712,9 @@ impl Events for BevyEventDispatcher {
     fn on_player_request_spawn(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerRequestSpawnEvent {
-                    player,
-                    handled: handled.clone(),
-                });
+            player,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -721,10 +724,10 @@ impl Events for BevyEventDispatcher {
 
     fn on_incoming_connection(&mut self, player: Player, ip_address: String, port: i32) {
         trigger_event(IncomingConnectionEvent {
-                    player,
-                    ip_address,
-                    port,
-                });
+            player,
+            ip_address,
+            port,
+        });
     }
 
     fn on_player_connect(&mut self, player: Player) {
@@ -736,36 +739,30 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_stream_in(&mut self, player: Player, for_player: Player) {
-        trigger_event(PlayerStreamInEvent {
-                    player,
-                    for_player,
-                });
+        trigger_event(PlayerStreamInEvent { player, for_player });
     }
 
     fn on_player_stream_out(&mut self, player: Player, for_player: Player) {
-        trigger_event(PlayerStreamOutEvent {
-                    player,
-                    for_player,
-                });
+        trigger_event(PlayerStreamOutEvent { player, for_player });
     }
 
     fn on_player_text(&mut self, player: Player, message: String) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerTextEvent {
-                    player,
-                    message,
-                    handled: handled.clone(),
-                });
+            player,
+            message,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_player_command_text(&mut self, player: Player, message: String) -> bool {
         let handled = EventReturn::new(false);
         trigger_event(PlayerCommandTextEvent {
-                    player,
-                    message,
-                    handled: handled.clone(),
-                });
+            player,
+            message,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -778,12 +775,12 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(ReceivePacketEvent {
-                    player,
-                    id,
-                    data_ptr,
-                    data_len,
-                    handled: handled.clone(),
-                });
+            player,
+            id,
+            data_ptr,
+            data_len,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -796,12 +793,12 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(ReceiveRpcEvent {
-                    player,
-                    id,
-                    data_ptr,
-                    data_len,
-                    handled: handled.clone(),
-                });
+            player,
+            id,
+            data_ptr,
+            data_len,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -813,11 +810,11 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerShotMissedEvent {
-                    player,
-                    weapon,
-                    origin,
-                    handled: handled.clone(),
-                });
+            player,
+            weapon,
+            origin,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -830,12 +827,12 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerShotPlayerEvent {
-                    player,
-                    target,
-                    weapon,
-                    origin,
-                    handled: handled.clone(),
-                });
+            player,
+            target,
+            weapon,
+            origin,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -848,12 +845,12 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerShotVehicleEvent {
-                    player,
-                    target,
-                    weapon,
-                    origin,
-                    handled: handled.clone(),
-                });
+            player,
+            target,
+            weapon,
+            origin,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -866,12 +863,12 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerShotObjectEvent {
-                    player,
-                    target,
-                    weapon,
-                    origin,
-                    handled: handled.clone(),
-                });
+            player,
+            target,
+            weapon,
+            origin,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -884,35 +881,29 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerShotPlayerObjectEvent {
-                    player,
-                    target,
-                    weapon,
-                    origin,
-                    handled: handled.clone(),
-                });
+            player,
+            target,
+            weapon,
+            origin,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_player_score_change(&mut self, player: Player, score: i32) {
-        trigger_event(PlayerScoreChangeEvent {
-                    player,
-                    score,
-                });
+        trigger_event(PlayerScoreChangeEvent { player, score });
     }
 
     fn on_player_name_change(&mut self, player: Player, old_name: String) {
-        trigger_event(PlayerNameChangeEvent {
-                    player,
-                    old_name,
-                });
+        trigger_event(PlayerNameChangeEvent { player, old_name });
     }
 
     fn on_player_interior_change(&mut self, player: Player, new_interior: i32, old_interior: i32) {
         trigger_event(PlayerInteriorChangeEvent {
-                    player,
-                    new_interior,
-                    old_interior,
-                });
+            player,
+            new_interior,
+            old_interior,
+        });
     }
 
     fn on_player_state_change(
@@ -922,26 +913,26 @@ impl Events for BevyEventDispatcher {
         old_state: PlayerState,
     ) {
         trigger_event(PlayerStateChangeEvent {
-                    player,
-                    new_state,
-                    old_state,
-                });
+            player,
+            new_state,
+            old_state,
+        });
     }
 
     fn on_player_key_state_change(&mut self, player: Player, new_keys: i32, old_keys: i32) {
         trigger_event(PlayerKeyStateChangeEvent {
-                    player,
-                    new_keys,
-                    old_keys,
-                });
+            player,
+            new_keys,
+            old_keys,
+        });
     }
 
     fn on_player_death(&mut self, player: Player, killer: Option<Player>, reason: i32) {
         trigger_event(PlayerDeathEvent {
-                    player,
-                    killer,
-                    reason,
-                });
+            player,
+            killer,
+            reason,
+        });
     }
 
     fn on_player_take_damage(
@@ -953,12 +944,12 @@ impl Events for BevyEventDispatcher {
         part: BodyPart,
     ) {
         trigger_event(PlayerTakeDamageEvent {
-                    player,
-                    from,
-                    amount,
-                    weapon,
-                    part,
-                });
+            player,
+            from,
+            amount,
+            weapon,
+            part,
+        });
     }
 
     fn on_player_give_damage(
@@ -970,19 +961,16 @@ impl Events for BevyEventDispatcher {
         part: BodyPart,
     ) {
         trigger_event(PlayerGiveDamageEvent {
-                    player,
-                    to,
-                    amount,
-                    weapon,
-                    part,
-                });
+            player,
+            to,
+            amount,
+            weapon,
+            part,
+        });
     }
 
     fn on_player_click_map(&mut self, player: Player, pos: Vector3) {
-        trigger_event(PlayerClickMapEvent {
-                    player,
-                    pos,
-                });
+        trigger_event(PlayerClickMapEvent { player, pos });
     }
 
     fn on_player_click_player(
@@ -992,10 +980,10 @@ impl Events for BevyEventDispatcher {
         source: PlayerClickSource,
     ) {
         trigger_event(PlayerClickPlayerEvent {
-                    player,
-                    clicked,
-                    source,
-                });
+            player,
+            clicked,
+            source,
+        });
     }
 
     fn on_client_check_response(
@@ -1006,19 +994,19 @@ impl Events for BevyEventDispatcher {
         results: i32,
     ) {
         trigger_event(ClientCheckResponseEvent {
-                    player,
-                    action_type,
-                    address,
-                    results,
-                });
+            player,
+            action_type,
+            address,
+            results,
+        });
     }
 
     fn on_player_update(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerUpdateEvent {
-                    player,
-                    handled: handled.clone(),
-                });
+            player,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -1034,11 +1022,11 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerRequestDownloadEvent {
-                    player,
-                    model_type,
-                    checksum,
-                    handled: handled.clone(),
-                });
+            player,
+            model_type,
+            checksum,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -1051,26 +1039,20 @@ impl Events for BevyEventDispatcher {
         part: BodyPart,
     ) {
         trigger_event(PlayerGiveDamageActorEvent {
-                    player,
-                    actor,
-                    amount,
-                    weapon,
-                    part,
-                });
+            player,
+            actor,
+            amount,
+            weapon,
+            part,
+        });
     }
 
     fn on_actor_stream_in(&mut self, actor: Actor, player: Player) {
-        trigger_event(ActorStreamInEvent {
-                    actor,
-                    player,
-                });
+        trigger_event(ActorStreamInEvent { actor, player });
     }
 
     fn on_actor_stream_out(&mut self, actor: Actor, player: Player) {
-        trigger_event(ActorStreamOutEvent {
-                    actor,
-                    player,
-                });
+        trigger_event(ActorStreamOutEvent { actor, player });
     }
 
     fn on_player_enter_checkpoint(&mut self, player: Player) {
@@ -1092,10 +1074,10 @@ impl Events for BevyEventDispatcher {
     fn on_player_request_class(&mut self, player: Player, class_id: i32) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerRequestClassEvent {
-                    player,
-                    class_id,
-                    handled: handled.clone(),
-                });
+            player,
+            class_id,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -1108,40 +1090,28 @@ impl Events for BevyEventDispatcher {
         input_text: String,
     ) {
         trigger_event(DialogResponseEvent {
-                    player,
-                    dialog_id,
-                    response,
-                    list_item,
-                    input_text,
-                });
+            player,
+            dialog_id,
+            response,
+            list_item,
+            input_text,
+        });
     }
 
     fn on_player_enter_gang_zone(&mut self, player: Player, zone: GangZone) {
-        trigger_event(PlayerEnterGangZoneEvent {
-                    player,
-                    zone,
-                });
+        trigger_event(PlayerEnterGangZoneEvent { player, zone });
     }
 
     fn on_player_leave_gang_zone(&mut self, player: Player, zone: GangZone) {
-        trigger_event(PlayerLeaveGangZoneEvent {
-                    player,
-                    zone,
-                });
+        trigger_event(PlayerLeaveGangZoneEvent { player, zone });
     }
 
     fn on_player_click_gang_zone(&mut self, player: Player, zone: GangZone) {
-        trigger_event(PlayerClickGangZoneEvent {
-                    player,
-                    zone,
-                });
+        trigger_event(PlayerClickGangZoneEvent { player, zone });
     }
 
     fn on_player_selected_menu_row(&mut self, player: Player, row: i32) {
-        trigger_event(PlayerSelectedMenuRowEvent {
-                    player,
-                    row,
-                });
+        trigger_event(PlayerSelectedMenuRowEvent { player, row });
     }
 
     fn on_player_exited_menu(&mut self, player: Player) {
@@ -1153,10 +1123,7 @@ impl Events for BevyEventDispatcher {
     }
 
     fn on_player_object_moved(&mut self, player: Player, object: PlayerObject) {
-        trigger_event(PlayerObjectMovedEvent {
-                    player,
-                    object,
-                });
+        trigger_event(PlayerObjectMovedEvent { player, object });
     }
 
     fn on_player_edit_object(
@@ -1168,12 +1135,12 @@ impl Events for BevyEventDispatcher {
         rotation: Vector3,
     ) {
         trigger_event(PlayerEditObjectEvent {
-                    player,
-                    object,
-                    response,
-                    offset,
-                    rotation,
-                });
+            player,
+            object,
+            response,
+            offset,
+            rotation,
+        });
     }
 
     fn on_player_object_edited(
@@ -1185,12 +1152,12 @@ impl Events for BevyEventDispatcher {
         rotation: Vector3,
     ) {
         trigger_event(PlayerObjectEditedEvent {
-                    player,
-                    object,
-                    response,
-                    offset,
-                    rotation,
-                });
+            player,
+            object,
+            response,
+            offset,
+            rotation,
+        });
     }
 
     fn on_player_edit_attached_object(
@@ -1201,11 +1168,11 @@ impl Events for BevyEventDispatcher {
         data: ObjectAttachmentSlotData,
     ) {
         trigger_event(PlayerEditAttachedObjectEvent {
-                    player,
-                    index,
-                    saved,
-                    data,
-                });
+            player,
+            index,
+            saved,
+            data,
+        });
     }
 
     fn on_player_select_object(
@@ -1216,11 +1183,11 @@ impl Events for BevyEventDispatcher {
         position: Vector3,
     ) {
         trigger_event(PlayerSelectObjectEvent {
-                    player,
-                    object,
-                    model,
-                    position,
-                });
+            player,
+            object,
+            model,
+            position,
+        });
     }
 
     fn on_player_object_selected(
@@ -1231,114 +1198,90 @@ impl Events for BevyEventDispatcher {
         position: Vector3,
     ) {
         trigger_event(PlayerObjectSelectedEvent {
-                    player,
-                    object,
-                    model,
-                    position,
-                });
+            player,
+            object,
+            model,
+            position,
+        });
     }
 
     fn on_player_pick_up_pickup(&mut self, player: Player, pickup: Pickup) {
-        trigger_event(PlayerPickUpPickupEvent {
-                    player,
-                    pickup,
-                });
+        trigger_event(PlayerPickUpPickupEvent { player, pickup });
     }
 
     fn on_player_cancel_text_draw_selection(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerCancelTextDrawSelectionEvent {
-                    player,
-                    handled: handled.clone(),
-                });
+            player,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_player_cancel_player_text_draw_selection(&mut self, player: Player) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(PlayerCancelPlayerTextDrawSelectionEvent {
-                    player,
-                    handled: handled.clone(),
-                });
+            player,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_player_click_text_draw(&mut self, player: Player, textdraw: TextDraw) {
-        trigger_event(PlayerClickTextDrawEvent {
-                    player,
-                    textdraw,
-                });
+        trigger_event(PlayerClickTextDrawEvent { player, textdraw });
     }
 
     fn on_player_click_player_text_draw(&mut self, player: Player, textdraw: PlayerTextDraw) {
-        trigger_event(PlayerClickPlayerTextDrawEvent {
-                    player,
-                    textdraw,
-                });
+        trigger_event(PlayerClickPlayerTextDrawEvent { player, textdraw });
     }
 
     fn on_vehicle_stream_in(&mut self, vehicle: Vehicle, player: Player) {
-        trigger_event(VehicleStreamInEvent {
-                    vehicle,
-                    player,
-                });
+        trigger_event(VehicleStreamInEvent { vehicle, player });
     }
 
     fn on_vehicle_stream_out(&mut self, vehicle: Vehicle, player: Player) {
-        trigger_event(VehicleStreamOutEvent {
-                    vehicle,
-                    player,
-                });
+        trigger_event(VehicleStreamOutEvent { vehicle, player });
     }
 
     fn on_vehicle_death(&mut self, vehicle: Vehicle, player: Player) {
-        trigger_event(VehicleDeathEvent {
-                    vehicle,
-                    player,
-                });
+        trigger_event(VehicleDeathEvent { vehicle, player });
     }
 
     fn on_player_enter_vehicle(&mut self, player: Player, vehicle: Vehicle, passenger: bool) {
         trigger_event(PlayerEnterVehicleEvent {
-                    player,
-                    vehicle,
-                    passenger,
-                });
+            player,
+            vehicle,
+            passenger,
+        });
     }
 
     fn on_player_exit_vehicle(&mut self, player: Player, vehicle: Vehicle) {
-        trigger_event(PlayerExitVehicleEvent {
-                    player,
-                    vehicle,
-                });
+        trigger_event(PlayerExitVehicleEvent { player, vehicle });
     }
 
     fn on_vehicle_damage_status_update(&mut self, vehicle: Vehicle, player: Player) {
-        trigger_event(VehicleDamageStatusUpdateEvent {
-                    vehicle,
-                    player,
-                });
+        trigger_event(VehicleDamageStatusUpdateEvent { vehicle, player });
     }
 
     fn on_vehicle_paint_job(&mut self, player: Player, vehicle: Vehicle, paintjob: i32) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(VehiclePaintJobEvent {
-                    player,
-                    vehicle,
-                    paintjob,
-                    handled: handled.clone(),
-                });
+            player,
+            vehicle,
+            paintjob,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_vehicle_mod(&mut self, player: Player, vehicle: Vehicle, component: i32) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(VehicleModEvent {
-                    player,
-                    vehicle,
-                    component,
-                    handled: handled.clone(),
-                });
+            player,
+            vehicle,
+            component,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -1351,21 +1294,21 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(VehicleResprayEvent {
-                    player,
-                    vehicle,
-                    colour1,
-                    colour2,
-                    handled: handled.clone(),
-                });
+            player,
+            vehicle,
+            colour1,
+            colour2,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_enter_exit_mod_shop(&mut self, player: Player, enterexit: bool, interior_id: i32) {
         trigger_event(EnterExitModShopEvent {
-                    player,
-                    enterexit,
-                    interior_id,
-                });
+            player,
+            enterexit,
+            interior_id,
+        });
     }
 
     fn on_vehicle_spawn(&mut self, vehicle: Vehicle) {
@@ -1380,21 +1323,21 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(UnoccupiedVehicleUpdateEvent {
-                    vehicle,
-                    player,
-                    update_data,
-                    handled: handled.clone(),
-                });
+            vehicle,
+            player,
+            update_data,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_trailer_update(&mut self, player: Player, vehicle: Vehicle) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(TrailerUpdateEvent {
-                    player,
-                    vehicle,
-                    handled: handled.clone(),
-                });
+            player,
+            vehicle,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
@@ -1406,31 +1349,31 @@ impl Events for BevyEventDispatcher {
     ) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(VehicleSirenStateChangeEvent {
-                    player,
-                    vehicle,
-                    sirenstate,
-                    handled: handled.clone(),
-                });
+            player,
+            vehicle,
+            sirenstate,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_rcon_command(&mut self, cmd: String) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(RconCommandEvent {
-                    cmd,
-                    handled: handled.clone(),
-                });
+            cmd,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 
     fn on_rcon_login_attempt(&mut self, ip: String, password: String, success: bool) -> bool {
         let handled = EventReturn::new(true);
         trigger_event(RconLoginAttemptEvent {
-                    ip,
-                    password,
-                    success,
-                    handled: handled.clone(),
-                });
+            ip,
+            password,
+            success,
+            handled: handled.clone(),
+        });
         handled.get()
     }
 

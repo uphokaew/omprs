@@ -21,8 +21,7 @@ pub use bevy::*;
 pub use events::Events;
 pub use helper::gen_uid;
 pub use omprs_macros::main;
-pub use types::colour::Colour;
-pub use runtime::{register_app, BEVY_APP, queue_api_call, BevyTickConfig, Runtime};
+pub use runtime::{BEVY_APP, BevyTickConfig, Runtime, queue_api_call, register_app};
 pub use scripting::actors;
 pub use scripting::checkpoints;
 pub use scripting::classes;
@@ -40,6 +39,7 @@ pub use scripting::textdraws;
 pub use scripting::textlabels;
 pub use scripting::vehicles;
 pub use smallvec;
+pub use types::colour::Colour;
 
 use std::ffi::c_char;
 use std::os::raw::c_void;

@@ -1,5 +1,5 @@
 //! โมดูลรันไทม์ฝั่ง Gamemode
-pub use omprs_core::runtime::{register_app, BEVY_APP, Runtime};
+pub use omprs_core::runtime::{BEVY_APP, Runtime, register_app};
 
 /// ลงทะเบียนระบบ Gamemode/Plugins เข้ากับ Runtime
 #[macro_export]
@@ -16,4 +16,3 @@ macro_rules! register {
         }
     };
 }
-

@@ -5,9 +5,9 @@
 
 pub mod functions;
 
-use std::os::raw::c_void;
 use crate::players::Player;
 use crate::vehicles::Vehicle;
+use std::os::raw::c_void;
 
 pub use functions::load_functions;
 
@@ -42,7 +42,7 @@ impl NPC {
     }
 
     /// สร้าง NPC ตัวใหม่ขึ้นมาบนระบบหน่วยความจำเซิร์ฟเวอร์
-    /// 
+    ///
     /// `name` — ชื่อของ NPC
     /// `id` — ตัวแปรอ้างอิงที่จะได้รับ ID ของ NPC กลับคืนมา
     #[must_use]
@@ -142,13 +142,37 @@ impl NPC {
     }
 
     /// สั่งให้ NPC เคลื่อนที่ไปยังพิกัดเป้าหมาย
-    pub fn move_to(&self, x: f32, y: f32, z: f32, move_type: i32, move_speed: f32, stop_range: f32) -> bool {
+    pub fn move_to(
+        &self,
+        x: f32,
+        y: f32,
+        z: f32,
+        move_type: i32,
+        move_speed: f32,
+        stop_range: f32,
+    ) -> bool {
         functions::NPC_Move(self, x, y, z, move_type, move_speed, stop_range)
     }
 
     /// สั่งให้ NPC เคลื่อนที่ไล่ล่าหรือติดตามผู้เล่น
-    pub fn move_to_player(&self, player: &Player, move_type: i32, move_speed: f32, stop_range: f32, pos_check_update_delay: i32, auto_restart: bool) -> bool {
-        functions::NPC_MoveToPlayer(self, player, move_type, move_speed, stop_range, pos_check_update_delay, auto_restart)
+    pub fn move_to_player(
+        &self,
+        player: &Player,
+        move_type: i32,
+        move_speed: f32,
+        stop_range: f32,
+        pos_check_update_delay: i32,
+        auto_restart: bool,
+    ) -> bool {
+        functions::NPC_MoveToPlayer(
+            self,
+            player,
+            move_type,
+            move_speed,
+            stop_range,
+            pos_check_update_delay,
+            auto_restart,
+        )
     }
 
     /// สั่งให้ NPC หยุดเคลื่อนที่
@@ -300,7 +324,12 @@ impl NPC {
     }
 
     /// ดึงสถานะคีย์หรือปุ่มควบคุมของ NPC ปัจจุบัน
-    pub fn get_keys(&self, up_and_down: &mut u16, left_and_right: &mut u16, keys: &mut u16) -> bool {
+    pub fn get_keys(
+        &self,
+        up_and_down: &mut u16,
+        left_and_right: &mut u16,
+        keys: &mut u16,
+    ) -> bool {
         functions::NPC_GetKeys(self, up_and_down, left_and_right, keys)
     }
 
@@ -343,8 +372,34 @@ impl NPC {
     }
 
     /// สั่งให้ NPC ยิงปืนตามรายละเอียดที่ระบุ
-    pub fn shoot(&self, weapon: u8, hit_id: i32, hit_type: i32, end_x: f32, end_y: f32, end_z: f32, offset_x: f32, offset_y: f32, offset_z: f32, is_hit: bool, check_in_between_flags: u8) -> bool {
-        functions::NPC_Shoot(self, weapon, hit_id, hit_type, end_x, end_y, end_z, offset_x, offset_y, offset_z, is_hit, check_in_between_flags)
+    pub fn shoot(
+        &self,
+        weapon: u8,
+        hit_id: i32,
+        hit_type: i32,
+        end_x: f32,
+        end_y: f32,
+        end_z: f32,
+        offset_x: f32,
+        offset_y: f32,
+        offset_z: f32,
+        is_hit: bool,
+        check_in_between_flags: u8,
+    ) -> bool {
+        functions::NPC_Shoot(
+            self,
+            weapon,
+            hit_id,
+            hit_type,
+            end_x,
+            end_y,
+            end_z,
+            offset_x,
+            offset_y,
+            offset_z,
+            is_hit,
+            check_in_between_flags,
+        )
     }
 
     /// ตรวจสอบว่า NPC กำลังกดยิงปืนอยู่หรือไม่
@@ -354,13 +409,63 @@ impl NPC {
     }
 
     /// สั่งให้ NPC เล็งเป้าปืนไปยังพิกัดพิกัดที่กำหนด
-    pub fn aim_at(&self, x: f32, y: f32, z: f32, shoot: bool, shoot_delay: i32, update_angle: bool, offset_from_x: f32, offset_from_y: f32, offset_from_z: f32, check_in_between_flags: u8) -> bool {
-        functions::NPC_AimAt(self, x, y, z, shoot, shoot_delay, update_angle, offset_from_x, offset_from_y, offset_from_z, check_in_between_flags)
+    pub fn aim_at(
+        &self,
+        x: f32,
+        y: f32,
+        z: f32,
+        shoot: bool,
+        shoot_delay: i32,
+        update_angle: bool,
+        offset_from_x: f32,
+        offset_from_y: f32,
+        offset_from_z: f32,
+        check_in_between_flags: u8,
+    ) -> bool {
+        functions::NPC_AimAt(
+            self,
+            x,
+            y,
+            z,
+            shoot,
+            shoot_delay,
+            update_angle,
+            offset_from_x,
+            offset_from_y,
+            offset_from_z,
+            check_in_between_flags,
+        )
     }
 
     /// สั่งให้ NPC เล็งเป้าปืนไปยังผู้เล่น
-    pub fn aim_at_player(&self, at_player: &Player, shoot: bool, shoot_delay: i32, update_angle: bool, offset_x: f32, offset_y: f32, offset_z: f32, offset_from_x: f32, offset_from_y: f32, offset_from_z: f32, check_in_between_flags: u8) -> bool {
-        functions::NPC_AimAtPlayer(self, at_player, shoot, shoot_delay, update_angle, offset_x, offset_y, offset_z, offset_from_x, offset_from_y, offset_from_z, check_in_between_flags)
+    pub fn aim_at_player(
+        &self,
+        at_player: &Player,
+        shoot: bool,
+        shoot_delay: i32,
+        update_angle: bool,
+        offset_x: f32,
+        offset_y: f32,
+        offset_z: f32,
+        offset_from_x: f32,
+        offset_from_y: f32,
+        offset_from_z: f32,
+        check_in_between_flags: u8,
+    ) -> bool {
+        functions::NPC_AimAtPlayer(
+            self,
+            at_player,
+            shoot,
+            shoot_delay,
+            update_angle,
+            offset_x,
+            offset_y,
+            offset_z,
+            offset_from_x,
+            offset_from_y,
+            offset_from_z,
+            check_in_between_flags,
+        )
     }
 
     /// สั่งให้ NPC เลิกเล็งปืน
@@ -504,18 +609,66 @@ impl NPC {
     }
 
     /// สั่งรันแอนิเมชันเฉพาะให้ NPC จาก ID
-    pub fn set_animation(&self, animation_id: i32, delta: f32, loop_anim: bool, lock_x: bool, lock_y: bool, freeze: bool, time: i32) -> bool {
-        functions::NPC_SetAnimation(self, animation_id, delta, loop_anim, lock_x, lock_y, freeze, time)
+    pub fn set_animation(
+        &self,
+        animation_id: i32,
+        delta: f32,
+        loop_anim: bool,
+        lock_x: bool,
+        lock_y: bool,
+        freeze: bool,
+        time: i32,
+    ) -> bool {
+        functions::NPC_SetAnimation(
+            self,
+            animation_id,
+            delta,
+            loop_anim,
+            lock_x,
+            lock_y,
+            freeze,
+            time,
+        )
     }
 
     /// สืบค้นรายละเอียดแอนิเมชันปัจจุบันของ NPC
-    pub fn get_animation(&self, animation_id: &mut i32, delta: &mut f32, loop_anim: &mut bool, lock_x: &mut bool, lock_y: &mut bool, freeze: &mut bool, time: &mut i32) -> bool {
-        functions::NPC_GetAnimation(self, animation_id, delta, loop_anim, lock_x, lock_y, freeze, time)
+    pub fn get_animation(
+        &self,
+        animation_id: &mut i32,
+        delta: &mut f32,
+        loop_anim: &mut bool,
+        lock_x: &mut bool,
+        lock_y: &mut bool,
+        freeze: &mut bool,
+        time: &mut i32,
+    ) -> bool {
+        functions::NPC_GetAnimation(
+            self,
+            animation_id,
+            delta,
+            loop_anim,
+            lock_x,
+            lock_y,
+            freeze,
+            time,
+        )
     }
 
     /// โหลดและสั่งใช้งานแอนิเมชันตามชื่อ lib และ animation name
-    pub fn apply_animation(&self, animlib: &str, animname: &str, delta: f32, loop_anim: bool, lock_x: bool, lock_y: bool, freeze: bool, time: i32) -> bool {
-        functions::NPC_ApplyAnimation(self, animlib, animname, delta, loop_anim, lock_x, lock_y, freeze, time)
+    pub fn apply_animation(
+        &self,
+        animlib: &str,
+        animname: &str,
+        delta: f32,
+        loop_anim: bool,
+        lock_x: bool,
+        lock_y: bool,
+        freeze: bool,
+        time: i32,
+    ) -> bool {
+        functions::NPC_ApplyAnimation(
+            self, animlib, animname, delta, loop_anim, lock_x, lock_y, freeze, time,
+        )
     }
 
     /// เคลียร์รายการแอนิเมชันที่กำลังเล่นทั้งหมดออกจากตัว NPC
@@ -535,8 +688,28 @@ impl NPC {
     }
 
     /// สั่งรันไฟล์ประวัติการเล่นตัวละคร (.rec) ย้อนหลังให้ NPC เดินตามเส้นทางบันทึก
-    pub fn start_playback(&self, record_name: &str, auto_unload: bool, start_pos_x: f32, start_pos_y: f32, start_pos_z: f32, start_rot_x: f32, start_rot_y: f32, start_rot_z: f32) -> bool {
-        functions::NPC_StartPlayback(self, record_name, auto_unload, start_pos_x, start_pos_y, start_pos_z, start_rot_x, start_rot_y, start_rot_z)
+    pub fn start_playback(
+        &self,
+        record_name: &str,
+        auto_unload: bool,
+        start_pos_x: f32,
+        start_pos_y: f32,
+        start_pos_z: f32,
+        start_rot_x: f32,
+        start_rot_y: f32,
+        start_rot_z: f32,
+    ) -> bool {
+        functions::NPC_StartPlayback(
+            self,
+            record_name,
+            auto_unload,
+            start_pos_x,
+            start_pos_y,
+            start_pos_z,
+            start_rot_x,
+            start_rot_y,
+            start_rot_z,
+        )
     }
 
     /// สั่งหยุดการเล่นบันทึกย้อนหลัง

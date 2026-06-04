@@ -83,7 +83,8 @@ impl StringBuffer {
         if self.data.is_null() || self.len == 0 {
             return String::new();
         }
-        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.len as usize) };
+        let slice =
+            unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.len as usize) };
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow.into_owned()
     }

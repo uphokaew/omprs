@@ -51,7 +51,9 @@ pub fn register_app(app: bevy_app::App) {
     // ลงทะเบียน BevyEventDispatcher เป็นดีสแพตเชอร์หลักสำหรับ FFI Callbacks แบบอัตโนมัติ
     Runtime.with(|runtime| {
         let mut rt = runtime.borrow_mut();
-        rt.push(Rc::new(RefCell::new(crate::bevy::BevyEventDispatcher::new())));
+        rt.push(Rc::new(RefCell::new(
+            crate::bevy::BevyEventDispatcher::new(),
+        )));
     });
 }
 
@@ -92,7 +94,3 @@ where
     }
     result
 }
-
-
-
-

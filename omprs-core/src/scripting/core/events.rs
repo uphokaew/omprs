@@ -1,5 +1,9 @@
 #![allow(clippy::all)]
-use crate::{events::EventArgs, runtime::{each_module, BEVY_APP}, types::stringview::StringView};
+use crate::{
+    events::EventArgs,
+    runtime::{BEVY_APP, each_module},
+    types::stringview::StringView,
+};
 
 #[repr(C)]
 pub struct OnTickArgs {
@@ -26,7 +30,9 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
         // อัปเดตเฟรมของ Bevy ECS พร้อมระบบป้องกันการรันถี่เกินไป (Tick Throttling)
         BEVY_APP.with_borrow_mut(|app_opt| {
             if let Some(app) = app_opt.as_mut() {
-                let throttle_ms = app.world().get_resource::<crate::runtime::BevyTickConfig>()
+                let throttle_ms = app
+                    .world()
+                    .get_resource::<crate::runtime::BevyTickConfig>()
                     .map(|cfg| cfg.throttle_ms)
                     .unwrap_or(0); // 0 = รันปกติในทุกๆ ติ๊กเวลาของ open.mp
 
