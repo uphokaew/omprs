@@ -36,7 +36,7 @@ pub mod prelude {
     // 2. นำเข้าเครดิตแกนกลางและระบบมาโคร
     pub use crate::{BevyTickConfig, main, register_app};
     pub use omprs_core::types::colour::Colour;
-    pub use omprs_core::types::vector::Vector3;
+    pub use omprs_core::types::vector::{Vector2, Vector3, Vector4};
 
     // 3. นำเข้า EventReturn สำหรับส่งค่า FFI
     pub use omprs_core::bevy::EventReturn;
@@ -69,17 +69,35 @@ pub mod prelude {
     };
 
     // 5. นำเข้าประเภทข้อมูล (Types) จาก GDK C-API ของแต่ละระบบ
-    pub use omprs_core::actors::Actor;
-    pub use omprs_core::dialogs::DialogResponse;
+    pub use omprs_core::actors::{Actor, ActorSpawnData};
+    pub use omprs_core::checkpoints::{
+        PlayerCheckPointData, PlayerRaceCheckPointData, RaceCheckpointType,
+    };
+    pub use omprs_core::classes::{Class, PlayerClass};
+    pub use omprs_core::dialogs::{DialogResponse, DialogStyle};
+    pub use omprs_core::gangzones::{GangZone, GangZonePos};
+    pub use omprs_core::menus::Menu;
     pub use omprs_core::models::ModelDownloadType;
     pub use omprs_core::npc::NPC;
     pub use omprs_core::objects::{
-        Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject,
+        Object, ObjectAttachmentData, ObjectAttachmentSlotData, ObjectAttachmentType,
+        ObjectEditResponse, ObjectMaterialData, ObjectMaterialSize, ObjectMaterialTextAlign,
+        ObjectMaterialType, ObjectMoveData, PlayerObject,
     };
     pub use omprs_core::pickups::Pickup;
-    pub use omprs_core::players::{BodyPart, Player, PlayerClickSource, PlayerState, PlayerWeapon};
-    pub use omprs_core::textdraws::{PlayerTextDraw, TextDraw};
-    pub use omprs_core::vehicles::{UnoccupiedVehicleUpdate, Vehicle};
+    pub use omprs_core::players::{
+        BodyPart, ClientVersion, MapIconStyle, Player, PlayerAnimationData, PlayerAnimationSyncType,
+        PlayerBulletData, PlayerBulletHitType, PlayerCameraCutType, PlayerClickSource,
+        PlayerFightingStyle, PlayerKeyData, PlayerNameStatus, PlayerSpecialAction, PlayerSpectateMode,
+        PlayerState, PlayerSurfingData, PlayerWeapon, PlayerWeaponSkill, PlayerWeaponState,
+        SpectateType, WeaponSlotData,
+    };
+    pub use omprs_core::textdraws::{PlayerTextDraw, TextDraw, TextDrawAlignmentTypes, TextDrawStyle};
+    pub use omprs_core::textlabels::{PlayerTextLabel, TextLabel, TextLabelAttachmentData};
+    pub use omprs_core::vehicles::{
+        UnoccupiedVehicleUpdate, Vehicle, VehicleDamageStatusData, VehicleMatrix, VehicleParams,
+        VehicleSpawnData,
+    };
 
     // 6. นำเข้า Native API functions สำหรับการเรียกสั่งงานในระบบ
     pub use crate::api::*;

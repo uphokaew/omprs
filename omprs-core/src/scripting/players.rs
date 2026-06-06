@@ -780,6 +780,7 @@ impl Player {
     }
 
     /// เปลี่ยนผ่านโหมดการรับชมเข้าสู่โหมดการส่องดู Spectator
+	#[must_use]
     pub fn toggle_spectating(&self, enable: bool) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_ToggleSpectating(&player, enable);

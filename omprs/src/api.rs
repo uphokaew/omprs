@@ -5,18 +5,32 @@ pub use omprs_core::actors::{Actor, ActorSpawnData};
 pub use omprs_core::checkpoints::{
     PlayerCheckPointData, PlayerRaceCheckPointData, RaceCheckpointType,
 };
-pub use omprs_core::classes::PlayerClass;
+pub use omprs_core::classes::{Class, PlayerClass};
 pub use omprs_core::dialogs::{DialogResponse, DialogStyle};
-pub use omprs_core::gangzones::GangZone;
+pub use omprs_core::gangzones::{GangZone, GangZonePos};
 pub use omprs_core::menus::Menu;
 pub use omprs_core::models::{ModelDownloadType, functions::*};
 pub use omprs_core::npc::NPC;
-pub use omprs_core::objects::{Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject};
+pub use omprs_core::objects::{
+    Object, ObjectAttachmentData, ObjectAttachmentSlotData, ObjectAttachmentType,
+    ObjectEditResponse, ObjectMaterialData, ObjectMaterialSize, ObjectMaterialTextAlign,
+    ObjectMaterialType, ObjectMoveData, PlayerObject,
+};
 pub use omprs_core::pickups::Pickup;
-pub use omprs_core::players::{BodyPart, Player, PlayerClickSource, PlayerState, PlayerWeapon};
-pub use omprs_core::textdraws::{PlayerTextDraw, TextDraw};
-pub use omprs_core::textlabels::{PlayerTextLabel, TextLabel};
-pub use omprs_core::vehicles::{UnoccupiedVehicleUpdate, Vehicle};
+pub use omprs_core::players::{
+    BodyPart, ClientVersion, MapIconStyle, Player, PlayerAnimationData, PlayerAnimationSyncType,
+    PlayerBulletData, PlayerBulletHitType, PlayerCameraCutType, PlayerClickSource,
+    PlayerFightingStyle, PlayerKeyData, PlayerNameStatus, PlayerSpecialAction, PlayerSpectateMode,
+    PlayerState, PlayerSurfingData, PlayerWeapon, PlayerWeaponSkill, PlayerWeaponState,
+    SpectateType, WeaponSlotData,
+};
+pub use omprs_core::textdraws::{PlayerTextDraw, TextDraw, TextDrawAlignmentTypes, TextDrawStyle};
+pub use omprs_core::textlabels::{PlayerTextLabel, TextLabel, TextLabelAttachmentData};
+pub use omprs_core::vehicles::{
+    UnoccupiedVehicleUpdate, Vehicle, VehicleDamageStatusData, VehicleMatrix, VehicleParams,
+    VehicleSpawnData,
+};
+
 
 pub use omprs_core::core::functions::{
     All_CreateExplosion as create_explosion_for_all,
