@@ -167,8 +167,6 @@ pub fn load_event_functions() {
         add_handler!(onPlayerStreamIn);
         add_handler!(onPlayerStreamOut);
         add_handler!(onPlayerText);
-        // add_handler!(onReceivePacket);
-        // add_handler!(onReceiveRPC);
         add_handler!(onPlayerShotMissed);
         add_handler!(onPlayerShotPlayer);
         add_handler!(onPlayerShotVehicle);
@@ -197,8 +195,6 @@ pub fn load_event_functions() {
         add_handler!(onUnoccupiedVehicleUpdate);
         add_handler!(onTrailerUpdate);
         add_handler!(onVehicleSirenStateChange);
-        // หมายเหตุ: NPC events ไม่ได้รับการลงทะเบียนเพราะ open.mp C-API
-        // ไม่ส่ง NPC event callbacks มาให้ scripting plugins (ดู ompcapi.h)
     }
 }
 

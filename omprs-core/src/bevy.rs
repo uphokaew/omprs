@@ -99,20 +99,17 @@ unsafe impl Sync for PlayerTextDraw {}
 unsafe impl Send for GangZone {}
 unsafe impl Sync for GangZone {}
 
-// 1
 #[derive(Event)]
 pub struct PlayerRequestSpawnEvent {
     pub player: Player,
     pub handled: EventReturn<bool>,
 }
 
-// 2
 #[derive(Event, Debug, Clone)]
 pub struct PlayerSpawnEvent {
     pub player: Player,
 }
 
-// 3
 #[derive(Event)]
 pub struct IncomingConnectionEvent {
     pub player: Player,
@@ -120,34 +117,29 @@ pub struct IncomingConnectionEvent {
     pub port: i32,
 }
 
-// 4
 #[derive(Event, Debug, Clone)]
 pub struct PlayerConnectEvent {
     pub player: Player,
 }
 
-// 5
 #[derive(Event, Debug, Clone)]
 pub struct PlayerDisconnectEvent {
     pub player: Player,
     pub reason: PeerDisconnectReason,
 }
 
-// 6
 #[derive(Event)]
 pub struct PlayerStreamInEvent {
     pub player: Player,
     pub for_player: Player,
 }
 
-// 7
 #[derive(Event)]
 pub struct PlayerStreamOutEvent {
     pub player: Player,
     pub for_player: Player,
 }
 
-// 8
 #[derive(Event, Clone)]
 pub struct PlayerTextEvent {
     pub player: Player,
@@ -155,7 +147,6 @@ pub struct PlayerTextEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 9
 #[derive(Event, Clone)]
 pub struct PlayerCommandTextEvent {
     pub player: Player,
@@ -163,7 +154,6 @@ pub struct PlayerCommandTextEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 10
 #[derive(Event)]
 pub struct ReceivePacketEvent {
     pub player: Player,
@@ -176,7 +166,6 @@ pub struct ReceivePacketEvent {
 unsafe impl Send for ReceivePacketEvent {}
 unsafe impl Sync for ReceivePacketEvent {}
 
-// 11
 #[derive(Event)]
 pub struct ReceiveRpcEvent {
     pub player: Player,
@@ -189,7 +178,6 @@ pub struct ReceiveRpcEvent {
 unsafe impl Send for ReceiveRpcEvent {}
 unsafe impl Sync for ReceiveRpcEvent {}
 
-// 12
 #[derive(Event)]
 pub struct PlayerShotMissedEvent {
     pub player: Player,
@@ -198,7 +186,6 @@ pub struct PlayerShotMissedEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 13
 #[derive(Event)]
 pub struct PlayerShotPlayerEvent {
     pub player: Player,
@@ -208,7 +195,6 @@ pub struct PlayerShotPlayerEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 14
 #[derive(Event)]
 pub struct PlayerShotVehicleEvent {
     pub player: Player,
@@ -218,7 +204,6 @@ pub struct PlayerShotVehicleEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 15
 #[derive(Event)]
 pub struct PlayerShotObjectEvent {
     pub player: Player,
@@ -228,7 +213,6 @@ pub struct PlayerShotObjectEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 16
 #[derive(Event)]
 pub struct PlayerShotPlayerObjectEvent {
     pub player: Player,
@@ -238,21 +222,18 @@ pub struct PlayerShotPlayerObjectEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 17
 #[derive(Event)]
 pub struct PlayerScoreChangeEvent {
     pub player: Player,
     pub score: i32,
 }
 
-// 18
 #[derive(Event)]
 pub struct PlayerNameChangeEvent {
     pub player: Player,
     pub old_name: String,
 }
 
-// 19
 #[derive(Event)]
 pub struct PlayerInteriorChangeEvent {
     pub player: Player,
@@ -260,7 +241,6 @@ pub struct PlayerInteriorChangeEvent {
     pub old_interior: i32,
 }
 
-// 20
 #[derive(Event)]
 pub struct PlayerStateChangeEvent {
     pub player: Player,
@@ -268,7 +248,6 @@ pub struct PlayerStateChangeEvent {
     pub old_state: PlayerState,
 }
 
-// 21
 #[derive(Event)]
 pub struct PlayerKeyStateChangeEvent {
     pub player: Player,
@@ -276,7 +255,6 @@ pub struct PlayerKeyStateChangeEvent {
     pub old_keys: i32,
 }
 
-// 22
 #[derive(Event)]
 pub struct PlayerDeathEvent {
     pub player: Player,
@@ -284,7 +262,6 @@ pub struct PlayerDeathEvent {
     pub reason: i32,
 }
 
-// 23
 #[derive(Event)]
 pub struct PlayerTakeDamageEvent {
     pub player: Player,
@@ -294,7 +271,6 @@ pub struct PlayerTakeDamageEvent {
     pub part: BodyPart,
 }
 
-// 24
 #[derive(Event)]
 pub struct PlayerGiveDamageEvent {
     pub player: Player,
@@ -304,14 +280,12 @@ pub struct PlayerGiveDamageEvent {
     pub part: BodyPart,
 }
 
-// 25
 #[derive(Event)]
 pub struct PlayerClickMapEvent {
     pub player: Player,
     pub pos: Vector3,
 }
 
-// 26
 #[derive(Event)]
 pub struct PlayerClickPlayerEvent {
     pub player: Player,
@@ -319,7 +293,6 @@ pub struct PlayerClickPlayerEvent {
     pub source: PlayerClickSource,
 }
 
-// 27
 #[derive(Event)]
 pub struct ClientCheckResponseEvent {
     pub player: Player,
@@ -328,20 +301,17 @@ pub struct ClientCheckResponseEvent {
     pub results: i32,
 }
 
-// 28
 #[derive(Event)]
 pub struct PlayerUpdateEvent {
     pub player: Player,
     pub handled: EventReturn<bool>,
 }
 
-// 29
 #[derive(Event)]
 pub struct PlayerFinishedDownloadingEvent {
     pub player: Player,
 }
 
-// 30
 #[derive(Event)]
 pub struct PlayerRequestDownloadEvent {
     pub player: Player,
@@ -350,7 +320,6 @@ pub struct PlayerRequestDownloadEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 31
 #[derive(Event)]
 pub struct PlayerGiveDamageActorEvent {
     pub player: Player,
@@ -360,45 +329,38 @@ pub struct PlayerGiveDamageActorEvent {
     pub part: BodyPart,
 }
 
-// 32
 #[derive(Event)]
 pub struct ActorStreamInEvent {
     pub actor: Actor,
     pub player: Player,
 }
 
-// 33
 #[derive(Event)]
 pub struct ActorStreamOutEvent {
     pub actor: Actor,
     pub player: Player,
 }
 
-// 34
 #[derive(Event)]
 pub struct PlayerEnterCheckpointEvent {
     pub player: Player,
 }
 
-// 35
 #[derive(Event)]
 pub struct PlayerLeaveCheckpointEvent {
     pub player: Player,
 }
 
-// 36
 #[derive(Event)]
 pub struct PlayerEnterRaceCheckpointEvent {
     pub player: Player,
 }
 
-// 37
 #[derive(Event)]
 pub struct PlayerLeaveRaceCheckpointEvent {
     pub player: Player,
 }
 
-// 38
 #[derive(Event)]
 pub struct PlayerRequestClassEvent {
     pub player: Player,
@@ -406,7 +368,6 @@ pub struct PlayerRequestClassEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 39
 #[derive(Event)]
 pub struct DialogResponseEvent {
     pub player: Player,
@@ -416,54 +377,46 @@ pub struct DialogResponseEvent {
     pub input_text: String,
 }
 
-// 40
 #[derive(Event)]
 pub struct PlayerEnterGangZoneEvent {
     pub player: Player,
     pub zone: GangZone,
 }
 
-// 41
 #[derive(Event)]
 pub struct PlayerLeaveGangZoneEvent {
     pub player: Player,
     pub zone: GangZone,
 }
 
-// 42
 #[derive(Event)]
 pub struct PlayerClickGangZoneEvent {
     pub player: Player,
     pub zone: GangZone,
 }
 
-// 43
 #[derive(Event)]
 pub struct PlayerSelectedMenuRowEvent {
     pub player: Player,
     pub row: i32,
 }
 
-// 44
 #[derive(Event)]
 pub struct PlayerExitedMenuEvent {
     pub player: Player,
 }
 
-// 45
 #[derive(Event)]
 pub struct ObjectMovedEvent {
     pub object: Object,
 }
 
-// 46
 #[derive(Event)]
 pub struct PlayerObjectMovedEvent {
     pub player: Player,
     pub object: PlayerObject,
 }
 
-// 47
 #[derive(Event)]
 pub struct PlayerEditObjectEvent {
     pub player: Player,
@@ -473,7 +426,6 @@ pub struct PlayerEditObjectEvent {
     pub rotation: Vector3,
 }
 
-// 48
 #[derive(Event)]
 pub struct PlayerObjectEditedEvent {
     pub player: Player,
@@ -483,7 +435,6 @@ pub struct PlayerObjectEditedEvent {
     pub rotation: Vector3,
 }
 
-// 49
 #[derive(Event)]
 pub struct PlayerEditAttachedObjectEvent {
     pub player: Player,
@@ -492,7 +443,6 @@ pub struct PlayerEditAttachedObjectEvent {
     pub data: ObjectAttachmentSlotData,
 }
 
-// 50
 #[derive(Event)]
 pub struct PlayerSelectObjectEvent {
     pub player: Player,
@@ -501,7 +451,6 @@ pub struct PlayerSelectObjectEvent {
     pub position: Vector3,
 }
 
-// 51
 #[derive(Event)]
 pub struct PlayerObjectSelectedEvent {
     pub player: Player,
@@ -510,63 +459,54 @@ pub struct PlayerObjectSelectedEvent {
     pub position: Vector3,
 }
 
-// 52
 #[derive(Event)]
 pub struct PlayerPickUpPickupEvent {
     pub player: Player,
     pub pickup: Pickup,
 }
 
-// 53
 #[derive(Event)]
 pub struct PlayerCancelTextDrawSelectionEvent {
     pub player: Player,
     pub handled: EventReturn<bool>,
 }
 
-// 54
 #[derive(Event)]
 pub struct PlayerCancelPlayerTextDrawSelectionEvent {
     pub player: Player,
     pub handled: EventReturn<bool>,
 }
 
-// 55
 #[derive(Event)]
 pub struct PlayerClickTextDrawEvent {
     pub player: Player,
     pub textdraw: TextDraw,
 }
 
-// 56
 #[derive(Event)]
 pub struct PlayerClickPlayerTextDrawEvent {
     pub player: Player,
     pub textdraw: PlayerTextDraw,
 }
 
-// 57
 #[derive(Event)]
 pub struct VehicleStreamInEvent {
     pub vehicle: Vehicle,
     pub player: Player,
 }
 
-// 58
 #[derive(Event)]
 pub struct VehicleStreamOutEvent {
     pub vehicle: Vehicle,
     pub player: Player,
 }
 
-// 59
 #[derive(Event)]
 pub struct VehicleDeathEvent {
     pub vehicle: Vehicle,
     pub player: Player,
 }
 
-// 60
 #[derive(Event)]
 pub struct PlayerEnterVehicleEvent {
     pub player: Player,
@@ -574,21 +514,18 @@ pub struct PlayerEnterVehicleEvent {
     pub passenger: bool,
 }
 
-// 61
 #[derive(Event)]
 pub struct PlayerExitVehicleEvent {
     pub player: Player,
     pub vehicle: Vehicle,
 }
 
-// 62
 #[derive(Event)]
 pub struct VehicleDamageStatusUpdateEvent {
     pub vehicle: Vehicle,
     pub player: Player,
 }
 
-// 63
 #[derive(Event)]
 pub struct VehiclePaintJobEvent {
     pub player: Player,
@@ -597,7 +534,6 @@ pub struct VehiclePaintJobEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 64
 #[derive(Event)]
 pub struct VehicleModEvent {
     pub player: Player,
@@ -606,7 +542,6 @@ pub struct VehicleModEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 65
 #[derive(Event)]
 pub struct VehicleResprayEvent {
     pub player: Player,
@@ -616,7 +551,6 @@ pub struct VehicleResprayEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 66
 #[derive(Event)]
 pub struct EnterExitModShopEvent {
     pub player: Player,
@@ -624,13 +558,11 @@ pub struct EnterExitModShopEvent {
     pub interior_id: i32,
 }
 
-// 67
 #[derive(Event)]
 pub struct VehicleSpawnEvent {
     pub vehicle: Vehicle,
 }
 
-// 68
 #[derive(Event)]
 pub struct UnoccupiedVehicleUpdateEvent {
     pub vehicle: Vehicle,
@@ -639,7 +571,6 @@ pub struct UnoccupiedVehicleUpdateEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 69
 #[derive(Event)]
 pub struct TrailerUpdateEvent {
     pub player: Player,
@@ -647,7 +578,6 @@ pub struct TrailerUpdateEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 70
 #[derive(Event)]
 pub struct VehicleSirenStateChangeEvent {
     pub player: Player,
@@ -656,14 +586,12 @@ pub struct VehicleSirenStateChangeEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 71
 #[derive(Event)]
 pub struct RconCommandEvent {
     pub cmd: String,
     pub handled: EventReturn<bool>,
 }
 
-// 72
 #[derive(Event)]
 pub struct RconLoginAttemptEvent {
     pub ip: String,
@@ -672,7 +600,6 @@ pub struct RconLoginAttemptEvent {
     pub handled: EventReturn<bool>,
 }
 
-// 73
 #[derive(Event)]
 pub struct TickEvent {
     pub elapsed: i32,

@@ -48,12 +48,10 @@ impl Parse for EntryArgs {
 pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
     let args = parse_macro_input!(args as EntryArgs);
 
-    // เลี่ยงการใช้ unwrap สุ่มสี่สุ่มห้า โดยกำหนดค่าเริ่มต้นให้กับชื่อ Component หากผู้ใช้ไม่ได้ระบุมา
     let component_name = args
         .name
         .unwrap_or_else(|| Lit::from(LitStr::new("OMPRS Gamemode", Span::call_site().into())));
 
-    // กำหนดค่าเริ่มต้นให้กับเวอร์ชัน Component เป็น (0,0,0,1) ในกรณีที่ไม่ได้ระบุเวอร์ชันมา
     let component_version = args
         .version
         .map_or_else(|| quote!((0, 0, 0, 1)), |v| quote!(#v));
@@ -91,10 +89,6 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
 
             let component = create_fn(
                 omprs::gen_uid(),
-                // as_ptr() keeps ownership in `component_name_cstr`; the C-API
-                // only needs the pointer during this call and does not retain it.
-                // into_raw() would transfer ownership to C with no way to reclaim it,
-                // causing a memory leak on every component load.
                 component_name_cstr.as_ptr(),
                 omprs::ComponentVersion {
                     major: #component_version.0,

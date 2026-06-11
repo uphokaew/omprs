@@ -39,9 +39,6 @@ macro_rules! load_function {
     ($name:expr) => {
         paste::paste! {
             let prefixed = stringify!($name);
-            // ใช้ if let แทน .expect เพื่อรองรับ optional functions
-            // ฟังก์ชันที่ไม่พบจะเก็บค่า 0 ไว้ใน AtomicUsize
-            // native! wrapper จะตรวจ addr == 0 แล้ว return default โดยอัตโนมัติ
             if let Some(address) = crate::helper::get_module_symbol_address("$CAPI", &prefixed) {
                 [<OMPRS_$name>].store(address, ::std::sync::atomic::Ordering::Relaxed);
             } else {
@@ -66,8 +63,10 @@ pub fn get_module_symbol_address(module: &str, symbol: &str) -> Option<usize> {
     let symbol = CString::new(symbol).unwrap();
 
     unsafe {
-        let handle = GetModuleHandleW(PCWSTR(module.as_ptr() as _)).unwrap();
-        GetProcAddress(handle, PCSTR(symbol.as_ptr() as _)).map(|func| func as usize)
+        match GetModuleHandleW(PCWSTR(module.as_ptr() as _)) {
+            Ok(handle) => GetProcAddress(handle, PCSTR(symbol.as_ptr() as _)).map(|func| func as usize),
+            Err(_) => None,
+        }
     }
 }
 
@@ -76,8 +75,6 @@ pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
     use std::ffi::CString;
     let symbol = CString::new(symbol).unwrap();
 
-    // dlsym returns NULL when the symbol is not found.
-    // Wrapping NULL as Some(0) would cause silent UB when the pointer is called.
     let ptr = unsafe { dlsym(std::ptr::null_mut(), symbol.as_ptr()) };
     if ptr.is_null() {
         None
@@ -101,7 +98,6 @@ macro_rules! add_handler {
     ($name:expr) => {
         paste::paste! {
             let cstring = std::ffi::CString::new(stringify!($name)).unwrap();
-            // Use OnceLock getter — safe, no static mut access
             if let Some(func) = crate::events::OMPRS_Event_AddHandler.get() {
                 func(
                     cstring.as_ptr(),

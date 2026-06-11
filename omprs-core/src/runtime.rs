@@ -1,5 +1,4 @@
 //! ตัวควบคุมวงจรเวลาและสถานะแอปพลิเคชัน Bevy (Bevy Runtime & Execution)
-
 use crate::events::Events;
 use std::{
     cell::{Cell, RefCell},
@@ -21,14 +20,14 @@ thread_local! {
 }
 
 /// ตัวกำหนดค่าความถี่การอัปเดตของ Bevy App เพื่อความประหยัดทรัพยากร (Throttling)
+/// ระยะเวลาหน่วงขั้นต่ำในการประมวลผลระบบ Bevy (มิลลิวินาที) เช่น 50ms (20Hz)
 #[derive(bevy_ecs::prelude::Resource)]
 pub struct BevyTickConfig {
-    /// ระยะเวลาหน่วงขั้นต่ำในการประมวลผลระบบ Bevy (มิลลิวินาที) เช่น 50ms (20Hz)
     pub throttle_ms: i32,
 }
 
+/// สร้างค่าตั้งค่าความถี่ใหม่ระบุเป็นมิลลิวินาที
 impl BevyTickConfig {
-    /// สร้างค่าตั้งค่าความถี่ใหม่ระบุเป็นมิลลิวินาที
     #[must_use]
     pub fn from_millis(ms: i32) -> Self {
         Self { throttle_ms: ms }
@@ -43,12 +42,12 @@ pub fn queue_api_call(callback: Box<dyn FnOnce()>) {
 }
 
 /// ลงทะเบียน Bevy App เข้ากับ Global Runtime
+/// ลงทะเบียน BevyEventDispatcher เป็นดีสแพตเชอร์หลักสำหรับ FFI Callbacks แบบอัตโนมัติ
 pub fn register_app(app: bevy_app::App) {
     BEVY_APP.with_borrow_mut(|slot| {
         *slot = Some(app);
     });
 
-    // ลงทะเบียน BevyEventDispatcher เป็นดีสแพตเชอร์หลักสำหรับ FFI Callbacks แบบอัตโนมัติ
     Runtime.with(|runtime| {
         let mut rt = runtime.borrow_mut();
         rt.push(Rc::new(RefCell::new(
@@ -64,7 +63,6 @@ where
 {
     let mut result = None;
 
-    // โคลนรายการโมดูลเพื่อหลีกเลี่ยงการกู้ยืมซ้ำซ้อน (Borrow Error) ระหว่างการกระจายเหตุการณ์
     let modules = Runtime.with(|runtime| runtime.borrow().clone());
 
     'outer: for module in modules.iter() {
@@ -72,7 +70,6 @@ where
             result = f(&mut *events);
 
             if result.is_some() {
-                // ตรวจสอบว่าต้องการตัดสายลูปทริกเกอร์หรือไม่ (Early Return)
                 let should_break = __terminate_event_chain.with(|terminate| {
                     if terminate.get() {
                         terminate.set(false);

@@ -9,7 +9,6 @@ use crate::types::vector::Vector3;
 pub use functions::load_functions;
 use std::ffi::c_void;
 
-/// โครงสร้างหลักประจําออบเจกต์ตัวละคร NPC (Actor)
 pub struct Actor {
     handle: *const c_void,
 }
