@@ -2,17 +2,22 @@
 use crate::events::Events;
 use std::{
     cell::{Cell, RefCell},
+    collections::VecDeque,
     rc::Rc,
+    sync::{Mutex, PoisonError},
 };
 
+/// จำนวน callback สูงสุดที่ดึงจาก `API_QUEUE` มารันต่อ 1 `OMPRS_OnTick` เพื่อกัน tick กระตุก
+pub const DEFAULT_API_QUEUE_BUDGET: usize = 64;
+
+/// คิวเก็บ API Call แบบ thread-safe เพื่อส่งงานจากเธรดอื่นกลับไปรันบน Main Thread ใน `OMPRS_OnTick`
+pub static API_QUEUE: Mutex<VecDeque<Box<dyn FnOnce() + Send>>> = Mutex::new(VecDeque::new());
+
 thread_local! {
-    /// ตัวแปรหลักสำหรับเก็บ Bevy App ใน Main Thread
+    /// ตัวแปรหลักสำหรับเก็บ Bevy App (ใช้งานเฉพาะ Main Thread ของ open.mp)
     pub static BEVY_APP: RefCell<Option<bevy_app::App>> = const { RefCell::new(None) };
 
-    /// คิวเก็บ API Call ที่ต้องการดีเฟอร์รันบน Main Thread
-    pub static API_QUEUE: RefCell<Vec<Box<dyn FnOnce()>>> = const { RefCell::new(Vec::new()) };
-
-    /// ทะเบียนโมดูลปลั๊กอิน (Events Module Registry)
+    /// ทะเบียนโมดูลปลั๊กอิน (Events Module Registry — ใช้งานเฉพาะ Main Thread ของ open.mp)
     pub static Runtime: RefCell<Vec<Rc<RefCell<dyn Events + 'static>>>> = RefCell::new(Vec::new());
 
     #[doc(hidden)]
@@ -34,11 +39,26 @@ impl BevyTickConfig {
     }
 }
 
-/// เพิ่มฟังก์ชันเข้าคิวรอรันเพื่อความเข้ากันได้ของ GDK Core
-pub fn queue_api_call(callback: Box<dyn FnOnce()>) {
-    API_QUEUE.with_borrow_mut(|queue| {
-        queue.push(callback);
-    });
+/// เพิ่มฟังก์ชันเข้าคิวเพื่อรันบน Main Thread ของ open.mp ใน `OMPRS_OnTick` ถัดไป
+/// เรียกใช้งานได้อย่างปลอดภัยทั้งจาก Main Thread และ Worker Thread
+pub fn queue_api_call(callback: Box<dyn FnOnce() + Send>) {
+    let mut queue = API_QUEUE.lock().unwrap_or_else(PoisonError::into_inner);
+    queue.push_back(callback);
+}
+
+/// ดึงฟังก์ชันที่รออยู่ใน `API_QUEUE` ออกมาไม่เกิน `max_items` รายการเพื่อรันบน Main Thread
+#[doc(hidden)]
+pub fn drain_api_queue_limited(max_items: usize) -> Vec<Box<dyn FnOnce() + Send>> {
+    let mut queue = API_QUEUE.lock().unwrap_or_else(PoisonError::into_inner);
+    let count = queue.len().min(max_items);
+    queue.drain(..count).collect()
+}
+
+/// ดึงฟังก์ชันทั้งหมดที่รออยู่ใน `API_QUEUE` ออกมาเพื่อรันบน Main Thread
+#[doc(hidden)]
+pub fn drain_api_queue() -> Vec<Box<dyn FnOnce() + Send>> {
+    let mut queue = API_QUEUE.lock().unwrap_or_else(PoisonError::into_inner);
+    queue.drain(..).collect()
 }
 
 /// ลงทะเบียน Bevy App เข้ากับ Global Runtime

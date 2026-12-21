@@ -1,7 +1,6 @@
 #![allow(clippy::all)]
 use super::{UnoccupiedVehicleUpdate, Vehicle};
 use crate::{events::EventArgs, players::Player, runtime::each_module, types::vector::Vector3};
-use std::mem::transmute;
 
 #[repr(C)]
 pub struct OnVehicleStreamInArgs {
@@ -289,7 +288,7 @@ pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
                 Vehicle::new((*args).value(|a| a.vehicle)),
                 Player::new((*args).value(|a| a.player)),
                 UnoccupiedVehicleUpdate {
-                    seat: transmute((*args).value(|a| a.seat)),
+                    seat: (*args).value(|a| a.seat),
                     position: Vector3::new(
                         (*args).value(|a| a.pos_x),
                         (*args).value(|a| a.pos_y),

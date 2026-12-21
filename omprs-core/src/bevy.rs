@@ -18,11 +18,10 @@ use crate::types::network::PeerDisconnectReason;
 use crate::types::vector::Vector3;
 use crate::vehicles::{UnoccupiedVehicleUpdate, Vehicle};
 use bevy_ecs::event::Event;
-use std::cell::Cell;
-use std::rc::Rc;
+use std::sync::{Arc, Mutex, PoisonError};
 
 #[derive(Clone)]
-pub struct EventReturn<T>(Rc<Cell<T>>);
+pub struct EventReturn<T>(Arc<Mutex<T>>);
 
 impl<T> std::fmt::Debug for EventReturn<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -32,18 +31,20 @@ impl<T> std::fmt::Debug for EventReturn<T> {
 
 impl<T: Copy> EventReturn<T> {
     pub fn new(val: T) -> Self {
-        Self(Rc::new(Cell::new(val)))
+        Self(Arc::new(Mutex::new(val)))
     }
     pub fn get(&self) -> T {
-        self.0.get()
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
     pub fn set(&self, val: T) {
-        self.0.set(val);
+        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = val;
     }
 }
-unsafe impl<T> Send for EventReturn<T> {}
-unsafe impl<T> Sync for EventReturn<T> {}
 
+// SAFETY: Bevy ECS requires `Component` and `Event` types to implement `Send + Sync`.
+// `omprs` disables Bevy's multi-threaded scheduler (`default-features = false`) and executes
+// all callbacks and systems strictly on the single-threaded open.mp main loop.
+// These C++ handle wrappers must never be sent to or dereferenced from another thread.
 unsafe impl Send for Player {}
 unsafe impl Sync for Player {}
 impl bevy_ecs::component::Component for Player {
@@ -51,6 +52,7 @@ impl bevy_ecs::component::Component for Player {
     type Mutability = bevy_ecs::component::Mutable;
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for Vehicle {}
 unsafe impl Sync for Vehicle {}
 impl bevy_ecs::component::Component for Vehicle {
@@ -58,6 +60,7 @@ impl bevy_ecs::component::Component for Vehicle {
     type Mutability = bevy_ecs::component::Mutable;
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for Actor {}
 unsafe impl Sync for Actor {}
 impl bevy_ecs::component::Component for Actor {
@@ -65,6 +68,7 @@ impl bevy_ecs::component::Component for Actor {
     type Mutability = bevy_ecs::component::Mutable;
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for NPC {}
 unsafe impl Sync for NPC {}
 impl bevy_ecs::component::Component for NPC {
@@ -72,6 +76,7 @@ impl bevy_ecs::component::Component for NPC {
     type Mutability = bevy_ecs::component::Mutable;
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for Object {}
 unsafe impl Sync for Object {}
 impl bevy_ecs::component::Component for Object {
@@ -79,6 +84,7 @@ impl bevy_ecs::component::Component for Object {
     type Mutability = bevy_ecs::component::Mutable;
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for PlayerObject {}
 unsafe impl Sync for PlayerObject {}
 impl bevy_ecs::component::Component for PlayerObject {
@@ -86,16 +92,20 @@ impl bevy_ecs::component::Component for PlayerObject {
     type Mutability = bevy_ecs::component::Mutable;
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for Pickup {}
 unsafe impl Sync for Pickup {}
 impl bevy_ecs::component::Component for Pickup {
     const STORAGE_TYPE: bevy_ecs::component::StorageType = bevy_ecs::component::StorageType::Table;
     type Mutability = bevy_ecs::component::Mutable;
 }
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for TextDraw {}
 unsafe impl Sync for TextDraw {}
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for PlayerTextDraw {}
 unsafe impl Sync for PlayerTextDraw {}
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
 unsafe impl Send for GangZone {}
 unsafe impl Sync for GangZone {}
 
@@ -163,6 +173,8 @@ pub struct ReceivePacketEvent {
     pub handled: EventReturn<bool>,
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
+// `data_ptr` is only valid during synchronous event dispatch on the main thread.
 unsafe impl Send for ReceivePacketEvent {}
 unsafe impl Sync for ReceivePacketEvent {}
 
@@ -175,6 +187,8 @@ pub struct ReceiveRpcEvent {
     pub handled: EventReturn<bool>,
 }
 
+// SAFETY: Same single-threaded open.mp main-loop invariant documented above.
+// `data_ptr` is only valid during synchronous event dispatch on the main thread.
 unsafe impl Send for ReceiveRpcEvent {}
 unsafe impl Sync for ReceiveRpcEvent {}
 

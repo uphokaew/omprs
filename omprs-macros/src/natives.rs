@@ -205,7 +205,7 @@ fn build_address_variable(
 ) -> proc_macro2::TokenStream {
     quote!(
         #[doc(hidden)]
-        pub static # orig_name : std::sync::atomic::AtomicUsize =
+        pub(crate) static # orig_name : std::sync::atomic::AtomicUsize =
             std::sync::atomic::AtomicUsize::new(0);
     )
 }
@@ -227,7 +227,7 @@ fn build_user_function(
     let call_stmt = match return_type {
         Some((_, is_struct)) if *is_struct => {
             quote!(
-                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Relaxed);
+                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Acquire);
                 if __addr == 0 { return None; }
                 let func: unsafe extern "C" fn(# (# orig_param_list) *) -> *const std::ffi::c_void =
                     unsafe { ::std::mem::transmute(__addr) };
@@ -236,7 +236,7 @@ fn build_user_function(
         }
         Some(_) => {
             quote!(
-                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Relaxed);
+                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Acquire);
                 if __addr == 0 { return Default::default(); }
                 let func: unsafe extern "C" fn(# (# orig_param_list) *) -> _ =
                     unsafe { ::std::mem::transmute(__addr) };
@@ -245,7 +245,7 @@ fn build_user_function(
         }
         None => {
             quote!(
-                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Relaxed);
+                let __addr = # orig_name .load(::std::sync::atomic::Ordering::Acquire);
                 if __addr == 0 { return; }
                 let func: unsafe extern "C" fn(# (# orig_param_list) *) =
                     unsafe { ::std::mem::transmute(__addr) };

@@ -212,7 +212,7 @@ impl Actor {
         functions::Actor_FromID(actorid)
     }
 
-    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
+    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self) + Send>) {
         let actor_id = self.get_id();
         queue_api_call(Box::new(move || {
             let actor = if let Some(actor) = Self::from_id(actor_id) {

@@ -40,7 +40,7 @@ macro_rules! load_function {
         paste::paste! {
             let prefixed = stringify!($name);
             if let Some(address) = crate::helper::get_module_symbol_address("$CAPI", &prefixed) {
-                [<OMPRS_$name>].store(address, ::std::sync::atomic::Ordering::Relaxed);
+                [<OMPRS_$name>].store(address, ::std::sync::atomic::Ordering::Release);
             } else {
                 log::warn!(
                     "Function '{}' not found in server API — calls will be no-ops. \
@@ -60,7 +60,7 @@ pub fn get_module_symbol_address(module: &str, symbol: &str) -> Option<usize> {
         .encode_utf16()
         .chain(iter::once(0))
         .collect::<Vec<u16>>();
-    let symbol = CString::new(symbol).unwrap();
+    let symbol = CString::new(symbol).ok()?;
 
     unsafe {
         match GetModuleHandleW(PCWSTR(module.as_ptr() as _)) {
@@ -73,7 +73,7 @@ pub fn get_module_symbol_address(module: &str, symbol: &str) -> Option<usize> {
 #[cfg(target_os = "linux")]
 pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
     use std::ffi::CString;
-    let symbol = CString::new(symbol).unwrap();
+    let symbol = CString::new(symbol).ok()?;
 
     let ptr = unsafe { dlsym(std::ptr::null_mut(), symbol.as_ptr()) };
     if ptr.is_null() {
@@ -97,13 +97,19 @@ pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
 macro_rules! add_handler {
     ($name:expr) => {
         paste::paste! {
-            let cstring = std::ffi::CString::new(stringify!($name)).unwrap();
+            let Ok(cstring) = std::ffi::CString::new(stringify!($name)) else {
+                log::error!("Invalid event handler name '{}'", stringify!($name));
+                return;
+            };
             if let Some(func) = crate::events::OMPRS_Event_AddHandler.get() {
-                func(
+                let ok = func(
                     cstring.as_ptr(),
                     0,
                     [<OMPRS_$name:camel>] as *const std::ffi::c_void,
                 );
+                if !ok {
+                    log::error!("Event_AddHandler failed for '{}'", stringify!($name));
+                }
             } else {
                 log::error!("Event_AddHandler not initialized when registering '{}'", stringify!($name));
             }

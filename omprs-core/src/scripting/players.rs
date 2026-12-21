@@ -1817,7 +1817,7 @@ impl Player {
         functions::Player_IsUsingOmp(self)
     }
 
-    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
+    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self) + Send>) {
         let player_id = self.get_id();
         queue_api_call(Box::new(move || {
             let player = if let Some(player) = Self::from_id(player_id) {

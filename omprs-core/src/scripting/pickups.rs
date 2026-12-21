@@ -161,7 +161,7 @@ impl Pickup {
         functions::Pickup_FromID(pickupid)
     }
 
-    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
+    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self) + Send>) {
         let pickup_id = self.get_id();
         queue_api_call(Box::new(move || {
             let pickup = if let Some(pickup) = Self::get_from_id(pickup_id) {

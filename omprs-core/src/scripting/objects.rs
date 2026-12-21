@@ -381,7 +381,7 @@ impl Object {
         functions::Object_FromID(id)
     }
 
-    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
+    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self) + Send>) {
         let object_id = self.get_id();
         queue_api_call(Box::new(move || {
             let object = if let Some(object) = Self::from_id(object_id) {

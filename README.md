@@ -347,3 +347,184 @@ fn build(&self, app: &mut App) {
        .add_observer(on_player_disconnect);
 }
 ```
+
+---
+
+### 4. การทำงาน I/O หนัก ๆ และ HTTP GET API แบบไม่บล็อก Tick (Non-Blocking Heavy I/O)
+
+เนื่องจากลูปหลักของ `open.mp` และ Bevy ใน `omprs` ทำงานแบบ **Single-Thread** หากเรียก HTTP GET, Database Query, หรืออ่าน/เขียนไฟล์ขนาดใหญ่โดยตรงใน Observer หรือ System จะทำให้ทั้งเซิร์ฟเวอร์ค้าง (Tick ตก)
+
+> [!WARNING]
+> **กฎเหล็ก:** ห้ามเรียกฟังก์ชัน FFI ของ `omprs` (เช่น `player.get_name()`, `player.get_ip()`, `player.send_client_message()`) หรือถือ handle (`Player`, `Vehicle`, `Object` ฯลฯ) ข้ามไปใช้ใน Worker Thread โดยตรง
+> ให้ **อ่านและคัดลอกข้อมูลที่จำเป็นบน Main Thread ก่อน** (เช่น `player_id`, `Entity`, `session_token`, `String`) แล้วส่งเฉพาะข้อมูลปกติไปให้ Worker Thread ทำงาน
+
+#### แนวทางที่ 1: ใช้ `std::thread::spawn` คู่กับ `omprs::queue_api_call` (เหมาะกับงานที่นาน ๆ ทำที)
+
+ส่งงาน I/O ไปรันบน Worker Thread แล้วส่งผลลัพธ์กลับมาทำงานบน Main Thread ผ่าน `queue_api_call` ซึ่ง `OMPRS_OnTick` จะดึงไปรันให้อัตโนมัติ
+
+> [!IMPORTANT]
+> ควรเก็บ `session_id` / `token` (หรือ `Entity`) ไว้ตรวจสอบเสมอ เพราะระหว่างที่รอ API ตอบกลับ ผู้เล่นอาจออกเกมแล้วมีผู้เล่นใหม่เข้ามาใช้ `player_id` เดิมซ้ำ
+
+```rust
+use std::sync::atomic::{AtomicU64, Ordering};
+use omprs::{Colour, Player, queue_api_call};
+use omprs::bevy_ecs::prelude::*;
+use omprs::PlayerCommandTextEvent;
+
+static NEXT_SESSION: AtomicU64 = AtomicU64::new(1);
+
+#[derive(Component)]
+pub struct PlayerSession {
+    pub player_id: i32,
+    pub token: u64,
+}
+
+// ใช้ใน Bevy Resource เก็บ token ปัจจุบันของแต่ละ slot เพื่อตรวจตอน callback กลับมา
+#[derive(Resource, Default)]
+pub struct ActiveSessions {
+    pub tokens: std::collections::HashMap<i32, u64>,
+}
+
+fn on_player_command(
+    trigger: On<PlayerCommandTextEvent>,
+    sessions: Res<ActiveSessions>,
+) {
+    if trigger.message == "/profile" {
+        // 1. อ่านข้อมูลที่ต้องใช้บน Main Thread เท่านั้น (ไม่ส่ง Player handle ข้ามเธรด)
+        let player_id = trigger.player.get_id();
+        let name = trigger.player.get_name();
+        let Some(&expected_token) = sessions.tokens.get(&player_id) else {
+            return;
+        };
+
+        let _ = trigger
+            .player
+            .send_client_message(Colour::from_rgb(200, 200, 200), "กำลังดึงข้อมูล...");
+        trigger.handled.set(true);
+
+        // 2. ทำงาน I/O / HTTP GET บน Worker Thread (ไม่บล็อกเซิร์ฟเวอร์)
+        std::thread::spawn(move || {
+            // ตัวอย่าง: เรียก HTTP GET ด้วยไลบรารีของฝั่ง gamemode เช่น ureq / reqwest
+            let result_text = fetch_profile_blocking(&name);
+
+            // 3. ส่งผลลัพธ์กลับไปทำงานบน Main Thread ในรอบ onTick ถัดไป
+            queue_api_call(Box::new(move || {
+                // ตรวจสอบอีกครั้งว่าผู้เล่นคนเดิมยังออนไลน์อยู่ (กัน slot ID ซ้ำ)
+                let still_same_player = omprs::BEVY_APP.with_borrow(|app_opt| {
+                    app_opt
+                        .as_ref()
+                        .and_then(|app| app.world().get_resource::<ActiveSessions>())
+                        .and_then(|s| s.tokens.get(&player_id))
+                        .is_some_and(|&t| t == expected_token)
+                });
+
+                if !still_same_player {
+                    return;
+                }
+
+                if let Some(player) = Player::from_id(player_id) {
+                    let _ = player.send_client_message(
+                        Colour::from_rgb(0, 255, 0),
+                        &format!("ผลลัพธ์ API: {result_text}"),
+                    );
+                }
+            }));
+        });
+    }
+}
+
+fn fetch_profile_blocking(name: &str) -> String {
+    // ใส่โค้ดเรียก API จริงของคุณที่นี่ (ทำงานใน Worker Thread จึงไม่ทำให้ Tick ตก)
+    format!("profile({name})")
+}
+```
+
+#### แนวทางที่ 2: ใช้ `std::sync::mpsc::channel` + Bevy System จำกัดจำนวนต่อ Tick (แนะนำสำหรับ I/O ปริมาณมาก)
+
+ข้อดีเหนือ `queue_api_call` คือคุณสามารถ **จำกัดจำนวนผลลัพธ์ที่ประมวลผลต่อ 1 Tick** ได้เอง (เช่นไม่เกิน 32 รายการ/ติ๊ก) ป้องกันเฟรมกระตุกเวลาผลลัพธ์ API ไหลกลับมาพร้อมกันจำนวนมาก
+
+```rust
+use std::sync::{Mutex, mpsc};
+use omprs::{Colour, Player};
+use omprs::bevy_app::{App, Plugin};
+use omprs::bevy_ecs::prelude::*;
+
+pub struct ApiResult {
+    pub player_id: i32,
+    pub session_token: u64,
+    pub payload: String,
+}
+
+#[derive(Resource)]
+pub struct ApiBridge {
+    pub tx: mpsc::Sender<ApiResult>,
+    pub rx: Mutex<mpsc::Receiver<ApiResult>>,
+}
+
+impl Default for ApiBridge {
+    fn default() -> Self {
+        let (tx, rx) = mpsc::channel();
+        Self {
+            tx,
+            rx: Mutex::new(rx),
+        }
+    }
+}
+
+pub struct AsyncApiPlugin;
+
+impl Plugin for AsyncApiPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<ApiBridge>()
+            .add_systems(Update, drain_api_results);
+    }
+}
+
+// จำกัดงานสูงสุดต่อ Tick เพื่อไม่ให้ Tick ตกเมื่อ API ตอบกลับพร้อมกันจำนวนมาก
+const MAX_RESULTS_PER_TICK: usize = 32;
+
+fn drain_api_results(
+    bridge: Res<ApiBridge>,
+    sessions: Res<ActiveSessions>,
+) {
+    let Ok(rx) = bridge.rx.lock() else {
+        return;
+    };
+
+    for _ in 0..MAX_RESULTS_PER_TICK {
+        let Ok(res) = rx.try_recv() else {
+            break;
+        };
+
+        // ตรวจ token ก่อนนำผลลัพธ์ไปอัปเดตเกมหรือส่งข้อความ
+        if sessions.tokens.get(&res.player_id) != Some(&res.session_token) {
+            continue;
+        }
+
+        if let Some(player) = Player::from_id(res.player_id) {
+            let _ = player.send_client_message(
+                Colour::from_rgb(0, 255, 255),
+                &res.payload,
+            );
+        }
+    }
+}
+
+// ตัวอย่างตอนสั่งยิงงานจาก Observer (รับ `bridge: Res<ApiBridge>`):
+fn dispatch_get_api(tx: mpsc::Sender<ApiResult>, player_id: i32, session_token: u64) {
+    std::thread::spawn(move || {
+        // ทำ HTTP GET / DB Query หนัก ๆ บน Worker Thread
+        let payload = "ข้อมูลจาก API".to_string();
+        let _ = tx.send(ApiResult {
+            player_id,
+            session_token,
+            payload,
+        });
+    });
+}
+```
+
+#### หมายเหตุการใช้งานร่วมกับ `tokio` / HTTP Client
+* ตัว SDK `omprs` ไม่ผูกติดกับ async runtime ตัวใด คุณสามารถเพิ่ม `tokio`, `reqwest`, `ureq`, หรือ `sqlx` ใน `Cargo.toml` ของโปรเจกต์ **gamemode** เองได้
+* หากใช้ `tokio` ให้สร้าง runtime ไว้ใน `Resource` (หรือ thread pool แยก) แล้วยิง `runtime.spawn(...)` จาก Main Thread จากนั้นส่งผลลัพธ์กลับผ่าน `mpsc::Sender` หรือ `queue_api_call` ตามตัวอย่างข้างต้น
+* การเรียก `log::info!` / `log::error!` จาก Worker Thread ผ่าน `OmpLogger` ปลอดภัยแล้ว เพราะระบบจะส่งข้อความเข้า `queue_api_call` ไปรัน `Core_Log` บน Main Thread ให้อัตโนมัติ

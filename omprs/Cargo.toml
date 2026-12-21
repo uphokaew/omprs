@@ -12,9 +12,4 @@ publish.workspace = true
 omprs-core = { path = "../omprs-core", version = "2.1.0" }
 bevy_app = { workspace = true }
 bevy_ecs = { workspace = true }
-bevy_log = { workspace = true }
 log = { workspace = true }
-lazy_static = "1.5.0"
-dashmap = "6.1.0"
-rand = "0.8"
-crc32fast = "1.5.0"

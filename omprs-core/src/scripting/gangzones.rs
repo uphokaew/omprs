@@ -186,7 +186,7 @@ impl GangZone {
         functions::GangZone_FromID(gangzoneid)
     }
 
-    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
+    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self) + Send>) {
         let gangzone_id = self.get_id();
         queue_api_call(Box::new(move || {
             let gangzone = if let Some(gangzone) = Self::from_id(gangzone_id) {

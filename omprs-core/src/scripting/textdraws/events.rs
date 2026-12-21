@@ -10,15 +10,17 @@ pub struct OnPlayerCancelTextDrawSelectionArgs {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelTextDrawSelectionArgs>,
-) {
+) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
-            script.on_player_cancel_text_draw_selection(Player::new((*args).value(|a| a.player)));
-            None
-        });
+            Some(script.on_player_cancel_text_draw_selection(Player::new(
+                (*args).value(|a| a.player),
+            )))
+        })
+        .unwrap_or(true)
     }
 }
 
@@ -30,17 +32,17 @@ pub struct OnPlayerCancelPlayerTextDrawSelectionArgs {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelPlayerTextDrawSelectionArgs>,
-) {
+) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
-            script.on_player_cancel_player_text_draw_selection(Player::new(
+            Some(script.on_player_cancel_player_text_draw_selection(Player::new(
                 (*args).value(|a| a.player),
-            ));
-            None
-        });
+            )))
+        })
+        .unwrap_or(true)
     }
 }
 

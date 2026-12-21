@@ -33,18 +33,18 @@ pub struct OnPlayerRequestDownloadArgs {
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerRequestDownload(
     args: *const EventArgs<OnPlayerRequestDownloadArgs>,
-) {
+) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
-            script.on_player_request_download(
+            Some(script.on_player_request_download(
                 Player::new((*args).value(|a| a.player)),
                 transmute((*args).value(|a| a.model_type)),
                 (*args).value(|a| a.checksum),
-            );
-            None
-        });
+            ))
+        })
+        .unwrap_or(true)
     }
 }

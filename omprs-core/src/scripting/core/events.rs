@@ -21,33 +21,51 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
         let elapsed_us = (*args).value(|a| a.elapsed);
         let elapsed = elapsed_us / 1000;
 
-        // ดึงฟังก์ชันที่รอการดีเฟอร์มารันบน Main Thread ก่อนรัน Bevy
-        let api_calls = crate::runtime::API_QUEUE.with_borrow_mut(|q| std::mem::take(q));
+        // ดึงฟังก์ชันที่รอการดีเฟอร์มารันบน Main Thread ตาม budget ต่อติ๊กเพื่อกัน tick กระตุก
+        let api_calls =
+            crate::runtime::drain_api_queue_limited(crate::runtime::DEFAULT_API_QUEUE_BUDGET);
         for callback in api_calls {
             callback();
         }
 
-        // อัปเดตเฟรมของ Bevy ECS พร้อมระบบป้องกันการรันถี่เกินไป (Tick Throttling)
-        BEVY_APP.with_borrow_mut(|app_opt| {
-            if let Some(app) = app_opt.as_mut() {
-                let throttle_ms = app
-                    .world()
-                    .get_resource::<crate::runtime::BevyTickConfig>()
-                    .map(|cfg| cfg.throttle_ms)
-                    .unwrap_or(0); // 0 = รันปกติในทุกๆ ติ๊กเวลาของ open.mp
+        // นำ App ออกจาก BEVY_APP ชั่วคราวระหว่างรัน app.update() เพื่อป้องกัน BorrowMutError จาก re-entrancy
+        let maybe_app = BEVY_APP.with_borrow_mut(|app_opt| app_opt.take());
+        if let Some(mut app) = maybe_app {
+            let throttle_ms = app
+                .world()
+                .get_resource::<crate::runtime::BevyTickConfig>()
+                .map(|cfg| cfg.throttle_ms)
+                .unwrap_or(0); // 0 = รันปกติในทุกๆ ติ๊กเวลาของ open.mp
 
-                if throttle_ms <= 0 {
-                    app.update();
-                } else {
-                    static mut ACCUMULATED_MS: i32 = 0;
-                    ACCUMULATED_MS += elapsed;
-                    if ACCUMULATED_MS >= throttle_ms {
-                        app.update();
-                        ACCUMULATED_MS = 0;
+            if throttle_ms <= 0 {
+                app.update();
+            } else {
+                // สะสมเป็นไมโครวินาทีเพื่อกันการปัดเศษเป็น 0 บนติ๊กที่เร็วกว่า 1ms
+                thread_local! {
+                    static ACCUMULATED_US: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
+                }
+                let throttle_us = i64::from(throttle_ms).saturating_mul(1000);
+                let should_update = ACCUMULATED_US.with(|acc| {
+                    let total = acc.get().saturating_add(i64::from(elapsed_us.max(0)));
+                    if total >= throttle_us {
+                        acc.set(0);
+                        true
+                    } else {
+                        acc.set(total);
+                        false
                     }
+                });
+                if should_update {
+                    app.update();
                 }
             }
-        });
+
+            BEVY_APP.with_borrow_mut(|app_opt| {
+                if app_opt.is_none() {
+                    *app_opt = Some(app);
+                }
+            });
+        }
 
         // กระจายเหตุการณ์ไปยังโมดูลแบบดั้งเดิม
         each_module(move |script| {

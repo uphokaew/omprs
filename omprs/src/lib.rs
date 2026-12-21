@@ -21,7 +21,6 @@ pub use omprs_core::{
 // Re-export Bevy crates for the gamemode developer
 pub use bevy_app;
 pub use bevy_ecs;
-pub use bevy_log;
 
 /// สารบัญการดึงข้อมูลและประเภทออบเจกต์หลัก (Prelude)
 ///
@@ -31,7 +30,6 @@ pub mod prelude {
     // 1. นำเข้า Bevy Preludes ที่จำเป็น
     pub use bevy_app::{App, Plugin};
     pub use bevy_ecs::prelude::*;
-    pub use bevy_log::{LogPlugin, debug, error, info, trace, warn};
 
     // 2. นำเข้าเครดิตแกนกลางและระบบมาโคร
     pub use crate::{BevyTickConfig, main, register_app};

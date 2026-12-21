@@ -619,7 +619,7 @@ impl Vehicle {
         functions::Vehicle_GetID(self)
     }
 
-    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self)>) {
+    fn defer_api_call(&self, callback: Box<dyn FnOnce(Self) + Send>) {
         let vehicle_id = self.get_id();
         queue_api_call(Box::new(move || {
             let vehicle = if let Some(vehicle) = Self::get_from_id(vehicle_id) {

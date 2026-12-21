@@ -7,18 +7,28 @@
 
 use log::{Level, Log, Metadata, Record, SetLoggerError};
 use omprs_core::core::functions::Core_Log as log;
+use omprs_core::queue_api_call;
+use std::thread::ThreadId;
 
 /// Logger ที่ forward `log` crate ไปยัง open.mp `Core_Log` C-API
+///
+/// หากถูกเรียกจากเธรดอื่นที่ไม่ใช่ Main Thread จะส่งเข้า `queue_api_call`
+/// เพื่อให้ `Core_Log` ถูกรันบน Main Thread ของ open.mp เสมอ
 pub struct OmpLogger {
     /// ระดับ log สูงสุดที่จะส่งผ่าน
     max_level: Level,
+    /// ThreadId ของ Main Thread ที่ติดตั้ง logger
+    main_thread: ThreadId,
 }
 
 impl OmpLogger {
-    /// สร้าง OmpLogger ใหม่พร้อมกำหนด max log level
+    /// สร้าง OmpLogger ใหม่พร้อมกำหนด max log level และบันทึก ThreadId ของ Main Thread
     #[must_use]
     fn new(max_level: Level) -> Self {
-        Self { max_level }
+        Self {
+            max_level,
+            main_thread: std::thread::current().id(),
+        }
     }
 }
 
@@ -39,7 +49,13 @@ impl Log for OmpLogger {
             record.target(),
             record.args()
         );
-        log(&msg);
+        if std::thread::current().id() == self.main_thread {
+            log(&msg);
+        } else {
+            queue_api_call(Box::new(move || {
+                log(&msg);
+            }));
+        }
     }
 
     fn flush(&self) {}

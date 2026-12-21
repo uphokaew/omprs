@@ -1,11 +1,12 @@
 #![allow(clippy::all)]
-use super::Player;
+use super::{Player, PlayerState, PlayerWeapon};
 use crate::events::EventArgs;
 use crate::objects::{Object, PlayerObject};
 use crate::runtime::each_module;
 use crate::types::stringview::StringView;
 use crate::types::vector::Vector3;
 use crate::vehicles::Vehicle;
+use num_traits::FromPrimitive;
 use std::mem::transmute;
 
 #[repr(C)]
@@ -244,7 +245,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
         each_module(move |script| {
             Some(script.on_player_shot_missed(
                 Player::new((*args).value(|a| a.player)),
-                transmute((*args).value(|a| a.weapon) as u8),
+                PlayerWeapon::from_i32((*args).value(|a| a.weapon)).unwrap_or_default(),
                 Vector3::new(
                     (*args).value(|a| a.x),
                     (*args).value(|a| a.y),
@@ -278,7 +279,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
             Some(script.on_player_shot_player(
                 Player::new((*args).value(|a| a.player)),
                 Player::new((*args).value(|a| a.target)),
-                transmute((*args).value(|a| a.weapon) as u8),
+                PlayerWeapon::from_i32((*args).value(|a| a.weapon)).unwrap_or_default(),
                 Vector3::new(
                     (*args).value(|a| a.x),
                     (*args).value(|a| a.y),
@@ -312,7 +313,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
             Some(script.on_player_shot_vehicle(
                 Player::new((*args).value(|a| a.player)),
                 Vehicle::new((*args).value(|a| a.target)),
-                transmute((*args).value(|a| a.weapon) as u8),
+                PlayerWeapon::from_i32((*args).value(|a| a.weapon)).unwrap_or_default(),
                 Vector3::new(
                     (*args).value(|a| a.x),
                     (*args).value(|a| a.y),
@@ -346,7 +347,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
             Some(script.on_player_shot_object(
                 Player::new((*args).value(|a| a.player)),
                 Object::new((*args).value(|a| a.target)),
-                transmute((*args).value(|a| a.weapon) as u8),
+                PlayerWeapon::from_i32((*args).value(|a| a.weapon)).unwrap_or_default(),
                 Vector3::new(
                     (*args).value(|a| a.x),
                     (*args).value(|a| a.y),
@@ -383,7 +384,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
                     (*args).value(|a| a.target),
                     Player::new((*args).value(|a| a.player)),
                 ),
-                transmute((*args).value(|a| a.weapon) as u8),
+                PlayerWeapon::from_i32((*args).value(|a| a.weapon)).unwrap_or_default(),
                 Vector3::new(
                     (*args).value(|a| a.x),
                     (*args).value(|a| a.y),
@@ -529,8 +530,8 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStateChange(
         each_module(move |script| {
             script.on_player_state_change(
                 Player::new((*args).value(|a| a.player)),
-                transmute((*args).value(|a| a.new_state)),
-                transmute((*args).value(|a| a.old_state)),
+                PlayerState::from((*args).value(|a| a.new_state)),
+                PlayerState::from((*args).value(|a| a.old_state)),
             );
             None
         });
