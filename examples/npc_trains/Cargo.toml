@@ -1,0 +1,15 @@
+[package]
+name = "npc_trains"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+omprs = { path = "../../omprs" }
+bevy_app = { version = "0.18.1", default-features = false }
+bevy_ecs = { version = "0.18.1", default-features = false }
+log = "0.4"

@@ -285,3 +285,52 @@ fn build_user_function(
         quote!(pub fn # name(# (# param_list) *) { # (# body) * })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{CreateNative, generate_native_wrapper};
+
+    #[test]
+    fn create_native_parses_struct_mut_and_return_type() {
+        let parsed: CreateNative =
+            syn::parse_str("Player_GetName, player: struct Player, name: mut str, size: usize, -> i32")
+                .expect("should parse native signature");
+        assert_eq!(parsed.name.to_string(), "Player_GetName");
+        assert_eq!(parsed.params.len(), 3);
+        assert!(parsed.params[0].is_struct);
+        assert!(!parsed.params[0].is_mut);
+        assert!(parsed.params[1].is_mut);
+        assert_eq!(parsed.params[1].ty.to_string(), "str");
+        assert!(parsed.return_type.is_some());
+        assert!(!parsed.return_type.as_ref().expect("return_type").1);
+    }
+
+    #[test]
+    fn create_native_parses_void_no_params() {
+        let parsed: CreateNative = syn::parse_str("Core_Stop").expect("should parse void native");
+        assert_eq!(parsed.name.to_string(), "Core_Stop");
+        assert!(parsed.params.is_empty());
+        assert!(parsed.return_type.is_none());
+    }
+
+    #[test]
+    fn create_native_parses_struct_return_type() {
+        let parsed: CreateNative =
+            syn::parse_str("Player_FromID, id: i32, -> struct Player")
+                .expect("should parse struct-returning native");
+        assert!(parsed.return_type.expect("return_type").1);
+    }
+
+    #[test]
+    fn generate_native_wrapper_emits_atomic_and_buffer_guard() {
+        let parsed: CreateNative = syn::parse_str(
+            "Config_GetAsString, cvar: str, output: mut str, output_len: usize, -> i32",
+        )
+        .expect("should parse Config_GetAsString");
+        let output = generate_native_wrapper(&parsed).to_string();
+        assert!(output.contains("OMPRS_Config_GetAsString"));
+        assert!(output.contains("pub fn Config_GetAsString"));
+        assert!(output.contains("checked_add"));
+        assert!(output.contains("try_from"));
+    }
+}

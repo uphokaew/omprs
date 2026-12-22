@@ -100,7 +100,7 @@ impl TextDraw {
     /// ปรับสัดส่วนระยะห่างของตัวอักษรให้สมดุล (Proportional)
     #[must_use]
     pub fn set_proportional(&self, set: bool) -> bool {
-        functions::TextDraw_SetSetProportional(self, set)
+        functions::TextDraw_SetProportional(self, set)
     }
 
     /// กำหนดอนุญาตให้ TextDraw สามารถถูกคลิกเลือกได้หรือไม่

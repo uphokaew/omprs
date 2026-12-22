@@ -83,3 +83,50 @@ pub fn init_omp_logger(max_level: Level) -> Result<(), SetLoggerError> {
     log::set_max_level(max_level.to_level_filter());
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::OmpLogger;
+    use log::{Level, Log, Metadata, Record};
+    use std::sync::Arc;
+
+    #[test]
+    fn omp_logger_enabled_respects_max_level() {
+        let logger = OmpLogger::new(Level::Info);
+        assert!(logger.enabled(&Metadata::builder().level(Level::Error).build()));
+        assert!(logger.enabled(&Metadata::builder().level(Level::Warn).build()));
+        assert!(logger.enabled(&Metadata::builder().level(Level::Info).build()));
+        assert!(!logger.enabled(&Metadata::builder().level(Level::Debug).build()));
+        assert!(!logger.enabled(&Metadata::builder().level(Level::Trace).build()));
+    }
+
+    #[test]
+    fn omp_logger_drops_disabled_record_and_flushes() {
+        let logger = OmpLogger::new(Level::Info);
+        let record = Record::builder()
+            .args(format_args!("filtered debug message"))
+            .level(Level::Debug)
+            .target("test")
+            .build();
+        logger.log(&record);
+        logger.flush();
+    }
+
+    #[test]
+    fn omp_logger_queues_off_thread_log_to_api_queue() {
+        let logger = Arc::new(OmpLogger::new(Level::Info));
+        let worker_logger = Arc::clone(&logger);
+        std::thread::spawn(move || {
+            let record = Record::builder()
+                .args(format_args!("hello from worker"))
+                .level(Level::Info)
+                .target("worker")
+                .build();
+            worker_logger.log(&record);
+        })
+        .join()
+        .expect("worker thread panicked");
+
+        assert!(omprs_core::runtime::api_queue_len() >= 1);
+    }
+}
