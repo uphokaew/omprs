@@ -1,5 +1,5 @@
 #![allow(clippy::all)]
-use super::{Player, PlayerState, PlayerWeapon};
+use super::{BodyPart, Player, PlayerClickSource, PlayerState, PlayerWeapon};
 use crate::events::EventArgs;
 use crate::objects::{Object, PlayerObject};
 use crate::runtime::each_module;
@@ -7,7 +7,7 @@ use crate::types::stringview::StringView;
 use crate::types::vector::Vector3;
 use crate::vehicles::Vehicle;
 use num_traits::FromPrimitive;
-use std::mem::transmute;
+use crate::types::network::PeerDisconnectReason;
 
 #[repr(C)]
 pub struct OnPlayerConnectArgs {
@@ -134,7 +134,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerDisconnect(args: *const EventArgs<OnPlaye
         each_module(move |script| {
             script.on_player_disconnect(
                 Player::new((*args).value(|a| a.player)),
-                transmute((*args).value(|a| a.reason)),
+                PeerDisconnectReason::from_i32((*args).value(|a| a.reason)).unwrap_or_default(),
             );
             None
         });
@@ -152,12 +152,12 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestSpawn(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_request_spawn(Player::new((*args).value(|a| a.player))))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -215,13 +215,13 @@ pub struct OnPlayerTextArgs {
 pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextArgs>) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         let player = Player::new((*args).value(|a| a.player));
         let message = ((*args).value(|a| a.text)).get_data();
 
         each_module(move |script| Some(script.on_player_text(player, message.clone())))
-            .unwrap_or_default()
+            .unwrap_or(true)
     }
 }
 
@@ -240,7 +240,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_shot_missed(
@@ -253,7 +253,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
                 ),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -273,7 +273,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_shot_player(
@@ -287,7 +287,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
                 ),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -307,7 +307,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_shot_vehicle(
@@ -321,7 +321,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
                 ),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -341,7 +341,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_shot_object(
@@ -355,7 +355,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
                 ),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -375,7 +375,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_shot_player_object(
@@ -392,7 +392,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
                 ),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -451,7 +451,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerTakeDamage(args: *const EventArgs<OnPlaye
                 from,
                 (*args).value(|a| a.amount),
                 (*args).value(|a| a.weapon),
-                transmute((*args).value(|a| a.bodypart)),
+                BodyPart::from_i32((*args).value(|a| a.bodypart)).unwrap_or_default(),
             );
             None
         });
@@ -479,7 +479,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamage(args: *const EventArgs<OnPlaye
                 Player::new((*args).value(|a| a.to)),
                 (*args).value(|a| a.amount),
                 (*args).value(|a| a.weapon),
-                transmute((*args).value(|a| a.bodypart)),
+                BodyPart::from_i32((*args).value(|a| a.bodypart)).unwrap_or_default(),
             );
             None
         });
@@ -585,7 +585,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayer(
             script.on_player_click_player(
                 Player::new((*args).value(|a| a.player)),
                 Player::new((*args).value(|a| a.clicked)),
-                transmute((*args).value(|a| a.source)),
+                PlayerClickSource::from_i32((*args).value(|a| a.source)).unwrap_or_default(),
             );
             None
         });
@@ -629,11 +629,11 @@ pub struct OnPlayerUpdateArgs {
 pub unsafe extern "C" fn OMPRS_OnPlayerUpdate(args: *const EventArgs<OnPlayerUpdateArgs>) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_update(Player::new((*args).value(|a| a.player))))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }

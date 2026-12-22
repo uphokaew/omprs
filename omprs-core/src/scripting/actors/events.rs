@@ -1,7 +1,7 @@
 #![allow(clippy::all)]
 use super::Actor;
-use crate::{events::EventArgs, players::Player, runtime::each_module};
-use std::mem::transmute;
+use crate::{events::EventArgs, players::{BodyPart, Player}, runtime::each_module};
+use num_traits::FromPrimitive;
 
 #[repr(C)]
 pub struct OnPlayerGiveDamageActorArgs {
@@ -27,7 +27,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamageActor(
                 Actor::new((*args).value(|a| a.actor)),
                 (*args).value(|a| a.amount),
                 (*args).value(|a| a.weapon),
-                transmute((*args).value(|a| a.part)),
+                BodyPart::from_i32((*args).value(|a| a.part)).unwrap_or_default(),
             );
             None
         });

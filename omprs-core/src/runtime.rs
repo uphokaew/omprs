@@ -46,6 +46,20 @@ pub fn queue_api_call(callback: Box<dyn FnOnce() + Send>) {
     queue.push_back(callback);
 }
 
+/// เพิ่มฟังก์ชันที่เข้าถึง Bevy ECS `World` เข้าคิวเพื่อรันบน Main Thread ใน `OMPRS_OnTick` ถัดไป
+/// ใช้สำหรับส่งผลลัพธ์จาก Worker Thread เข้า Bevy Resource/Event โดยไม่ต้องจับ `BEVY_APP` เอง
+pub fn queue_world_call(callback: Box<dyn FnOnce(&mut bevy_ecs::world::World) + Send>) {
+    queue_api_call(Box::new(move || {
+        BEVY_APP.with_borrow_mut(|app_opt| {
+            if let Some(app) = app_opt.as_mut() {
+                callback(app.world_mut());
+            } else {
+                log::warn!("queue_world_call dropped because BEVY_APP is not registered.");
+            }
+        });
+    }));
+}
+
 /// ดึงฟังก์ชันที่รออยู่ใน `API_QUEUE` ออกมาไม่เกิน `max_items` รายการเพื่อรันบน Main Thread
 #[doc(hidden)]
 pub fn drain_api_queue_limited(max_items: usize) -> Vec<Box<dyn FnOnce() + Send>> {

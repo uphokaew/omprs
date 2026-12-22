@@ -2,7 +2,8 @@
 use crate::{
     events::EventArgs, players::Player, runtime::each_module, types::stringview::StringView,
 };
-use std::mem::transmute;
+use super::DialogResponse;
+use num_traits::FromPrimitive;
 
 #[repr(C)]
 pub struct OnDialogResponseArgs {
@@ -23,7 +24,7 @@ pub unsafe extern "C" fn OMPRS_OnDialogResponse(args: *const EventArgs<OnDialogR
             script.on_dialog_response(
                 Player::new((*args).value(|a| a.player)),
                 (*args).value(|a| a.dialog_id),
-                transmute((*args).value(|a| a.response)),
+                DialogResponse::from_i32((*args).value(|a| a.response)).unwrap_or_default(),
                 (*args).value(|a| a.list_item),
                 ((*args).value(|a| a.input_text)).get_data(),
             );

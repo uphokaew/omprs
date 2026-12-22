@@ -155,7 +155,7 @@ pub unsafe extern "C" fn OMPRS_OnVehiclePaintJob(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_vehicle_paint_job(
@@ -164,7 +164,7 @@ pub unsafe extern "C" fn OMPRS_OnVehiclePaintJob(
                 (*args).value(|a| a.paint_job),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -179,7 +179,7 @@ pub struct OnVehicleModArgs {
 pub unsafe extern "C" fn OMPRS_OnVehicleMod(args: *const EventArgs<OnVehicleModArgs>) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_vehicle_mod(
@@ -188,7 +188,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleMod(args: *const EventArgs<OnVehicleModA
                 (*args).value(|a| a.component),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -206,7 +206,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleRespray(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_vehicle_respray(
@@ -216,7 +216,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleRespray(
                 (*args).value(|a| a.color2),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -281,7 +281,7 @@ pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_unoccupied_vehicle_update(
@@ -302,7 +302,7 @@ pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
                 },
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -318,7 +318,7 @@ pub unsafe extern "C" fn OMPRS_OnTrailerUpdate(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_trailer_update(
@@ -326,7 +326,7 @@ pub unsafe extern "C" fn OMPRS_OnTrailerUpdate(
                 Vehicle::new((*args).value(|a| a.trailer)),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }
 
@@ -343,7 +343,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleSirenStateChange(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_vehicle_siren_state_change(
@@ -352,6 +352,6 @@ pub unsafe extern "C" fn OMPRS_OnVehicleSirenStateChange(
                 (*args).value(|a| a.siren_state),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }

@@ -33,6 +33,7 @@ impl StringView {
         if self.data.is_null() || self.size == 0 {
             return String::new();
         }
+        // SAFETY: `self.data` is checked non-null and `self.size > 0`; caller guarantees validity for `self.size` bytes.
         let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size) };
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow.into_owned()
@@ -44,6 +45,7 @@ impl StringView {
         if self.data.is_null() || self.size == 0 {
             return std::borrow::Cow::Borrowed("");
         }
+        // SAFETY: `self.data` is checked non-null and `self.size > 0`; caller guarantees validity for `self.size` bytes.
         let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size) };
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow
@@ -51,12 +53,27 @@ impl StringView {
 }
 
 /// เปลี่ยนฟอร์แมต UTF-8 ใน Rust ให้เป็น Byte Array แบบ Windows-874 พร้อมหาง NUL เพื่อส่งให้ C++
+/// หากพบ interior NUL byte จะ log คำเตือนและลบ NUL byte ออกแทนการทิ้งข้อความทั้งหมด
 #[must_use]
 pub fn encode_to_cstring(text: &str) -> std::ffi::CString {
     let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.encode(text);
-    std::ffi::CString::new(cow.into_owned()).unwrap_or_default()
+    let bytes = cow.into_owned();
+    match std::ffi::CString::new(bytes) {
+        Ok(cstr) => cstr,
+        Err(err) => {
+            log::warn!(
+                "encode_to_cstring encountered interior NUL byte at position {}; stripping NUL bytes",
+                err.nul_position()
+            );
+            let sanitized: Vec<u8> = err.into_vec().into_iter().filter(|&b| b != 0).collect();
+            // SAFETY: all interior NUL bytes were filtered out above.
+            unsafe { std::ffi::CString::from_vec_unchecked(sanitized) }
+        }
+    }
 }
 
+/// คำเตือน: `StringView` ไม่มี lifetime parameter จึงต้องแน่ใจว่า `&str` ต้นทาง
+/// มีอายุยาวกว่าการใช้งาน `StringView` นี้ เพื่อป้องกัน dangling pointer
 impl From<&str> for StringView {
     fn from(value: &str) -> Self {
         StringView {
@@ -88,5 +105,32 @@ impl StringBuffer {
         let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), safe_len) };
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow.into_owned()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{StringBuffer, StringView, encode_to_cstring};
+
+    #[test]
+    fn string_buffer_clamps_len_to_capacity() {
+        let mut buf = [b'A' as std::ffi::c_char; 4];
+        let sb = StringBuffer {
+            capacity: 4,
+            len: 99,
+            data: buf.as_mut_ptr(),
+        };
+        assert_eq!(sb.get_data(), "AAAA");
+    }
+
+    #[test]
+    fn string_view_null_and_empty() {
+        assert_eq!(StringView::default().get_data(), "");
+    }
+
+    #[test]
+    fn encode_to_cstring_strips_interior_nul() {
+        let cstr = encode_to_cstring("ab\0cd");
+        assert_eq!(cstr.to_bytes(), b"abcd");
     }
 }

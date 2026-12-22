@@ -18,9 +18,10 @@ pub enum DialogStyle {
 
 /// การตอบสนองหรือสถานะของปุ่มที่ผู้เล่นกดเมื่อมีแท็บโต้ตอบ (Dialog Response)
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum DialogResponse {
     /// กดปุ่มฝั่งขวา (โดยปกติจะเป็นปุ่มปฏิเสธ / ยกเลิก)
+    #[default]
     Right = 0,
     /// กดปุ่มฝั่งซ้าย (โดยปกติจะเป็นปุ่มตกลง / ยอมรับ)
     Left,

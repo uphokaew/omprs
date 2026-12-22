@@ -28,9 +28,23 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
             callback();
         }
 
+        // RAII guard สำหรับคืน App กลับเข้า BEVY_APP แม้ app.update() จะ panic (เช่น dev build)
+        struct AppRestoreGuard(Option<bevy_app::App>);
+        impl Drop for AppRestoreGuard {
+            fn drop(&mut self) {
+                if let Some(app) = self.0.take() {
+                    BEVY_APP.with_borrow_mut(|app_opt| {
+                        if app_opt.is_none() {
+                            *app_opt = Some(app);
+                        }
+                    });
+                }
+            }
+        }
+
         // นำ App ออกจาก BEVY_APP ชั่วคราวระหว่างรัน app.update() เพื่อป้องกัน BorrowMutError จาก re-entrancy
-        let maybe_app = BEVY_APP.with_borrow_mut(|app_opt| app_opt.take());
-        if let Some(mut app) = maybe_app {
+        let mut guard = AppRestoreGuard(BEVY_APP.with_borrow_mut(|app_opt| app_opt.take()));
+        if let Some(app) = guard.0.as_mut() {
             let throttle_ms = app
                 .world()
                 .get_resource::<crate::runtime::BevyTickConfig>()
@@ -59,13 +73,8 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
                     app.update();
                 }
             }
-
-            BEVY_APP.with_borrow_mut(|app_opt| {
-                if app_opt.is_none() {
-                    *app_opt = Some(app);
-                }
-            });
         }
+        drop(guard);
 
         // กระจายเหตุการณ์ไปยังโมดูลแบบดั้งเดิม
         each_module(move |script| {
@@ -73,12 +82,6 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
             None
         });
     }
-}
-
-#[repr(C)]
-pub struct OnConsoleTextArgs {
-    command: *const StringView,
-    parameters: *const StringView,
 }
 
 #[repr(C)]

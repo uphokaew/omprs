@@ -100,22 +100,75 @@ pub struct EventArgs<T> {
     pub list: *const T,
 }
 
+/// ค่าเริ่มต้นที่ปลอดภัยสำหรับชนิดข้อมูลที่อ่านผ่าน `EventArgs::value`
+/// ใช้แทน `std::mem::zeroed()` เพื่อป้องกัน Undefined Behavior เมื่อพบ null pointer
+pub trait EventArgDefault: Copy {
+    fn default_value() -> Self;
+}
+
+impl<T> EventArgDefault for *const T {
+    #[inline(always)]
+    fn default_value() -> Self {
+        std::ptr::null()
+    }
+}
+
+impl<T> EventArgDefault for *mut T {
+    #[inline(always)]
+    fn default_value() -> Self {
+        std::ptr::null_mut()
+    }
+}
+
+macro_rules! impl_event_arg_default {
+    ($($t:ty),* $(,)?) => {
+        $(
+            impl EventArgDefault for $t {
+                #[inline(always)]
+                fn default_value() -> Self {
+                    Default::default()
+                }
+            }
+        )*
+    };
+}
+
+impl_event_arg_default!(
+    bool,
+    i8,
+    i16,
+    i32,
+    i64,
+    isize,
+    u8,
+    u16,
+    u32,
+    u64,
+    usize,
+    f32,
+    f64,
+    crate::types::stringview::StringView,
+);
+
 impl<T> EventArgs<T> {
     /// ฟังก์ชันตัวช่วยดึงค่าจากรายการอาร์กิวเมนต์ของอีเวนต์ (Event Arguments) ได้อย่างปลอดภัย
     /// ช่วยลดการอ้างอิงและดึงค่า Pointer ซ้อนกันหลายชั้น (deep raw pointer dereferencing chains) ที่เคยใช้แบบเดิม
     ///
     /// # Safety
-    /// แม้โค้ดภายในจะกรอง Null Pointer กลับเป็นค่า 0 แล้ว แต่ Caller ยังคงต้องรับผิดชอบ
-    /// ให้แน่ใจว่า Closure `f` ที่ส่งเข้ามาสกัดค่าใน memory map ได้ถูกต้องและไม่กระทำการที่นำไปสู่ UB ด้วยตนเอง
+    /// แม้โค้ดภายในจะกรอง `size == 0` และ Null Pointer กลับเป็นค่าเริ่มต้นที่ปลอดภัยแล้ว
+    /// แต่ Caller ยังคงต้องรับผิดชอบให้แน่ใจว่า Closure `f` ที่ส่งเข้ามาสกัดค่าใน memory map ได้ถูกต้อง
+    /// และ pointer ที่ไม่เป็น null ชี้ไปยังค่าที่ initialized แล้วตาม layout ของ `T`
     #[inline(always)]
-    pub unsafe fn value<U: Copy>(&self, f: impl FnOnce(&T) -> *const U) -> U {
+    pub unsafe fn value<U: EventArgDefault>(&self, f: impl FnOnce(&T) -> *const U) -> U {
+        // SAFETY: Caller guarantees `self.list` is valid when non-null and `self.size > 0`,
+        // and that any non-null field pointer returned by `f` is properly aligned and initialized.
         unsafe {
-            if self.list.is_null() {
-                return std::mem::zeroed();
+            if self.size == 0 || self.list.is_null() {
+                return U::default_value();
             }
             let val_ptr = f(&*self.list);
             if val_ptr.is_null() {
-                return std::mem::zeroed();
+                return U::default_value();
             }
             *val_ptr
         }

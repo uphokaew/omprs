@@ -13,7 +13,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestClass(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return Default::default();
+            return true;
         }
         each_module(move |script| {
             Some(script.on_player_request_class(
@@ -21,6 +21,6 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestClass(
                 (*args).value(|a| a.class_id),
             ))
         })
-        .unwrap_or_default()
+        .unwrap_or(true)
     }
 }

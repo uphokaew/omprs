@@ -129,3 +129,24 @@ impl Colour {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::Colour;
+
+    #[test]
+    fn colour_rgba_argb_roundtrip() {
+        let c = Colour::from_rgba(0x1122_3344);
+        assert_eq!(c.rgba(), 0x1122_3344);
+        assert_eq!(c.argb(), 0x4411_2233);
+        assert_eq!(Colour::from_argb(0x4411_2233), c);
+    }
+
+    #[test]
+    fn colour_debug_fields_match_channels() {
+        let c = Colour::from_rgba_components(10, 20, 30, 40);
+        let dbg = format!("{c:?}");
+        assert!(dbg.contains("green: 20"));
+        assert!(dbg.contains("blue: 30"));
+    }
+}

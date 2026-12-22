@@ -10,9 +10,10 @@ use std::{
 
 /// สาเหตุการตัดการเชื่อมต่อของเครือข่าย (Peer Disconnect Reason)
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum PeerDisconnectReason {
     /// ตัดการเชื่อมต่อเนื่องจากหมดเวลา (Timeout)
+    #[default]
     PeerDisconnectReasonTimeout,
     /// ผู้เล่นกดออกด้วยตัวเอง (Quit)
     PeerDisconnectReasonQuit,
@@ -73,18 +74,18 @@ pub struct NetworkStats {
     pub connection_elapsed_time: u32,
 }
 
-/// โครงสร้างข้อมูลที่ใช้เก็บหมายเลข IP ชุดแบบ IPv6
+/// โครงสร้างข้อมูลที่ใช้เก็บหมายเลข IP ชุดแบบ IPv6 (ขนาด 16 ไบต์ตรงกับ C-API)
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
-struct IpV6Data {
-    /// บล็อกที่อยู่ IPv6 แย่งออกเป็น 8 ส่วน (16 บิตต่อส่วน)
+#[derive(Clone, Copy)]
+union IpV6Data {
+    /// บล็อกที่อยู่ IPv6 แบ่งออกเป็น 8 ส่วน (16 บิตต่อส่วน)
     segments: [u16; 8],
     /// ไบต์ข้อมูลดิบ (16 ไบต์) สำหรับการแสดงผล/สกัดข้อมูล
     bytes: [u8; 16],
 }
 
 /// รวมการเก็บข้อมูล Peer Address เชื่อมระหว่าง IPv4 กับ IPv6
-/// ผ่าน Union แบบ `ManuallyDrop` เพื่อลดขนาดและป้องกันการก่อตัวทับซ้อน (Overhead)
+/// ผ่าน Union แบบ `ManuallyDrop` เพื่อลดขนาดและตรงกับ layout ของ C-API
 #[repr(C)]
 #[derive(Clone, Copy)]
 union PeerAddresssData {
@@ -92,36 +93,43 @@ union PeerAddresssData {
     v6: std::mem::ManuallyDrop<IpV6Data>,
 }
 
-impl PartialEq for PeerAddresssData {
-    fn eq(&self, other: &Self) -> bool {
-        unsafe {
-            self.v4 == other.v4
-                && self.v6.segments[2] == other.v6.segments[2]
-                && self.v6.segments[3] == other.v6.segments[3]
-                && self.v6.segments[4] == other.v6.segments[4]
-                && self.v6.segments[5] == other.v6.segments[5]
-                && self.v6.segments[6] == other.v6.segments[6]
-                && self.v6.segments[7] == other.v6.segments[7]
-        }
-    }
-}
-
-impl Debug for PeerAddresssData {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("PeerAddresssData")
-            .field("v4", unsafe { &self.v4 })
-            .field("v6", unsafe { &self.v6 })
-            .finish()
-    }
-}
-
 /// ที่อยู่การเชื่อมต่อของผู้ใช้ (Peer Address) สำหรับอ้างอิง Network Node ของ open.mp
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(Clone, Copy)]
 pub struct PeerAddress {
     /// ระบุว่าเป็นที่อยู่ IPv6 (True) หรือ IPv4 (False)
     ipv6: bool,
     data: PeerAddresssData,
+}
+
+impl PartialEq for PeerAddress {
+    fn eq(&self, other: &Self) -> bool {
+        if self.ipv6 != other.ipv6 {
+            return false;
+        }
+        // SAFETY: `self.ipv6` and `other.ipv6` match, so both read the active union variant.
+        unsafe {
+            if self.ipv6 {
+                self.data.v6.bytes == other.data.v6.bytes
+            } else {
+                self.data.v4 == other.data.v4
+            }
+        }
+    }
+}
+
+impl Debug for PeerAddress {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut s = f.debug_struct("PeerAddress");
+        s.field("ipv6", &self.ipv6);
+        // SAFETY: reads only the union variant indicated by `self.ipv6`.
+        if self.ipv6 {
+            s.field("v6", &Ipv6Addr::from(unsafe { self.data.v6.bytes }));
+        } else {
+            s.field("v4", &Ipv4Addr::from(unsafe { self.data.v4.to_be() }));
+        }
+        s.finish()
+    }
 }
 
 impl Display for PeerAddress {
@@ -147,5 +155,41 @@ pub struct NetworkID {
 impl Display for NetworkID {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}:{}", self.address, self.port)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{IpV6Data, PeerAddress, PeerAddresssData, PeerDisconnectReason};
+    use num_traits::FromPrimitive;
+
+    #[test]
+    fn ipv6_data_size_matches_c_abi() {
+        assert_eq!(std::mem::size_of::<IpV6Data>(), 16);
+    }
+
+    #[test]
+    fn peer_address_eq_respects_tag() {
+        let v4 = PeerAddress {
+            ipv6: false,
+            data: PeerAddresssData { v4: 0x0100_007F },
+        };
+        let v6 = PeerAddress {
+            ipv6: true,
+            data: PeerAddresssData {
+                v6: std::mem::ManuallyDrop::new(IpV6Data { bytes: [0; 16] }),
+            },
+        };
+        assert_ne!(v4, v6);
+        assert_eq!(v4, v4);
+        assert_eq!(v6, v6);
+    }
+
+    #[test]
+    fn peer_disconnect_reason_from_invalid_defaults() {
+        assert_eq!(
+            PeerDisconnectReason::from_i32(999).unwrap_or_default(),
+            PeerDisconnectReason::PeerDisconnectReasonTimeout
+        );
     }
 }

@@ -889,8 +889,9 @@ impl ObjectMaterialData {
 }
 
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum ObjectEditResponse {
+    #[default]
     Cancel,
     Final,
     Update,

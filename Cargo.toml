@@ -8,7 +8,16 @@ resolver = "3"
 authors = ["uphokaew <beok159@gmail.com>"]
 license = "Apache-2.0"
 edition = "2024"
+rust-version = "1.85"
+repository = "https://github.com/uphokaew/omprs"
+readme = "README.md"
 publish = true
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
 
 [workspace.dependencies]
 bevy_app = { version = "0.18.1", default-features = false }

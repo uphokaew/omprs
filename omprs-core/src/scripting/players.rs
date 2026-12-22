@@ -2126,8 +2126,9 @@ pub enum PlayerWeaponState {
 }
 
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum BodyPart {
+    #[default]
     Torso = 3,
     Groin,
     LeftArm,
@@ -2138,8 +2139,9 @@ pub enum BodyPart {
 }
 
 #[repr(C)]
-#[derive(PartialEq, Clone, Copy, Debug)]
+#[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum PlayerClickSource {
+    #[default]
     Scoreboard,
 }
 

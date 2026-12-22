@@ -1,7 +1,7 @@
 #![allow(clippy::all)]
-use super::{Object, ObjectAttachmentSlotData, PlayerObject};
+use super::{Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject};
 use crate::{events::EventArgs, players::Player, runtime::each_module, types::vector::Vector3};
-use std::mem::transmute;
+use num_traits::FromPrimitive;
 
 #[repr(C)]
 pub struct OnObjectMoveArgs {
@@ -69,7 +69,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditObject(args: *const EventArgs<OnPlaye
             script.on_player_edit_object(
                 Player::new((*args).value(|a| a.player)),
                 Object::new((*args).value(|a| a.object)),
-                transmute((*args).value(|a| a.response)),
+                ObjectEditResponse::from_i32((*args).value(|a| a.response)).unwrap_or_default(),
                 Vector3::new(
                     (*args).value(|a| a.offset_x),
                     (*args).value(|a| a.offset_y),
@@ -84,19 +84,6 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditObject(args: *const EventArgs<OnPlaye
             None
         });
     }
-}
-
-#[repr(C)]
-pub struct OnPlayerEditPlayerObjectArgs {
-    player: *const *const std::ffi::c_void,
-    object: *const *const std::ffi::c_void,
-    response: *const i32,
-    offset_x: *const f32,
-    offset_y: *const f32,
-    offset_z: *const f32,
-    rotation_x: *const f32,
-    rotation_y: *const f32,
-    rotation_z: *const f32,
 }
 
 #[repr(C)]
@@ -190,12 +177,3 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSelectObject(
     }
 }
 
-#[repr(C)]
-pub struct OnPlayerSelectPlayerObjectArgs {
-    player: *const *const std::ffi::c_void,
-    object: *const *const std::ffi::c_void,
-    model: *const i32,
-    x: *const f32,
-    y: *const f32,
-    z: *const f32,
-}

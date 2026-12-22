@@ -84,8 +84,13 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
                 return std::ptr::null();
             };
 
-            let component_name_cstr = std::ffi::CString::new(#component_name)
-                .unwrap_or_default();
+            let component_name_cstr = match std::ffi::CString::new(#component_name) {
+                Ok(cstr) => cstr,
+                Err(e) => {
+                    eprintln!("[omprs] Fatal: component name contains interior NUL byte: {e}");
+                    return std::ptr::null();
+                }
+            };
 
             let component = create_fn(
                 omprs::gen_uid(),

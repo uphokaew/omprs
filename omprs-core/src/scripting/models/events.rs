@@ -1,6 +1,7 @@
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
-use std::mem::transmute;
+use super::ModelDownloadType;
+use num_traits::FromPrimitive;
 
 #[repr(C)]
 pub struct OnPlayerFinishedDownloadingArgs {
@@ -41,7 +42,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestDownload(
         each_module(move |script| {
             Some(script.on_player_request_download(
                 Player::new((*args).value(|a| a.player)),
-                transmute((*args).value(|a| a.model_type)),
+                ModelDownloadType::from_i32((*args).value(|a| a.model_type)).unwrap_or_default(),
                 (*args).value(|a| a.checksum),
             ))
         })

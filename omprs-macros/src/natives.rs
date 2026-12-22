@@ -128,11 +128,13 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
 
                 if use_string_buffer {
                     address_decl_stmts.push(quote!(
+                        let __buf_len = (# addr_len).checked_add(1).expect("buffer length overflow");
+                        let __buf_cap = u32::try_from(__buf_len).expect("buffer length exceeds u32::MAX");
                         let mut # addr_buf : crate ::smallvec::SmallVec <
                         [std::ffi::c_char; 1024] > = crate ::smallvec::smallvec![0 as
-                        std::ffi::c_char; # addr_len + 1];
+                        std::ffi::c_char; __buf_len];
                         let mut # addr_var_name = crate ::types::stringview::StringBuffer {
-                            capacity: (# addr_len + 1) as u32,
+                            capacity: __buf_cap,
                             len: 0,
                             data: # addr_buf.as_mut_ptr(),
                         };
@@ -143,11 +145,12 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
                         .push(quote!(# p_name : * mut crate ::types::stringview::StringBuffer,));
                 } else {
                     address_decl_stmts.push(quote!(
+                        let __buf_len = (# addr_len).checked_add(1).expect("buffer length overflow");
                         let mut # addr_buf : crate ::smallvec::SmallVec <
                         [std::ffi::c_char; 1024] > = crate ::smallvec::smallvec![0 as
-                        std::ffi::c_char; # addr_len + 1];
+                        std::ffi::c_char; __buf_len];
                         let mut # addr_var_name = crate ::types::stringview::StringView::new(# addr_buf
-                        .as_mut_ptr(), # addr_len + 1);
+                        .as_mut_ptr(), __buf_len);
                     ));
                     orig_arg_list.push(quote!(& mut # addr_var_name,));
                     mutate_stmts.push(quote!(*# p_name = # addr_var_name.get_data();));
