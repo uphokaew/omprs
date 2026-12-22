@@ -111,3 +111,29 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
     };
     code.into()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::EntryArgs;
+
+    #[test]
+    fn entry_args_parses_name_and_version() {
+        let parsed: EntryArgs = syn::parse_str(r#"name = "Test Mode", version = (1, 2, 3, 4)"#)
+            .expect("should parse valid EntryArgs");
+        assert!(parsed.name.is_some());
+        assert!(parsed.version.is_some());
+    }
+
+    #[test]
+    fn entry_args_allows_empty_input() {
+        let parsed: EntryArgs = syn::parse_str("").expect("should parse empty EntryArgs");
+        assert!(parsed.name.is_none());
+        assert!(parsed.version.is_none());
+    }
+
+    #[test]
+    fn entry_args_rejects_unknown_key() {
+        let err = syn::parse_str::<EntryArgs>(r#"unknown = "value""#);
+        assert!(err.is_err());
+    }
+}
