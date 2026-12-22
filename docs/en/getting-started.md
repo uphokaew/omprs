@@ -54,7 +54,7 @@ use omprs::prelude::*;
 
 #[create_main(name = "My Gamemode", version = (1, 0, 0, 0))]
 fn main() {
-    init_logger();
+    let _ = omprs::init_omp_logger(log::Level::Info);
 
     let mut app = App::new();
     app.insert_resource(BevyTickConfig::from_millis(0)); // 0 = run every open.mp tick

@@ -2,6 +2,8 @@
 name = "omprs-core"
 version = "2.1.0"
 description = "Core FFI bindings and Bevy runtime for omprs"
+keywords = ["openmp", "samp", "ffi", "bevy"]
+categories = ["game-development", "api-bindings"]
 
 authors.workspace = true
 license.workspace = true

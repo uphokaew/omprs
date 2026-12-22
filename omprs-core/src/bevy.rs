@@ -109,6 +109,171 @@ unsafe impl Sync for PlayerTextDraw {}
 unsafe impl Send for GangZone {}
 unsafe impl Sync for GangZone {}
 
+#[derive(Event, Clone)]
+pub struct ConsoleTextEvent {
+    pub command: String,
+    pub parameters: String,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcFinishMoveEvent {
+    pub npc: NPC,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcCreateEvent {
+    pub npc: NPC,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcDestroyEvent {
+    pub npc: NPC,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcWeaponStateChangeEvent {
+    pub npc: NPC,
+    pub new_state: i32,
+    pub old_state: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcTakeDamageEvent {
+    pub npc: NPC,
+    pub damager: Option<Player>,
+    pub damage: f32,
+    pub weapon: i32,
+    pub body_part: BodyPart,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcGiveDamageEvent {
+    pub npc: NPC,
+    pub damaged: Player,
+    pub damage: f32,
+    pub weapon: i32,
+    pub body_part: BodyPart,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcDeathEvent {
+    pub npc: NPC,
+    pub killer: Option<Player>,
+    pub reason: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcSpawnEvent {
+    pub npc: NPC,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcRespawnEvent {
+    pub npc: NPC,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcPlaybackStartEvent {
+    pub npc: NPC,
+    pub record_id: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcPlaybackEndEvent {
+    pub npc: NPC,
+    pub record_id: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcShotMissedEvent {
+    pub npc: NPC,
+    pub weapon: PlayerWeapon,
+    pub offset: Vector3,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcShotPlayerEvent {
+    pub npc: NPC,
+    pub player: Player,
+    pub weapon: PlayerWeapon,
+    pub offset: Vector3,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcShotNpcEvent {
+    pub npc: NPC,
+    pub npc_target: NPC,
+    pub weapon: PlayerWeapon,
+    pub offset: Vector3,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event)]
+pub struct NpcShotVehicleEvent {
+    pub npc: NPC,
+    pub vehicle: Vehicle,
+    pub weapon: PlayerWeapon,
+    pub offset: Vector3,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event)]
+pub struct NpcShotObjectEvent {
+    pub npc: NPC,
+    pub object: Object,
+    pub weapon: PlayerWeapon,
+    pub offset: Vector3,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event)]
+pub struct NpcShotPlayerObjectEvent {
+    pub npc: NPC,
+    pub object: PlayerObject,
+    pub weapon: PlayerWeapon,
+    pub offset: Vector3,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcFinishNodePointEvent {
+    pub npc: NPC,
+    pub node_id: i32,
+    pub point_id: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcFinishNodeEvent {
+    pub npc: NPC,
+    pub node_id: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcChangeNodeEvent {
+    pub npc: NPC,
+    pub new_node_id: i32,
+    pub old_node_id: i32,
+    pub handled: EventReturn<bool>,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcFinishMovePathEvent {
+    pub npc: NPC,
+    pub path_id: i32,
+}
+
+#[derive(Event, Clone)]
+pub struct NpcFinishMovePathPointEvent {
+    pub npc: NPC,
+    pub path_id: i32,
+    pub point_id: i32,
+}
+
 #[derive(Event)]
 pub struct PlayerRequestSpawnEvent {
     pub player: Player,
@@ -1307,8 +1472,18 @@ impl Events for BevyEventDispatcher {
         handled.get()
     }
 
+    fn on_console_text(&mut self, command: String, parameters: String) -> bool {
+        let handled = EventReturn::new(false);
+        trigger_event(ConsoleTextEvent {
+            command,
+            parameters,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
     fn on_rcon_login_attempt(&mut self, ip: String, password: String, success: bool) -> bool {
-        let handled = EventReturn::new(true);
+        let handled = EventReturn::new(false);
         trigger_event(RconLoginAttemptEvent {
             ip,
             password,
@@ -1320,5 +1495,239 @@ impl Events for BevyEventDispatcher {
 
     fn on_tick(&mut self, elapsed: i32) {
         trigger_event(TickEvent { elapsed });
+    }
+
+    fn on_npc_finish_move(&mut self, npc: NPC) {
+        trigger_event(NpcFinishMoveEvent { npc });
+    }
+
+    fn on_npc_create(&mut self, npc: NPC) {
+        trigger_event(NpcCreateEvent { npc });
+    }
+
+    fn on_npc_destroy(&mut self, npc: NPC) {
+        trigger_event(NpcDestroyEvent { npc });
+    }
+
+    fn on_npc_weapon_state_change(&mut self, npc: NPC, new_state: i32, old_state: i32) {
+        trigger_event(NpcWeaponStateChangeEvent {
+            npc,
+            new_state,
+            old_state,
+        });
+    }
+
+    fn on_npc_take_damage(
+        &mut self,
+        npc: NPC,
+        damager: Option<Player>,
+        damage: f32,
+        weapon: i32,
+        body_part: BodyPart,
+    ) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcTakeDamageEvent {
+            npc,
+            damager,
+            damage,
+            weapon,
+            body_part,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_give_damage(
+        &mut self,
+        npc: NPC,
+        damaged: Player,
+        damage: f32,
+        weapon: i32,
+        body_part: BodyPart,
+    ) -> bool {
+        let handled = EventReturn::new(false);
+        trigger_event(NpcGiveDamageEvent {
+            npc,
+            damaged,
+            damage,
+            weapon,
+            body_part,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_death(&mut self, npc: NPC, killer: Option<Player>, reason: i32) {
+        trigger_event(NpcDeathEvent {
+            npc,
+            killer,
+            reason,
+        });
+    }
+
+    fn on_npc_spawn(&mut self, npc: NPC) {
+        trigger_event(NpcSpawnEvent { npc });
+    }
+
+    fn on_npc_respawn(&mut self, npc: NPC) {
+        trigger_event(NpcRespawnEvent { npc });
+    }
+
+    fn on_npc_playback_start(&mut self, npc: NPC, record_id: i32) {
+        trigger_event(NpcPlaybackStartEvent { npc, record_id });
+    }
+
+    fn on_npc_playback_end(&mut self, npc: NPC, record_id: i32) {
+        trigger_event(NpcPlaybackEndEvent { npc, record_id });
+    }
+
+    fn on_npc_shot_missed(&mut self, npc: NPC, weapon: PlayerWeapon, offset: Vector3) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcShotMissedEvent {
+            npc,
+            weapon,
+            offset,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_shot_player(
+        &mut self,
+        npc: NPC,
+        player: Player,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcShotPlayerEvent {
+            npc,
+            player,
+            weapon,
+            offset,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_shot_npc(
+        &mut self,
+        npc: NPC,
+        npc_target: NPC,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcShotNpcEvent {
+            npc,
+            npc_target,
+            weapon,
+            offset,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_shot_vehicle(
+        &mut self,
+        npc: NPC,
+        vehicle: Vehicle,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcShotVehicleEvent {
+            npc,
+            vehicle,
+            weapon,
+            offset,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_shot_object(
+        &mut self,
+        npc: NPC,
+        object: Object,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcShotObjectEvent {
+            npc,
+            object,
+            weapon,
+            offset,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_shot_player_object(
+        &mut self,
+        npc: NPC,
+        object: PlayerObject,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcShotPlayerObjectEvent {
+            npc,
+            object,
+            weapon,
+            offset,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_finish_node_point(&mut self, npc: NPC, node_id: i32, point_id: i32) {
+        trigger_event(NpcFinishNodePointEvent {
+            npc,
+            node_id,
+            point_id,
+        });
+    }
+
+    fn on_npc_finish_node(&mut self, npc: NPC, node_id: i32) {
+        trigger_event(NpcFinishNodeEvent { npc, node_id });
+    }
+
+    fn on_npc_change_node(&mut self, npc: NPC, new_node_id: i32, old_node_id: i32) -> bool {
+        let handled = EventReturn::new(true);
+        trigger_event(NpcChangeNodeEvent {
+            npc,
+            new_node_id,
+            old_node_id,
+            handled: handled.clone(),
+        });
+        handled.get()
+    }
+
+    fn on_npc_finish_move_path(&mut self, npc: NPC, path_id: i32) {
+        trigger_event(NpcFinishMovePathEvent { npc, path_id });
+    }
+
+    fn on_npc_finish_move_path_point(&mut self, npc: NPC, path_id: i32, point_id: i32) {
+        trigger_event(NpcFinishMovePathPointEvent {
+            npc,
+            path_id,
+            point_id,
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EventReturn;
+
+    #[test]
+    fn event_return_clone_shares_state() {
+        let ret = EventReturn::new(true);
+        let cloned = ret.clone();
+        assert!(ret.get());
+        cloned.set(false);
+        assert!(!ret.get());
     }
 }

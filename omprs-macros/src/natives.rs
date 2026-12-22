@@ -124,7 +124,8 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
                 let use_string_buffer = name_str == "Player_GetNetworkStats"
                     || name_str == "Player_NetStatsGetIpPort"
                     || name_str == "Player_GetIp"
-                    || name_str == "Core_NetworkStats";
+                    || name_str == "Core_NetworkStats"
+                    || name_str == "Config_GetAsString";
 
                 if use_string_buffer {
                     address_decl_stmts.push(quote!(

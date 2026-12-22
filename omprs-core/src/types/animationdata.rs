@@ -1,6 +1,6 @@
 //! โครงสร้างจำเพาะสำหรับท่าทางภาพเคลื่อนไหว (Animation Data)
 //!
-//! 모ดูลนี้กำหนดรูปแบบและค่าสัมประสิทธิ์สำหรับเก็บรายละเอียดการแสดง
+//! โมดูลนี้กำหนดรูปแบบและค่าสัมประสิทธิ์สำหรับเก็บรายละเอียดการแสดง
 //! แอนิเมชันของตัวละครผู้เล่น (ลูป, ล็อกตำแหน่ง, ระยะเวลา ฯลฯ)
 /// ข้อมูลของท่าทางแอนิเมชันและพฤติกรรมการเล่น
 #[derive(Clone, Debug, Default)]
@@ -55,5 +55,24 @@ impl AnimationData {
     #[must_use]
     pub fn get_animation_library(&self) -> String {
         self.lib.clone()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::AnimationData;
+
+    #[test]
+    fn animation_data_getters_and_default() {
+        let anim = AnimationData::new(4.1, true, false, false, true, 500, "PED", "WALK_drunk");
+        assert_eq!(anim.get_animation_library(), "PED");
+        assert_eq!(anim.get_name(), "WALK_drunk");
+        assert!(anim.looping);
+        assert!(anim.freeze);
+        assert_eq!(anim.time, 500);
+
+        let def = AnimationData::default();
+        assert_eq!(def.get_animation_library(), "");
+        assert_eq!(def.get_name(), "");
     }
 }

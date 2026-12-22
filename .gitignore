@@ -3,7 +3,6 @@
 *.txt
 open.mp-capi
 .env
-examples/
 analyt.md
 task.md
 todo.md

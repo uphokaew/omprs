@@ -34,3 +34,17 @@ impl<T: Default + Copy, const SIZE: usize> IndexMut<usize> for StaticArray<T, SI
         &mut self.elements[i]
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::StaticArray;
+
+    #[test]
+    fn static_array_default_and_indexing() {
+        let mut arr: StaticArray<i32, 4> = StaticArray::default();
+        assert_eq!(arr[0], 0);
+        arr[2] = 42;
+        assert_eq!(arr[2], 42);
+        assert_eq!(arr[3], 0);
+    }
+}

@@ -2,6 +2,8 @@
 name = "omprs-macros"
 version = "1.0.0"
 description = "Codegen for omprs"
+keywords = ["openmp", "proc-macro", "ffi"]
+categories = ["development-tools::procedural-macro-helpers"]
 
 authors.workspace = true
 license.workspace = true

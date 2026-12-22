@@ -1,4 +1,5 @@
 use super::NPC;
+use crate::objects::Object;
 use crate::players::Player;
 use crate::vehicles::Vehicle;
 use omprs_macros::native;
@@ -102,7 +103,71 @@ native!(NPC_PausePlayback, npc: struct NPC, paused: bool, -> bool);
 native!(NPC_IsPlayingPlayback, npc: struct NPC, -> bool);
 native!(NPC_IsPlaybackPaused, npc: struct NPC, -> bool);
 
-#[doc(hidden)]
+
+// Vehicle controls (NPC)
+native!(NPC_UseVehicleSiren, npc: struct NPC, use_siren: bool, -> bool);
+native!(NPC_IsVehicleSirenUsed, npc: struct NPC, -> bool);
+native!(NPC_SetVehicleHealth, npc: struct NPC, health: f32, -> bool);
+native!(NPC_GetVehicleHealth, npc: struct NPC, -> f32);
+native!(NPC_SetVehicleHydraThrusters, npc: struct NPC, direction: i32, -> bool);
+native!(NPC_GetVehicleHydraThrusters, npc: struct NPC, -> i32);
+native!(NPC_SetVehicleGearState, npc: struct NPC, gear_state: i32, -> bool);
+native!(NPC_GetVehicleGearState, npc: struct NPC, -> i32);
+native!(NPC_SetVehicleTrainSpeed, npc: struct NPC, speed: f32, -> bool);
+native!(NPC_GetVehicleTrainSpeed, npc: struct NPC, -> f32);
+
+// Paths (NPC)
+native!(NPC_CreatePath, -> i32);
+native!(NPC_DestroyPath, path_id: i32, -> bool);
+native!(NPC_DestroyAllPath, -> bool);
+native!(NPC_GetPathCount, -> i32);
+native!(NPC_AddPointToPath, path_id: i32, x: f32, y: f32, z: f32, stop_range: f32, -> bool);
+native!(NPC_RemovePointFromPath, path_id: i32, point_index: i32, -> bool);
+native!(NPC_ClearPath, path_id: i32, -> bool);
+native!(NPC_GetPathPointCount, path_id: i32, -> i32);
+native!(NPC_GetPathPoint, path_id: i32, point_index: i32, x: mut f32, y: mut f32, z: mut f32, stop_range: mut f32, -> bool);
+native!(NPC_GetCurrentPathPointIndex, npc: struct NPC, -> i32);
+native!(NPC_IsValidPath, path_id: i32, -> bool);
+native!(NPC_HasPathPointInRange, path_id: i32, x: f32, y: f32, z: f32, radius: f32, -> bool);
+native!(NPC_MoveByPath, npc: struct NPC, path_id: i32, move_type: i32, move_speed: f32, reverse: bool, -> bool);
+
+// Playback & Records (NPC)
+native!(NPC_StartPlaybackEx, npc: struct NPC, record_id: i32, auto_unload: bool, start_pos_x: f32, start_pos_y: f32, start_pos_z: f32, start_rot_x: f32, start_rot_y: f32, start_rot_z: f32, -> bool);
+native!(NPC_LoadRecord, file_path: str, -> i32);
+native!(NPC_UnloadRecord, record_id: i32, -> bool);
+native!(NPC_IsValidRecord, record_id: i32, -> bool);
+native!(NPC_GetRecordCount, -> i32);
+native!(NPC_UnloadAllRecords, -> bool);
+
+// Nodes (NPC)
+native!(NPC_OpenNode, node_id: i32, -> bool);
+native!(NPC_CloseNode, node_id: i32, -> bool);
+native!(NPC_IsNodeOpen, node_id: i32, -> bool);
+native!(NPC_GetNodeType, node_id: i32, -> i32);
+native!(NPC_SetNodePoint, node_id: i32, point_id: i32, -> bool);
+native!(NPC_GetNodePointPosition, node_id: i32, x: mut f32, y: mut f32, z: mut f32, -> bool);
+native!(NPC_GetNodePointCount, node_id: i32, -> i32);
+native!(NPC_GetNodeInfo, node_id: i32, vehicle_nodes: mut u32, ped_nodes: mut u32, navi_nodes: mut u32, -> bool);
+native!(NPC_PlayNode, npc: struct NPC, node_id: i32, move_type: i32, move_speed: f32, radius: f32, set_angle: bool, -> bool);
+native!(NPC_StopPlayingNode, npc: struct NPC, -> bool);
+native!(NPC_PausePlayingNode, npc: struct NPC, -> bool);
+native!(NPC_ResumePlayingNode, npc: struct NPC, -> bool);
+native!(NPC_IsPlayingNodePaused, npc: struct NPC, -> bool);
+native!(NPC_IsPlayingNode, npc: struct NPC, -> bool);
+native!(NPC_ChangeNode, npc: struct NPC, node_id: i32, link_id: i32, -> i32);
+native!(NPC_UpdateNodePoint, npc: struct NPC, point_id: i32, -> bool);
+
+// Surfing (NPC)
+native!(NPC_SetSurfingOffset, npc: struct NPC, x: f32, y: f32, z: f32, -> bool);
+native!(NPC_GetSurfingOffset, npc: struct NPC, x: mut f32, y: mut f32, z: mut f32, -> bool);
+native!(NPC_SetSurfingVehicle, npc: struct NPC, vehicle: struct Vehicle, -> bool);
+native!(NPC_GetSurfingVehicle, npc: struct NPC, -> i32);
+native!(NPC_SetSurfingObject, npc: struct NPC, object: struct Object, -> bool);
+native!(NPC_GetSurfingObject, npc: struct NPC, -> i32);
+native!(NPC_SetSurfingPlayerObject, npc: struct NPC, player: struct Player, object_id: i32, -> bool);
+native!(NPC_GetSurfingPlayerObject, npc: struct NPC, -> i32);
+native!(NPC_ResetSurfingData, npc: struct NPC, -> bool);
+
 pub fn load_functions() {
     load_function!(NPC_Connect);
     load_function!(NPC_Create);
@@ -199,4 +264,58 @@ pub fn load_functions() {
     load_function!(NPC_PausePlayback);
     load_function!(NPC_IsPlayingPlayback);
     load_function!(NPC_IsPlaybackPaused);
+    load_function!(NPC_UseVehicleSiren);
+    load_function!(NPC_IsVehicleSirenUsed);
+    load_function!(NPC_SetVehicleHealth);
+    load_function!(NPC_GetVehicleHealth);
+    load_function!(NPC_SetVehicleHydraThrusters);
+    load_function!(NPC_GetVehicleHydraThrusters);
+    load_function!(NPC_SetVehicleGearState);
+    load_function!(NPC_GetVehicleGearState);
+    load_function!(NPC_SetVehicleTrainSpeed);
+    load_function!(NPC_GetVehicleTrainSpeed);
+    load_function!(NPC_CreatePath);
+    load_function!(NPC_DestroyPath);
+    load_function!(NPC_DestroyAllPath);
+    load_function!(NPC_GetPathCount);
+    load_function!(NPC_AddPointToPath);
+    load_function!(NPC_RemovePointFromPath);
+    load_function!(NPC_ClearPath);
+    load_function!(NPC_GetPathPointCount);
+    load_function!(NPC_GetPathPoint);
+    load_function!(NPC_GetCurrentPathPointIndex);
+    load_function!(NPC_IsValidPath);
+    load_function!(NPC_HasPathPointInRange);
+    load_function!(NPC_MoveByPath);
+    load_function!(NPC_StartPlaybackEx);
+    load_function!(NPC_LoadRecord);
+    load_function!(NPC_UnloadRecord);
+    load_function!(NPC_IsValidRecord);
+    load_function!(NPC_GetRecordCount);
+    load_function!(NPC_UnloadAllRecords);
+    load_function!(NPC_OpenNode);
+    load_function!(NPC_CloseNode);
+    load_function!(NPC_IsNodeOpen);
+    load_function!(NPC_GetNodeType);
+    load_function!(NPC_SetNodePoint);
+    load_function!(NPC_GetNodePointPosition);
+    load_function!(NPC_GetNodePointCount);
+    load_function!(NPC_GetNodeInfo);
+    load_function!(NPC_PlayNode);
+    load_function!(NPC_StopPlayingNode);
+    load_function!(NPC_PausePlayingNode);
+    load_function!(NPC_ResumePlayingNode);
+    load_function!(NPC_IsPlayingNodePaused);
+    load_function!(NPC_IsPlayingNode);
+    load_function!(NPC_ChangeNode);
+    load_function!(NPC_UpdateNodePoint);
+    load_function!(NPC_SetSurfingOffset);
+    load_function!(NPC_GetSurfingOffset);
+    load_function!(NPC_SetSurfingVehicle);
+    load_function!(NPC_GetSurfingVehicle);
+    load_function!(NPC_SetSurfingObject);
+    load_function!(NPC_GetSurfingObject);
+    load_function!(NPC_SetSurfingPlayerObject);
+    load_function!(NPC_GetSurfingPlayerObject);
+    load_function!(NPC_ResetSurfingData);
 }

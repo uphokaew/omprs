@@ -52,24 +52,6 @@ macro_rules! load_function {
     };
 }
 
-#[cfg(target_os = "windows")]
-pub fn get_module_symbol_address(module: &str, symbol: &str) -> Option<usize> {
-    use std::{ffi::CString, iter};
-
-    let module = module
-        .encode_utf16()
-        .chain(iter::once(0))
-        .collect::<Vec<u16>>();
-    let symbol = CString::new(symbol).ok()?;
-
-    unsafe {
-        match GetModuleHandleW(PCWSTR(module.as_ptr() as _)) {
-            Ok(handle) => GetProcAddress(handle, PCSTR(symbol.as_ptr() as _)).map(|func| func as usize),
-            Err(_) => None,
-        }
-    }
-}
-
 #[cfg(target_os = "linux")]
 pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
     use std::ffi::CString;
@@ -81,6 +63,68 @@ pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
     } else {
         Some(ptr as usize)
     }
+}
+
+#[cfg(target_os = "windows")]
+use windows::{
+    Win32::{
+        Foundation::HMODULE,
+        System::{
+            LibraryLoader::{GetModuleHandleW, GetProcAddress},
+            ProcessStatus::EnumProcessModules,
+            Threading::GetCurrentProcess,
+        },
+    },
+    core::{PCSTR, PCWSTR},
+};
+
+#[cfg(target_os = "windows")]
+pub fn get_module_symbol_address(module: &str, symbol: &str) -> Option<usize> {
+    use std::{ffi::CString, iter, mem::size_of, sync::OnceLock};
+
+    static CACHED_MODULE: OnceLock<usize> = OnceLock::new();
+    let c_symbol = CString::new(symbol).ok()?;
+    let proc_name = PCSTR(c_symbol.as_ptr().cast());
+
+    let find_in = |h: HMODULE| -> Option<usize> {
+        unsafe { GetProcAddress(h, proc_name).map(|f| f as usize) }
+    };
+
+    // ใช้ module handle ที่เคยหาเจอแล้ว
+    if let Some(&raw) = CACHED_MODULE.get() {
+        return find_in(HMODULE(raw as _));
+    }
+
+    for name in [module, "CAPI.dll", "CAPI", "$CAPI.dll"] {
+        let wide: Vec<u16> = name.encode_utf16().chain(iter::once(0)).collect();
+        if let Ok(handle) = unsafe { GetModuleHandleW(PCWSTR(wide.as_ptr())) } {
+            if let Some(addr) = find_in(handle) {
+                let _ = CACHED_MODULE.set(handle.0 as usize);
+                return Some(addr);
+            }
+        }
+    }
+
+    // Fallback: สแกนทุก DLL ที่โหลดอยู่ใน process (คล้าย RTLD_DEFAULT บน Linux)
+    unsafe {
+        let process = GetCurrentProcess();
+        let mut modules = [HMODULE::default(); 512];
+        let mut needed: u32 = 0;
+        let bytes = (modules.len() * size_of::<HMODULE>()) as u32;
+        if EnumProcessModules(process, modules.as_mut_ptr(), bytes, &mut needed).is_ok() {
+            let count = ((needed as usize) / size_of::<HMODULE>()).min(modules.len());
+            for &handle in &modules[..count] {
+                if handle.0 != 0 {
+                    if let Some(addr) = find_in(handle) {
+                        let _ = CACHED_MODULE.set(handle.0 as usize);
+                        return Some(addr);
+                    }
+                }
+            }
+        }
+    }
+
+    None
 }
 
 /// มาโคร `add_handler!` มีหน้าที่ **ส่งฟังก์ชันของเราไปลงทะเบียนกับเซิร์ฟเวอร์ (Event Callbacks)**

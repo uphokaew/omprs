@@ -780,7 +780,6 @@ impl Player {
     }
 
     /// เปลี่ยนผ่านโหมดการรับชมเข้าสู่โหมดการส่องดู Spectator
-	#[must_use]
     pub fn toggle_spectating(&self, enable: bool) {
         self.defer_api_call(Box::new(move |player| {
             functions::Player_ToggleSpectating(&player, enable);
@@ -1544,7 +1543,7 @@ impl Player {
 
     #[must_use]
     pub fn get_id(&self) -> i32 {
-        functions::Player_GetID(self) as i32
+        functions::Player_GetID(self)
     }
 
     #[must_use]
@@ -2231,4 +2230,39 @@ pub mod PlayerKeys {
     pub const DOWN: i32 = 128;
     pub const LEFT: i32 = -128;
     pub const RIGHT: i32 = 128;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{BodyPart, PlayerClickSource, PlayerState, PlayerWeapon};
+    use num_traits::FromPrimitive;
+
+    #[test]
+    fn body_part_valid_and_invalid_values() {
+        assert_eq!(BodyPart::from_i32(3), Some(BodyPart::Torso));
+        assert_eq!(BodyPart::from_i32(9), Some(BodyPart::Head));
+        assert_eq!(BodyPart::from_i32(0).unwrap_or_default(), BodyPart::Torso);
+        assert_eq!(BodyPart::from_i32(99).unwrap_or_default(), BodyPart::Torso);
+    }
+
+    #[test]
+    fn player_click_source_invalid_defaults() {
+        assert_eq!(
+            PlayerClickSource::from_i32(0),
+            Some(PlayerClickSource::Scoreboard)
+        );
+        assert_eq!(
+            PlayerClickSource::from_i32(42).unwrap_or_default(),
+            PlayerClickSource::Scoreboard
+        );
+    }
+
+    #[test]
+    fn player_weapon_and_state_invalid_defaults() {
+        assert_eq!(
+            PlayerWeapon::from_i32(999).unwrap_or_default(),
+            PlayerWeapon::Fist
+        );
+        assert_eq!(PlayerState::from(999), PlayerState::from(0));
+    }
 }

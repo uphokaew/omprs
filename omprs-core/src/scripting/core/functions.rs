@@ -54,7 +54,17 @@ native!(All_EnableStuntBonus, enable : bool, -> bool);
 // native!(Core_BroadcastPacket, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
 // native!(Core_BroadcastRPC, id : i32, data : usize, length : i32, channel : i32, skipPlayer : i32, -> bool);
 
-#[doc(hidden)]
+
+// Config API
+native!(Config_GetAsBool, cvar: str, -> bool);
+native!(Config_GetAsInt, cvar: str, -> i32);
+native!(Config_GetAsFloat, cvar: str, -> f32);
+native!(Config_GetAsString, cvar: str, output: mut str, output_len: usize, -> i32);
+
+// Recording API
+native!(Recording_Start, player: struct Player, record_type: i32, file: str, -> bool);
+native!(Recording_Stop, player: struct Player, -> bool);
+
 pub fn load_functions() {
     load_function!(Core_TickCount);
     load_function!(Core_MaxPlayers);
@@ -108,4 +118,10 @@ pub fn load_functions() {
     load_function!(All_CreateExplosion);
     load_function!(All_SendDeathMessage);
     load_function!(All_EnableStuntBonus);
+    load_function!(Config_GetAsBool);
+    load_function!(Config_GetAsInt);
+    load_function!(Config_GetAsFloat);
+    load_function!(Config_GetAsString);
+    load_function!(Recording_Start);
+    load_function!(Recording_Stop);
 }

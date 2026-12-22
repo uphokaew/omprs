@@ -62,6 +62,12 @@ pub mod prelude {
         RconCommandEvent, RconLoginAttemptEvent, ReceivePacketEvent, ReceiveRpcEvent, TickEvent,
         TrailerUpdateEvent, UnoccupiedVehicleUpdateEvent, VehicleDamageStatusUpdateEvent,
         VehicleDeathEvent, VehicleModEvent, VehiclePaintJobEvent, VehicleResprayEvent,
+        ConsoleTextEvent, NpcChangeNodeEvent, NpcCreateEvent, NpcDeathEvent, NpcDestroyEvent,
+        NpcFinishMoveEvent, NpcFinishMovePathEvent, NpcFinishMovePathPointEvent,
+        NpcFinishNodeEvent, NpcFinishNodePointEvent, NpcGiveDamageEvent, NpcPlaybackEndEvent,
+        NpcPlaybackStartEvent, NpcRespawnEvent, NpcShotMissedEvent, NpcShotNpcEvent,
+        NpcShotObjectEvent, NpcShotPlayerEvent, NpcShotPlayerObjectEvent, NpcShotVehicleEvent,
+        NpcSpawnEvent, NpcTakeDamageEvent, NpcWeaponStateChangeEvent,
         VehicleSirenStateChangeEvent, VehicleSpawnEvent, VehicleStreamInEvent,
         VehicleStreamOutEvent,
     };

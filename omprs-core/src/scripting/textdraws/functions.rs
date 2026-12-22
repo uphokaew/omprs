@@ -90,7 +90,8 @@ native!(PlayerTextDraw_GetPreviewModel, player : struct Player, textdraw : struc
 native!(PlayerTextDraw_GetPreviewRot, player : struct Player, textdraw : struct PlayerTextDraw, rx : mut f32, ry : mut f32, rz : mut f32, zoom : mut f32, -> bool);
 native!(PlayerTextDraw_GetPreviewVehColor, player : struct Player, textdraw : struct PlayerTextDraw, color1 : mut i32, color2 : mut i32, -> bool);
 
-#[doc(hidden)]
+native!(TextDraw_SetProportional, textdraw: struct TextDraw, set: bool, -> bool);
+
 pub fn load_functions() {
     load_function!(TextDraw_Create);
     load_function!(TextDraw_Destroy);
@@ -179,4 +180,5 @@ pub fn load_functions() {
     load_function!(PlayerTextDraw_GetPreviewModel);
     load_function!(PlayerTextDraw_GetPreviewRot);
     load_function!(PlayerTextDraw_GetPreviewVehColor);
+    load_function!(TextDraw_SetProportional);
 }

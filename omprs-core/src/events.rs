@@ -103,9 +103,45 @@ use std::sync::OnceLock;
 
 pub type EventAddHandlerFn =
     unsafe extern "C" fn(name: *const c_char, priority: i32, callback: *const c_void) -> bool;
+pub type EventRemoveHandlerFn =
+    unsafe extern "C" fn(name: *const c_char, priority: i32, callback: *const c_void) -> bool;
+pub type EventRemoveAllHandlersFn =
+    unsafe extern "C" fn(name: *const c_char, priority: i32) -> bool;
 
 /// ฟังก์ชัน Event_AddHandler ที่โหลดมาจาก C-API ใช้ OnceLock เพื่อไม่ให้เกิด data race
 pub static OMPRS_Event_AddHandler: OnceLock<EventAddHandlerFn> = OnceLock::new();
+/// ฟังก์ชัน Event_RemoveHandler ที่โหลดมาจาก C-API
+pub static OMPRS_Event_RemoveHandler: OnceLock<EventRemoveHandlerFn> = OnceLock::new();
+/// ฟังก์ชัน Event_RemoveAllHandlers ที่โหลดมาจาก C-API
+pub static OMPRS_Event_RemoveAllHandlers: OnceLock<EventRemoveAllHandlersFn> = OnceLock::new();
+
+/// ถอด event handler ที่ลงทะเบียนไว้แบบ dynamic ผ่าน open.mp C-API
+pub fn remove_event_handler(name: &str, priority: i32, callback: *const c_void) -> bool {
+    let Ok(cname) = std::ffi::CString::new(name) else {
+        log::error!("remove_event_handler: invalid event name '{name}'");
+        return false;
+    };
+    let Some(func) = OMPRS_Event_RemoveHandler.get() else {
+        log::error!("remove_event_handler: Event_RemoveHandler not initialized");
+        return false;
+    };
+    // SAFETY: `cname` is a valid NUL-terminated string; caller guarantees `callback` matches the registered handler.
+    unsafe { func(cname.as_ptr(), priority, callback) }
+}
+
+/// ถอด event handler ทั้งหมดของชื่อ event และ priority ที่ระบุผ่าน open.mp C-API
+pub fn remove_all_event_handlers(name: &str, priority: i32) -> bool {
+    let Ok(cname) = std::ffi::CString::new(name) else {
+        log::error!("remove_all_event_handlers: invalid event name '{name}'");
+        return false;
+    };
+    let Some(func) = OMPRS_Event_RemoveAllHandlers.get() else {
+        log::error!("remove_all_event_handlers: Event_RemoveAllHandlers not initialized");
+        return false;
+    };
+    // SAFETY: `cname` is a valid NUL-terminated string.
+    unsafe { func(cname.as_ptr(), priority) }
+}
 
 #[repr(C)]
 pub struct EventArgs<T> {
@@ -193,6 +229,17 @@ pub fn load_event_functions() {
         .expect("could not find 'Event_AddHandler' address");
     let func: EventAddHandlerFn = unsafe { std::mem::transmute(address) };
     let _ = OMPRS_Event_AddHandler.set(func);
+
+    if let Some(rm_addr) = crate::helper::get_module_symbol_address("$CAPI", "Event_RemoveHandler") {
+        let rm_func: EventRemoveHandlerFn = unsafe { std::mem::transmute(rm_addr) };
+        let _ = OMPRS_Event_RemoveHandler.set(rm_func);
+    }
+    if let Some(rm_all_addr) =
+        crate::helper::get_module_symbol_address("$CAPI", "Event_RemoveAllHandlers")
+    {
+        let rm_all_func: EventRemoveAllHandlersFn = unsafe { std::mem::transmute(rm_all_addr) };
+        let _ = OMPRS_Event_RemoveAllHandlers.set(rm_all_func);
+    }
 
     unsafe {
         add_handler!(onPlayerGiveDamageActor);
@@ -796,4 +843,57 @@ pub trait Events {
     }
     fn on_npc_finish_move_path(&mut self, npc: NPC, path_id: i32) {}
     fn on_npc_finish_move_path_point(&mut self, npc: NPC, path_id: i32, point_id: i32) {}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EventArgs;
+    use crate::types::stringview::StringView;
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct DummyArgs {
+        id: *const i32,
+        ptr: *const *const c_void,
+        text: *const StringView,
+    }
+
+    #[test]
+    fn event_args_handles_zero_size_and_nulls_safely() {
+        let empty = EventArgs::<DummyArgs> {
+            size: 0,
+            list: std::ptr::null(),
+        };
+        assert_eq!(unsafe { empty.value(|a| a.id) }, 0);
+        assert!(unsafe { empty.value(|a| a.ptr) }.is_null());
+        assert_eq!(unsafe { empty.value(|a| a.text) }.get_data(), "");
+
+        let null_fields = DummyArgs {
+            id: std::ptr::null(),
+            ptr: std::ptr::null(),
+            text: std::ptr::null(),
+        };
+        let args = EventArgs {
+            size: 3,
+            list: &null_fields,
+        };
+        assert_eq!(unsafe { args.value(|a| a.id) }, 0);
+        assert!(unsafe { args.value(|a| a.ptr) }.is_null());
+        assert_eq!(unsafe { args.value(|a| a.text) }.get_data(), "");
+    }
+
+    #[test]
+    fn event_args_reads_valid_field() {
+        let val = 123_i32;
+        let inner = DummyArgs {
+            id: &val,
+            ptr: std::ptr::null(),
+            text: std::ptr::null(),
+        };
+        let args = EventArgs {
+            size: 3,
+            list: &inner,
+        };
+        assert_eq!(unsafe { args.value(|a| a.id) }, 123);
+    }
 }

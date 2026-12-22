@@ -2,6 +2,8 @@
 name = "omprs"
 version = "2.1.0"
 description = "Rust SDK for developing open.mp gamemodes"
+keywords = ["openmp", "samp", "gamedev", "bevy", "ffi"]
+categories = ["game-development", "api-bindings"]
 
 authors.workspace = true
 license.workspace = true

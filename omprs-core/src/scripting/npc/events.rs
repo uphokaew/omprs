@@ -1,3 +1,6 @@
+//! Safety contract: all `OMPRS_OnNPC*` callbacks expect either null or a valid `EventArgs<T>` pointer provided by open.mp CAPI.
+#![allow(clippy::missing_safety_doc)]
+
 use super::NPC;
 use crate::{
     events::EventArgs,

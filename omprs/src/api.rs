@@ -32,7 +32,11 @@ pub use omprs_core::vehicles::{
 };
 
 
+pub use omprs_core::events::{remove_all_event_handlers, remove_event_handler};
 pub use omprs_core::core::functions::{
+    Config_GetAsBool as config_get_as_bool, Config_GetAsFloat as config_get_as_float,
+    Config_GetAsInt as config_get_as_int, Config_GetAsString as config_get_as_string,
+    Recording_Start as recording_start, Recording_Stop as recording_stop,
     All_CreateExplosion as create_explosion_for_all,
     All_EnableStuntBonus as enable_stunt_bonus_for_all,
     All_SendClientMessage as send_client_message_to_all,
@@ -66,4 +70,13 @@ pub use omprs_core::core::functions::{
     Core_ShowNameTags as show_name_tags, Core_ShowPlayerMarkers as show_player_markers,
     Core_TickCount as tick_count, Core_ToggleChatTextReplacement as toggle_chat_text_replacement,
     Core_UnBlockIpAddress as unblock_ip_address, Core_UsePedAnims as use_ped_anims,
+};
+
+pub use omprs_core::bevy::{
+    ConsoleTextEvent, NpcChangeNodeEvent, NpcCreateEvent, NpcDeathEvent, NpcDestroyEvent,
+    NpcFinishMoveEvent, NpcFinishMovePathEvent, NpcFinishMovePathPointEvent, NpcFinishNodeEvent,
+    NpcFinishNodePointEvent, NpcGiveDamageEvent, NpcPlaybackEndEvent, NpcPlaybackStartEvent,
+    NpcRespawnEvent, NpcShotMissedEvent, NpcShotNpcEvent, NpcShotObjectEvent, NpcShotPlayerEvent,
+    NpcShotPlayerObjectEvent, NpcShotVehicleEvent, NpcSpawnEvent, NpcTakeDamageEvent,
+    NpcWeaponStateChangeEvent,
 };
