@@ -97,22 +97,25 @@ pub fn get_module_symbol_address(_module: &str, symbol: &str) -> Option<usize> {
 macro_rules! add_handler {
     ($name:expr) => {
         paste::paste! {
-            let Ok(cstring) = std::ffi::CString::new(stringify!($name)) else {
-                log::error!("Invalid event handler name '{}'", stringify!($name));
-                return;
-            };
-            if let Some(func) = crate::events::OMPRS_Event_AddHandler.get() {
-                let ok = func(
-                    cstring.as_ptr(),
-                    0,
-                    [<OMPRS_$name:camel>] as *const std::ffi::c_void,
-                );
-                if !ok {
-                    log::error!("Event_AddHandler failed for '{}'", stringify!($name));
-                }
-            } else {
-                log::error!("Event_AddHandler not initialized when registering '{}'", stringify!($name));
+            add_handler!($name, [<OMPRS_$name:camel>]);
+        }
+    };
+    ($name:expr, $callback:ident) => {
+        let Ok(cstring) = std::ffi::CString::new(stringify!($name)) else {
+            log::error!("Invalid event handler name '{}'", stringify!($name));
+            return;
+        };
+        if let Some(func) = crate::events::OMPRS_Event_AddHandler.get() {
+            let ok = func(
+                cstring.as_ptr(),
+                0,
+                $callback as *const std::ffi::c_void,
+            );
+            if !ok {
+                log::error!("Event_AddHandler failed for '{}'", stringify!($name));
             }
+        } else {
+            log::error!("Event_AddHandler not initialized when registering '{}'", stringify!($name));
         }
     };
 }

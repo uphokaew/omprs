@@ -146,8 +146,8 @@ cargo build --release --target i686-unknown-linux-gnu
 
 ### 1. การปรับแต่งฝั่งโครงสร้างระบบและคอมไพเลอร์ (Low-Footprint Optimizations)
 
-*   **ตัวจัดสรรหน่วยความจำความเร็วสูง (`mimalloc`)**: 
-    ระบบถูกกำหนดให้ใช้ `mimalloc` เป็น `global_allocator` แทนระบบจัดการเริ่มต้นของระบบปฏิบัติการ (glibc malloc) เพื่อเพิ่มความเร็วในการทำ FFI String Conversion และการสร้าง Component ใน Bevy โดยมีอัตราการจัดสรรและคืนพื้นที่หน่วยความจำที่คงที่และเร็วมาก ช่วยลดปัญหา Heap Fragmentation ตลอดระยะเวลาการรันเซิร์ฟเวอร์
+*   **ตัวจัดสรรหน่วยความจำเริ่มต้น (System Allocator)**: 
+    ปัจจุบัน `omprs` ใช้ตัวจัดสรรหน่วยความจำมาตรฐานของ Rust (system allocator) และไม่ได้บังคับเปิด `mimalloc` เพื่อลดจำนวน dependency และขนาดไฟล์คอมไพล์ (หากโปรเจกต์ของคุณต้องการใช้ `mimalloc` สามารถติดตั้งและประกาศ `#[global_allocator]` ใน crate หลักของ gamemode เองได้)
 *   **การคอมไพล์ Bevy แบบ Single-Threaded**: 
     เราตั้งค่าการปิดใช้งานฟีเจอร์ Multi-threading ใน Bevy (`default-features = false` บน `bevy_app`, `bevy_ecs`) เพื่อถอนมัลติเธรดดิ้งส่วนเกินออกไป ทำให้ Bevy ทำการรันระบบตรรกะทั้งหมดบนเธรดหลักแบบเรียงลำดับ ช่วยประหยัดทรัพยากร CPU และลด Overhead ของการสลับสลับขอบเขตการรัน (Context Switching) ลงเหลือศูนย์
 *   **โปรไฟล์คอมไพล์คอมเพรสไบนารี**: 

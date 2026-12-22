@@ -177,3 +177,83 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSelectObject(
     }
 }
 
+
+#[repr(C)]
+pub struct OnPlayerEditPlayerObjectArgs {
+    player: *const *const std::ffi::c_void,
+    object: *const *const std::ffi::c_void,
+    response: *const i32,
+    offset_x: *const f32,
+    offset_y: *const f32,
+    offset_z: *const f32,
+    rotation_x: *const f32,
+    rotation_y: *const f32,
+    rotation_z: *const f32,
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn OMPRS_OnPlayerEditPlayerObject(
+    args: *const EventArgs<OnPlayerEditPlayerObjectArgs>,
+) {
+    // SAFETY: Caller (open.mp C-API) passes valid `EventArgs` or null.
+    unsafe {
+        if args.is_null() {
+            return;
+        }
+        each_module(move |script| {
+            let player = Player::new((*args).value(|a| a.player));
+            script.on_player_object_edited(
+                player,
+                PlayerObject::new((*args).value(|a| a.object), player),
+                ObjectEditResponse::from_i32((*args).value(|a| a.response)).unwrap_or_default(),
+                Vector3::new(
+                    (*args).value(|a| a.offset_x),
+                    (*args).value(|a| a.offset_y),
+                    (*args).value(|a| a.offset_z),
+                ),
+                Vector3::new(
+                    (*args).value(|a| a.rotation_x),
+                    (*args).value(|a| a.rotation_y),
+                    (*args).value(|a| a.rotation_z),
+                ),
+            );
+            None
+        });
+    }
+}
+
+#[repr(C)]
+pub struct OnPlayerSelectPlayerObjectArgs {
+    player: *const *const std::ffi::c_void,
+    object: *const *const std::ffi::c_void,
+    model: *const i32,
+    x: *const f32,
+    y: *const f32,
+    z: *const f32,
+}
+
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn OMPRS_OnPlayerSelectPlayerObject(
+    args: *const EventArgs<OnPlayerSelectPlayerObjectArgs>,
+) {
+    // SAFETY: Caller (open.mp C-API) passes valid `EventArgs` or null.
+    unsafe {
+        if args.is_null() {
+            return;
+        }
+        each_module(move |script| {
+            let player = Player::new((*args).value(|a| a.player));
+            script.on_player_object_selected(
+                player,
+                PlayerObject::new((*args).value(|a| a.object), player),
+                (*args).value(|a| a.model),
+                Vector3::new(
+                    (*args).value(|a| a.x),
+                    (*args).value(|a| a.y),
+                    (*args).value(|a| a.z),
+                ),
+            );
+            None
+        });
+    }
+}

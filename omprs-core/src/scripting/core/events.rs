@@ -23,7 +23,7 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
 
         // ดึงฟังก์ชันที่รอการดีเฟอร์มารันบน Main Thread ตาม budget ต่อติ๊กเพื่อกัน tick กระตุก
         let api_calls =
-            crate::runtime::drain_api_queue_limited(crate::runtime::DEFAULT_API_QUEUE_BUDGET);
+            crate::runtime::drain_api_queue_limited(crate::runtime::api_queue_budget());
         for callback in api_calls {
             callback();
         }
@@ -85,6 +85,29 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
 }
 
 #[repr(C)]
+pub struct OnConsoleTextArgs {
+    command: *const StringView,
+    parameters: *const StringView,
+}
+
+/// ฟังก์ชัน Callback เมื่อมีคำสั่งถูกพิมพ์ใน server console
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn OMPRS_OnConsoleText(
+    args: *const EventArgs<OnConsoleTextArgs>,
+) -> bool {
+    // SAFETY: Caller (open.mp C-API) passes valid `EventArgs` or null.
+    unsafe {
+        if args.is_null() {
+            return false;
+        }
+        let command = ((*args).value(|a| a.command)).get_data();
+        let parameters = ((*args).value(|a| a.parameters)).get_data();
+        each_module(move |script| Some(script.on_console_text(command.clone(), parameters.clone())))
+            .unwrap_or(false)
+    }
+}
+
+#[repr(C)]
 pub struct OnRconLoginAttemptArgs {
     address: *const StringView,
     password: *const StringView,
@@ -98,7 +121,7 @@ pub unsafe extern "C" fn OMPRS_OnRconLoginAttempt(
 ) -> bool {
     unsafe {
         if args.is_null() {
-            return true;
+            return false;
         }
         each_module(move |script| {
             Some(script.on_rcon_login_attempt(
@@ -107,6 +130,6 @@ pub unsafe extern "C" fn OMPRS_OnRconLoginAttempt(
                 (*args).value(|a| a.success),
             ))
         })
-        .unwrap_or(true)
+        .unwrap_or(false)
     }
 }

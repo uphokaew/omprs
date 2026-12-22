@@ -8,7 +8,7 @@
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct StringView {
-    size: usize,
+    size: u32,
     data: *const std::ffi::c_char,
 }
 
@@ -21,7 +21,10 @@ impl Default for StringView {
 impl StringView {
     #[must_use]
     pub fn new(data: *const std::ffi::c_char, size: usize) -> Self {
-        StringView { size, data }
+        StringView {
+            size: u32::try_from(size).unwrap_or(u32::MAX),
+            data,
+        }
     }
 
     /// ดึงข้อมูล String ออกมาจาก Raw Pointer อย่างปลอดภัย (Safe Data Extraction)
@@ -34,7 +37,7 @@ impl StringView {
             return String::new();
         }
         // SAFETY: `self.data` is checked non-null and `self.size > 0`; caller guarantees validity for `self.size` bytes.
-        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size) };
+        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size as usize) };
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow.into_owned()
     }
@@ -46,7 +49,7 @@ impl StringView {
             return std::borrow::Cow::Borrowed("");
         }
         // SAFETY: `self.data` is checked non-null and `self.size > 0`; caller guarantees validity for `self.size` bytes.
-        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size) };
+        let slice = unsafe { std::slice::from_raw_parts(self.data.cast::<u8>(), self.size as usize) };
         let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.decode(slice);
         cow
     }
@@ -78,7 +81,7 @@ impl From<&str> for StringView {
     fn from(value: &str) -> Self {
         StringView {
             data: value.as_ptr().cast(),
-            size: value.len(),
+            size: u32::try_from(value.len()).unwrap_or(u32::MAX),
         }
     }
 }

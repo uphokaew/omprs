@@ -212,3 +212,36 @@ impl Div for Vector4 {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Vector2, Vector3, Vector4};
+
+    #[test]
+    fn vector2_arithmetic_and_length() {
+        let a = Vector2::new(3.0, 4.0);
+        let b = Vector2::new(1.0, 2.0);
+        assert_eq!(a + b, Vector2::new(4.0, 6.0));
+        assert_eq!(a - b, Vector2::new(2.0, 2.0));
+        assert_eq!(a * b, Vector2::new(3.0, 8.0));
+        assert_eq!(a / b, Vector2::new(3.0, 2.0));
+        assert!((a.length() - 5.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn vector3_arithmetic_and_length() {
+        let a = Vector3::new(1.0, 2.0, 2.0);
+        let b = Vector3::new(2.0, 4.0, 2.0);
+        assert_eq!(a + b, Vector3::new(3.0, 6.0, 4.0));
+        assert_eq!(b - a, Vector3::new(1.0, 2.0, 0.0));
+        assert!((a.length() - 3.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn vector4_arithmetic_and_length() {
+        let a = Vector4::new(2.0, 0.0, 0.0, 0.0);
+        let b = Vector4::new(1.0, 2.0, 3.0, 4.0);
+        assert_eq!(a + b, Vector4::new(3.0, 2.0, 3.0, 4.0));
+        assert!((a.length() - 2.0).abs() < 1e-6);
+    }
+}

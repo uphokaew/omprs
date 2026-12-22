@@ -14,7 +14,7 @@ use crate::{
         OMPRS_OnPlayerLeaveCheckpoint, OMPRS_OnPlayerLeaveRaceCheckpoint,
     },
     classes::events::OMPRS_OnPlayerRequestClass,
-    core::events::{OMPRS_OnRconLoginAttempt, OMPRS_OnTick},
+    core::events::{OMPRS_OnConsoleText, OMPRS_OnRconLoginAttempt, OMPRS_OnTick},
     gangzones::{
         GangZone,
         events::{
@@ -26,11 +26,24 @@ use crate::{
         ModelDownloadType,
         events::{OMPRS_OnPlayerFinishedDownloading, OMPRS_OnPlayerRequestDownload},
     },
+    npc::{
+        NPC,
+        events::{
+            OMPRS_OnNPCChangeNode, OMPRS_OnNPCCreate, OMPRS_OnNPCDeath, OMPRS_OnNPCDestroy,
+            OMPRS_OnNPCFinishMove, OMPRS_OnNPCFinishMovePath, OMPRS_OnNPCFinishMovePathPoint,
+            OMPRS_OnNPCFinishNode, OMPRS_OnNPCFinishNodePoint, OMPRS_OnNPCGiveDamage,
+            OMPRS_OnNPCPlaybackEnd, OMPRS_OnNPCPlaybackStart, OMPRS_OnNPCRespawn,
+            OMPRS_OnNPCShotMissed, OMPRS_OnNPCShotNPC, OMPRS_OnNPCShotObject,
+            OMPRS_OnNPCShotPlayer, OMPRS_OnNPCShotPlayerObject, OMPRS_OnNPCShotVehicle,
+            OMPRS_OnNPCSpawn, OMPRS_OnNPCTakeDamage, OMPRS_OnNPCWeaponStateChange,
+        },
+    },
     objects::{
         Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject,
         events::{
             OMPRS_OnObjectMove, OMPRS_OnPlayerEditAttachedObject, OMPRS_OnPlayerEditObject,
-            OMPRS_OnPlayerObjectMove, OMPRS_OnPlayerSelectObject,
+            OMPRS_OnPlayerEditPlayerObject, OMPRS_OnPlayerObjectMove, OMPRS_OnPlayerSelectObject,
+            OMPRS_OnPlayerSelectPlayerObject,
         },
     },
     pickups::{Pickup, events::OMPRS_OnPlayerPickUpPickup},
@@ -248,6 +261,31 @@ pub fn load_event_functions() {
         add_handler!(onUnoccupiedVehicleUpdate);
         add_handler!(onTrailerUpdate);
         add_handler!(onVehicleSirenStateChange);
+        add_handler!(onConsoleText);
+        add_handler!(onPlayerEditPlayerObject);
+        add_handler!(onPlayerSelectPlayerObject);
+        add_handler!(onNPCFinishMove, OMPRS_OnNPCFinishMove);
+        add_handler!(onNPCCreate, OMPRS_OnNPCCreate);
+        add_handler!(onNPCDestroy, OMPRS_OnNPCDestroy);
+        add_handler!(onNPCWeaponStateChange, OMPRS_OnNPCWeaponStateChange);
+        add_handler!(onNPCTakeDamage, OMPRS_OnNPCTakeDamage);
+        add_handler!(onNPCGiveDamage, OMPRS_OnNPCGiveDamage);
+        add_handler!(onNPCDeath, OMPRS_OnNPCDeath);
+        add_handler!(onNPCSpawn, OMPRS_OnNPCSpawn);
+        add_handler!(onNPCRespawn, OMPRS_OnNPCRespawn);
+        add_handler!(onNPCPlaybackStart, OMPRS_OnNPCPlaybackStart);
+        add_handler!(onNPCPlaybackEnd, OMPRS_OnNPCPlaybackEnd);
+        add_handler!(onNPCShotMissed, OMPRS_OnNPCShotMissed);
+        add_handler!(onNPCShotPlayer, OMPRS_OnNPCShotPlayer);
+        add_handler!(onNPCShotNPC, OMPRS_OnNPCShotNPC);
+        add_handler!(onNPCShotVehicle, OMPRS_OnNPCShotVehicle);
+        add_handler!(onNPCShotObject, OMPRS_OnNPCShotObject);
+        add_handler!(onNPCShotPlayerObject, OMPRS_OnNPCShotPlayerObject);
+        add_handler!(onNPCFinishNodePoint, OMPRS_OnNPCFinishNodePoint);
+        add_handler!(onNPCFinishNode, OMPRS_OnNPCFinishNode);
+        add_handler!(onNPCChangeNode, OMPRS_OnNPCChangeNode);
+        add_handler!(onNPCFinishMovePath, OMPRS_OnNPCFinishMovePath);
+        add_handler!(onNPCFinishMovePathPoint, OMPRS_OnNPCFinishMovePathPoint);
     }
 }
 
@@ -657,6 +695,11 @@ pub trait Events {
         true
     }
 
+    /// ทริกเกอร์เมื่อมีคำสั่งถูกพิมพ์ใน server console (`badret = true`)
+    fn on_console_text(&mut self, command: String, parameters: String) -> bool {
+        false
+    }
+
     /// ทริกเกอร์เมื่อมีผู้ควบคุมป้อนคำสั่งเข้ามาผ่านระบบ RCON Remote เครือข่าย หรือผ่านโปรแกรม Console
     fn on_rcon_command(&mut self, cmd: String) -> bool {
         true
@@ -668,4 +711,89 @@ pub trait Events {
     }
 
     fn on_tick(&mut self, elapsed: i32) {}
+
+    fn on_npc_finish_move(&mut self, npc: NPC) {}
+    fn on_npc_create(&mut self, npc: NPC) {}
+    fn on_npc_destroy(&mut self, npc: NPC) {}
+    fn on_npc_weapon_state_change(&mut self, npc: NPC, new_state: i32, old_state: i32) {}
+    fn on_npc_take_damage(
+        &mut self,
+        npc: NPC,
+        damager: Option<Player>,
+        damage: f32,
+        weapon: i32,
+        body_part: BodyPart,
+    ) -> bool {
+        true
+    }
+    fn on_npc_give_damage(
+        &mut self,
+        npc: NPC,
+        damaged: Player,
+        damage: f32,
+        weapon: i32,
+        body_part: BodyPart,
+    ) -> bool {
+        false
+    }
+    fn on_npc_death(&mut self, npc: NPC, killer: Option<Player>, reason: i32) {}
+    fn on_npc_spawn(&mut self, npc: NPC) {}
+    fn on_npc_respawn(&mut self, npc: NPC) {}
+    fn on_npc_playback_start(&mut self, npc: NPC, record_id: i32) {}
+    fn on_npc_playback_end(&mut self, npc: NPC, record_id: i32) {}
+    fn on_npc_shot_missed(&mut self, npc: NPC, weapon: PlayerWeapon, offset: Vector3) -> bool {
+        true
+    }
+    fn on_npc_shot_player(
+        &mut self,
+        npc: NPC,
+        player: Player,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        true
+    }
+    fn on_npc_shot_npc(
+        &mut self,
+        npc: NPC,
+        npc_target: NPC,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        true
+    }
+    fn on_npc_shot_vehicle(
+        &mut self,
+        npc: NPC,
+        vehicle: Vehicle,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        true
+    }
+    fn on_npc_shot_object(
+        &mut self,
+        npc: NPC,
+        object: Object,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        true
+    }
+    fn on_npc_shot_player_object(
+        &mut self,
+        npc: NPC,
+        object: PlayerObject,
+        weapon: PlayerWeapon,
+        offset: Vector3,
+    ) -> bool {
+        true
+    }
+    fn on_npc_finish_node_point(&mut self, npc: NPC, node_id: i32, point_id: i32) {}
+    fn on_npc_finish_node(&mut self, npc: NPC, node_id: i32) {}
+    fn on_npc_change_node(&mut self, npc: NPC, new_node_id: i32, old_node_id: i32) -> bool {
+        true
+    }
+    fn on_npc_finish_move_path(&mut self, npc: NPC, path_id: i32) {}
+    fn on_npc_finish_move_path_point(&mut self, npc: NPC, path_id: i32, point_id: i32) {}
 }

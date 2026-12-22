@@ -2,16 +2,51 @@
 use crate::events::Events;
 use std::{
     cell::{Cell, RefCell},
-    collections::VecDeque,
+    collections::{HashMap, VecDeque},
     rc::Rc,
-    sync::{Mutex, PoisonError},
+    sync::{
+        Mutex, PoisonError,
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
+    },
 };
 
-/// จำนวน callback สูงสุดที่ดึงจาก `API_QUEUE` มารันต่อ 1 `OMPRS_OnTick` เพื่อกัน tick กระตุก
+/// จำนวน callback สูงสุดเริ่มต้นที่ดึงจาก `API_QUEUE` มารันต่อ 1 `OMPRS_OnTick` เพื่อกัน tick กระตุก
 pub const DEFAULT_API_QUEUE_BUDGET: usize = 64;
+
+/// ค่าเริ่มต้นสำหรับแจ้งเตือน backpressure เมื่อ `API_QUEUE` มีงานค้างสูงเกินกำหนด
+pub const DEFAULT_API_QUEUE_WARN_THRESHOLD: usize = 1024;
+
+static API_QUEUE_BUDGET: AtomicUsize = AtomicUsize::new(DEFAULT_API_QUEUE_BUDGET);
+static API_QUEUE_WARN_THRESHOLD: AtomicUsize = AtomicUsize::new(DEFAULT_API_QUEUE_WARN_THRESHOLD);
+static API_QUEUE_BACKPRESSURE_WARNED: AtomicBool = AtomicBool::new(false);
 
 /// คิวเก็บ API Call แบบ thread-safe เพื่อส่งงานจากเธรดอื่นกลับไปรันบน Main Thread ใน `OMPRS_OnTick`
 pub static API_QUEUE: Mutex<VecDeque<Box<dyn FnOnce() + Send>>> = Mutex::new(VecDeque::new());
+
+/// ตั้งค่าจำนวน callback สูงสุดที่ดึงจาก `API_QUEUE` ต่อ 1 `OMPRS_OnTick` (ขั้นต่ำ 1)
+pub fn set_api_queue_budget(budget: usize) {
+    API_QUEUE_BUDGET.store(budget.max(1), Ordering::Relaxed);
+}
+
+/// อ่านค่า `API_QUEUE` budget ปัจจุบันต่อ 1 `OMPRS_OnTick`
+#[must_use]
+pub fn api_queue_budget() -> usize {
+    API_QUEUE_BUDGET.load(Ordering::Relaxed)
+}
+
+/// ตั้งค่าขีดแจ้งเตือน backpressure เมื่อจำนวนงานค้างใน `API_QUEUE` ถึงหรือเกินค่านี้
+pub fn set_api_queue_warn_threshold(threshold: usize) {
+    API_QUEUE_WARN_THRESHOLD.store(threshold.max(1), Ordering::Relaxed);
+}
+
+/// จำนวนงานที่ค้างอยู่ใน `API_QUEUE` ขณะนี้
+#[must_use]
+pub fn api_queue_len() -> usize {
+    API_QUEUE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .len()
+}
 
 thread_local! {
     /// ตัวแปรหลักสำหรับเก็บ Bevy App (ใช้งานเฉพาะ Main Thread ของ open.mp)
@@ -44,6 +79,17 @@ impl BevyTickConfig {
 pub fn queue_api_call(callback: Box<dyn FnOnce() + Send>) {
     let mut queue = API_QUEUE.lock().unwrap_or_else(PoisonError::into_inner);
     queue.push_back(callback);
+    let len = queue.len();
+    let threshold = API_QUEUE_WARN_THRESHOLD.load(Ordering::Relaxed);
+    if len >= threshold {
+        if !API_QUEUE_BACKPRESSURE_WARNED.swap(true, Ordering::Relaxed) {
+            log::warn!(
+                "API_QUEUE backpressure: {len} queued callbacks (threshold: {threshold}).                  Consider increasing api_queue_budget or throttling worker producers."
+            );
+        }
+    } else if len < threshold / 2 {
+        API_QUEUE_BACKPRESSURE_WARNED.store(false, Ordering::Relaxed);
+    }
 }
 
 /// เพิ่มฟังก์ชันที่เข้าถึง Bevy ECS `World` เข้าคิวเพื่อรันบน Main Thread ใน `OMPRS_OnTick` ถัดไป
@@ -124,4 +170,115 @@ where
         }
     }
     result
+}
+
+/// โทเค็นระบุ session ของผู้เล่นแต่ละครั้ง เพื่อกันปัญหา `player_id` ถูกใช้ซ้ำระหว่างรอผล async I/O
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct SessionToken {
+    pub player_id: i32,
+    pub generation: u64,
+}
+
+/// ตัวติดตาม session/generation ของผู้เล่นแบบ thread-safe สำหรับใช้ร่วมกับ `queue_api_call` / `queue_world_call`
+#[derive(Debug, Default)]
+pub struct PlayerSessionTracker {
+    next_generation: AtomicU64,
+    active: Mutex<HashMap<i32, u64>>,
+}
+
+impl PlayerSessionTracker {
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            next_generation: AtomicU64::new(1),
+            active: Mutex::new(HashMap::new()),
+        }
+    }
+
+    /// เรียกใน `on_player_connect` เพื่อออก `SessionToken` ใหม่ให้ผู้เล่น
+    pub fn begin_session(&self, player_id: i32) -> SessionToken {
+        let generation = self.next_generation.fetch_add(1, Ordering::Relaxed);
+        let mut active = self.active.lock().unwrap_or_else(PoisonError::into_inner);
+        active.insert(player_id, generation);
+        SessionToken {
+            player_id,
+            generation,
+        }
+    }
+
+    /// เรียกใน `on_player_disconnect` เพื่อยกเลิก session ปัจจุบันของผู้เล่น
+    pub fn end_session(&self, player_id: i32) {
+        let mut active = self.active.lock().unwrap_or_else(PoisonError::into_inner);
+        active.remove(&player_id);
+    }
+
+    /// ตรวจสอบว่า `token` ยังเป็น session ปัจจุบันของผู้เล่นอยู่หรือไม่ก่อนอัปเดตสถานะเกม
+    #[must_use]
+    pub fn is_valid(&self, token: SessionToken) -> bool {
+        let active = self.active.lock().unwrap_or_else(PoisonError::into_inner);
+        active.get(&token.player_id).copied() == Some(token.generation)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        DEFAULT_API_QUEUE_BUDGET, PlayerSessionTracker, api_queue_budget, drain_api_queue,
+        drain_api_queue_limited, queue_api_call, set_api_queue_budget,
+    };
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+
+    #[test]
+    fn api_queue_respects_limit() {
+        let _ = drain_api_queue();
+        let count = Arc::new(AtomicUsize::new(0));
+        for _ in 0..5 {
+            let c = Arc::clone(&count);
+            queue_api_call(Box::new(move || {
+                c.fetch_add(1, Ordering::SeqCst);
+            }));
+        }
+
+        let batch = drain_api_queue_limited(2);
+        assert_eq!(batch.len(), 2);
+        for cb in batch {
+            cb();
+        }
+        assert_eq!(count.load(Ordering::SeqCst), 2);
+
+        let rest = drain_api_queue();
+        assert_eq!(rest.len(), 3);
+        for cb in rest {
+            cb();
+        }
+        assert_eq!(count.load(Ordering::SeqCst), 5);
+    }
+
+    #[test]
+    fn api_queue_budget_setter_clamps_to_at_least_one() {
+        let prev = api_queue_budget();
+        set_api_queue_budget(0);
+        assert_eq!(api_queue_budget(), 1);
+        set_api_queue_budget(128);
+        assert_eq!(api_queue_budget(), 128);
+        set_api_queue_budget(prev.max(DEFAULT_API_QUEUE_BUDGET));
+    }
+
+    #[test]
+    fn session_tracker_rejects_reused_player_id() {
+        let tracker = PlayerSessionTracker::new();
+        let first = tracker.begin_session(7);
+        assert!(tracker.is_valid(first));
+
+        tracker.end_session(7);
+        assert!(!tracker.is_valid(first));
+
+        let second = tracker.begin_session(7);
+        assert!(!tracker.is_valid(first));
+        assert!(tracker.is_valid(second));
+        assert_ne!(first.generation, second.generation);
+    }
 }

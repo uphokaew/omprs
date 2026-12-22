@@ -3,6 +3,7 @@
 //! นำเสนอเครื่องมือห่อหุ้มในฝั่งภาษา Rust (High-level Rust wrapper)
 //! เพื่อให้นักพัฒนาสามารถควบคุม เรียกค่า หรือปรับแก้พฤติกรรมของ NPC ได้อย่างไร้รอยต่อ
 
+pub mod events;
 pub mod functions;
 
 use crate::players::Player;
