@@ -4,11 +4,6 @@
 //! และ Linux (`dlsym`) ทำให้ก้าวข้ามขีดจำกัดด้าน FFI โดยอัตโนมัติ พร้อม Macro
 //! สำหรับจัดการ Boilerplate
 
-#[cfg(target_os = "windows")]
-use windows::{
-    Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress},
-    core::{PCSTR, PCWSTR},
-};
 
 #[cfg(target_os = "linux")]
 use std::os::raw;
