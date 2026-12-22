@@ -1,4 +1,5 @@
 /target
+
 *.py
 *.txt
 open.mp-capi
@@ -9,3 +10,4 @@ todo.md
 .server
 config.json
 bans.json
+**/target/

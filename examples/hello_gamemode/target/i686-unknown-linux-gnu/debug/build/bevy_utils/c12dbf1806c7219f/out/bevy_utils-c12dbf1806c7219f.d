@@ -1,9 +1,0 @@
-/home/uphokaew/Desktop/samp/omprs/examples/hello_gamemode/target/i686-unknown-linux-gnu/debug/build/bevy_utils/c12dbf1806c7219f/out/bevy_utils-c12dbf1806c7219f.d: /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/lib.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/debug_info.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/default.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/once.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/map.rs
-
-/home/uphokaew/Desktop/samp/omprs/examples/hello_gamemode/target/i686-unknown-linux-gnu/debug/build/bevy_utils/c12dbf1806c7219f/out/libbevy_utils-c12dbf1806c7219f.rmeta: /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/lib.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/debug_info.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/default.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/once.rs /home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/map.rs
-
-/home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/lib.rs:
-/home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/debug_info.rs:
-/home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/default.rs:
-/home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/once.rs:
-/home/uphokaew/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bevy_utils-0.18.1/src/map.rs:
