@@ -1,17 +1,23 @@
 # `omprs` Documentation
 
+## คู่มือภาษาไทย (Thai Guides)
+
+1. [01. ภาพรวมเฟรมเวิร์ก สถาปัตยกรรม เทคนิค และการคอนฟิก `lib`](th/01-architecture.md)
+2. [02. ปูพื้นฐาน Rust ที่ใช้จริงสำหรับ `omprs`](th/02-rust-primer.md)
+3. [03. ปูพื้นฐาน Bevy ECS 0.18.1](th/03-bevy-ecs-guide.md)
+4. [04. เริ่มต้นสร้างโปรเจค ติดตั้ง Build และ Deploy ลง Server](th/04-getting-started.md)
+5. [05. องค์ประกอบของสคริปต์ ท่าพื้นฐาน และการแยกโมดูล](th/05-scripting-basics.md)
+6. [06. เชิงลึก: Callbacks, Async I/O, ประสิทธิภาพ และ Production Checklist](th/06-advanced-best-practices.md)
+
 ## English Guides
 
-1. [Getting Started](en/getting-started.md) — Prerequisites, creating a `cdylib` gamemode, entry point, events, building, and deploying.
-2. [Bevy ECS Guide (Beginner Friendly)](en/bevy-ecs-guide.md) — Pawn-to-ECS mental model, `App`, `Component`, `Resource`, `Query`, `Commands`, `On<T>` observers, `EventReturn`, and common pitfalls.
-3. [Architecture & Threading Model](architecture.md) — Workspace crates, lifecycle, single-threaded execution model, FFI safety invariants, and current platform limitations.
-4. [Async & Heavy I/O](en/async-io.md) — Offloading HTTP/DB/file I/O with `std::thread::spawn`, `queue_api_call`, `queue_world_call`, `PlayerSessionTracker`, and `API_QUEUE` backpressure tuning.
-5. [NPC, Config, Recording & Dynamic Events](en/npc-and-config.md) — Reading `config.json`, handling all 22 NPC events and 54 NPC functions, player recordings, and unregistering handlers.
+1. [01. Framework Overview, Architecture, Techniques & `lib` Configuration](en/01-architecture.md)
+2. [02. Practical Rust Primer for `omprs`](en/02-rust-primer.md)
+3. [03. Bevy ECS 0.18.1 Guide](en/03-bevy-ecs-guide.md)
+4. [04. Getting Started, Building & Deploying](en/04-getting-started.md)
+5. [05. Script Structure, Basics & Modular Design](en/05-scripting-basics.md)
+6. [06. Advanced Callbacks, Async I/O, Performance & Production Checklist](en/06-advanced-best-practices.md)
 
 ## Example Project
 
-- [`examples/hello_gamemode`](../examples/hello_gamemode/src/lib.rs) — Minimal gamemode demonstrating observers, config reading, and async I/O.
-
-## Legacy Thai Notes
-
-Existing Thai reference notes remain available in `docs/basic/` and `docs/fundamental/`.
+- [`examples/hello_gamemode`](../examples/hello_gamemode/src/lib.rs) — Standalone `cdylib` gamemode demonstrating Bevy observers, config reading, NPC events, and async I/O.
