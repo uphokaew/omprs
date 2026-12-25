@@ -1,3 +1,8 @@
+//! Raw open.mp Class C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `classes` module.
+
 use super::Class;
 use crate::players::PlayerWeapon;
 use omprs_macros::native;

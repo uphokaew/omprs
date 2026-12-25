@@ -1,3 +1,8 @@
+//! Raw open.mp Menu C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `menus` module.
+
 use super::Menu;
 use crate::players::Player;
 use omprs_macros::native;

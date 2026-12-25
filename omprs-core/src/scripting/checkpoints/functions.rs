@@ -1,3 +1,8 @@
+//! Raw open.mp Checkpoint C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `checkpoints` module.
+
 use crate::players::Player;
 use omprs_macros::native;
 

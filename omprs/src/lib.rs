@@ -17,29 +17,33 @@ pub use omprs_core::{
     BEVY_APP, BevyTickConfig, Colour, Events, Runtime, init_functions, main, queue_api_call,
     register_app,
 };
+pub use omprs_core::runtime::{
+    DeltaTime, TickStats, TickTimer, defer, defer_world, flush_api_queue, spawn_player_task,
+    spawn_task,
+};
 
 // Re-export Bevy crates for the gamemode developer
 pub use bevy_app;
 pub use bevy_ecs;
 
-/// สารบัญการดึงข้อมูลและประเภทออบเจกต์หลัก (Prelude)
+/// Prelude re-exporting the most commonly used `omprs` types, events, and helpers.
 ///
-/// ออกแบบมาเพื่อเป็นจุดรวมการนำเข้าไลบรารีของฝั่งผู้พัฒนาเกมโหมด
-/// ช่วยลดความยาว ความซับซ้อน และการสั่ง `use` หลายบรรทัด
+/// Intended for wildcard import (`use omprs::prelude::*;`) in gamemode crates
+/// to avoid repeating long lists of individual `use` statements.
 pub mod prelude {
-    // 1. นำเข้า Bevy Preludes ที่จำเป็น
-    pub use bevy_app::{App, Plugin};
+    // 1. Bevy ECS prelude.
+    pub use bevy_app::{App, FixedUpdate, Plugin, Startup, Update};
     pub use bevy_ecs::prelude::*;
 
-    // 2. นำเข้าเครดิตแกนกลางและระบบมาโคร
+    // 2. Core runtime exports and procedural macros.
     pub use crate::{BevyTickConfig, main, register_app};
     pub use omprs_core::types::colour::Colour;
     pub use omprs_core::types::vector::{Vector2, Vector3, Vector4};
 
-    // 3. นำเข้า EventReturn สำหรับส่งค่า FFI
+    // 3. Event return handle for cancellable/boolean callbacks.
     pub use omprs_core::bevy::EventReturn;
 
-    // 4. นำเข้าออบเจกต์เหตุการณ์ Bevy Events ทั้ง 73 ตัวของ open.mp
+    // 4. Bevy event structs mirroring open.mp callbacks.
     pub use omprs_core::bevy::{
         ActorStreamInEvent, ActorStreamOutEvent, ClientCheckResponseEvent, DialogResponseEvent,
         EnterExitModShopEvent, IncomingConnectionEvent, ObjectMovedEvent,
@@ -72,7 +76,7 @@ pub mod prelude {
         VehicleStreamOutEvent,
     };
 
-    // 5. นำเข้าประเภทข้อมูล (Types) จาก GDK C-API ของแต่ละระบบ
+    // 5. Entity wrappers and C-API data types.
     pub use omprs_core::actors::{Actor, ActorSpawnData};
     pub use omprs_core::checkpoints::{
         PlayerCheckPointData, PlayerRaceCheckPointData, RaceCheckpointType,
@@ -103,6 +107,6 @@ pub mod prelude {
         VehicleSpawnData,
     };
 
-    // 6. นำเข้า Native API functions สำหรับการเรียกสั่งงานในระบบ
+    // 6. Native API helper module.
     pub use crate::api::*;
 }

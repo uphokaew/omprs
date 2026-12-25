@@ -109,7 +109,7 @@ pub fn get_module_symbol_address(module: &str, symbol: &str) -> Option<usize> {
         if EnumProcessModules(process, modules.as_mut_ptr(), bytes, &mut needed).is_ok() {
             let count = ((needed as usize) / size_of::<HMODULE>()).min(modules.len());
             for &handle in &modules[..count] {
-                if handle.0 != 0 {
+                if !handle.0.is_null() {
                     if let Some(addr) = find_in(handle) {
                         let _ = CACHED_MODULE.set(handle.0 as usize);
                         return Some(addr);

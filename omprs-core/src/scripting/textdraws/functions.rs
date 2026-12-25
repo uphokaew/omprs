@@ -1,3 +1,8 @@
+//! Raw open.mp TextDraw C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `textdraws` module.
+
 use super::{PlayerTextDraw, TextDraw};
 use crate::players::Player;
 use omprs_macros::native;
@@ -18,7 +23,7 @@ native!(TextDraw_SetShadow, textdraw : struct TextDraw, size : i32, -> bool);
 native!(TextDraw_SetOutline, textdraw : struct TextDraw, size : i32, -> bool);
 native!(TextDraw_SetBackgroundColor, textdraw : struct TextDraw, color : u32, -> bool);
 native!(TextDraw_SetFont, textdraw : struct TextDraw, font : i32, -> bool);
-native!(TextDraw_SetSetProportional, textdraw : struct TextDraw, set : bool, -> bool);
+native!(TextDraw_SetProportional, textdraw : struct TextDraw, set : bool, -> bool);
 native!(TextDraw_SetSelectable, textdraw : struct TextDraw, set : bool, -> bool);
 native!(TextDraw_ShowForPlayer, player : struct Player, textdraw : struct TextDraw, -> bool);
 native!(TextDraw_HideForPlayer, player : struct Player, textdraw : struct TextDraw, -> bool);
@@ -90,8 +95,6 @@ native!(PlayerTextDraw_GetPreviewModel, player : struct Player, textdraw : struc
 native!(PlayerTextDraw_GetPreviewRot, player : struct Player, textdraw : struct PlayerTextDraw, rx : mut f32, ry : mut f32, rz : mut f32, zoom : mut f32, -> bool);
 native!(PlayerTextDraw_GetPreviewVehColor, player : struct Player, textdraw : struct PlayerTextDraw, color1 : mut i32, color2 : mut i32, -> bool);
 
-native!(TextDraw_SetProportional, textdraw: struct TextDraw, set: bool, -> bool);
-
 pub fn load_functions() {
     load_function!(TextDraw_Create);
     load_function!(TextDraw_Destroy);
@@ -109,7 +112,7 @@ pub fn load_functions() {
     load_function!(TextDraw_SetOutline);
     load_function!(TextDraw_SetBackgroundColor);
     load_function!(TextDraw_SetFont);
-    load_function!(TextDraw_SetSetProportional);
+    load_function!(TextDraw_SetProportional);
     load_function!(TextDraw_SetSelectable);
     load_function!(TextDraw_ShowForPlayer);
     load_function!(TextDraw_HideForPlayer);

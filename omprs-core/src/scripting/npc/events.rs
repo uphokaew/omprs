@@ -1,6 +1,4 @@
-//! Safety contract: all `OMPRS_OnNPC*` callbacks expect either null or a valid `EventArgs<T>` pointer provided by open.mp CAPI.
-#![allow(clippy::missing_safety_doc)]
-
+#![allow(clippy::all)]
 use super::NPC;
 use crate::{
     events::EventArgs,
@@ -20,7 +18,7 @@ pub struct OnNPCFinishMoveArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCFinishMove(args: *const EventArgs<OnNPCFinishMoveArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCFinishMove", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -28,7 +26,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCFinishMove(args: *const EventArgs<OnNPCFinis
             script.on_npc_finish_move(NPC::new((*args).value(|a| a.npc)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -38,7 +36,7 @@ pub struct OnNPCCreateArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCCreate(args: *const EventArgs<OnNPCCreateArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCCreate", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -46,7 +44,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCCreate(args: *const EventArgs<OnNPCCreateArg
             script.on_npc_create(NPC::new((*args).value(|a| a.npc)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -56,7 +54,7 @@ pub struct OnNPCDestroyArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCDestroy(args: *const EventArgs<OnNPCDestroyArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCDestroy", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -64,7 +62,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCDestroy(args: *const EventArgs<OnNPCDestroyA
             script.on_npc_destroy(NPC::new((*args).value(|a| a.npc)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -78,7 +76,7 @@ pub struct OnNPCWeaponStateChangeArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCWeaponStateChange(
     args: *const EventArgs<OnNPCWeaponStateChangeArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCWeaponStateChange", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -90,7 +88,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCWeaponStateChange(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -106,7 +104,7 @@ pub struct OnNPCTakeDamageArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCTakeDamage(
     args: *const EventArgs<OnNPCTakeDamageArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCTakeDamage", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -126,7 +124,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCTakeDamage(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -142,7 +140,7 @@ pub struct OnNPCGiveDamageArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCGiveDamage(
     args: *const EventArgs<OnNPCGiveDamageArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCGiveDamage", false, || unsafe {
         if args.is_null() {
             return false;
         }
@@ -156,7 +154,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCGiveDamage(
             ))
         })
         .unwrap_or(false)
-    }
+    })
 }
 
 #[repr(C)]
@@ -168,7 +166,7 @@ pub struct OnNPCDeathArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCDeath(args: *const EventArgs<OnNPCDeathArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCDeath", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -186,7 +184,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCDeath(args: *const EventArgs<OnNPCDeathArgs>
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -196,7 +194,7 @@ pub struct OnNPCSpawnArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCSpawn(args: *const EventArgs<OnNPCSpawnArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCSpawn", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -204,7 +202,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCSpawn(args: *const EventArgs<OnNPCSpawnArgs>
             script.on_npc_spawn(NPC::new((*args).value(|a| a.npc)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -214,7 +212,7 @@ pub struct OnNPCRespawnArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCRespawn(args: *const EventArgs<OnNPCRespawnArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCRespawn", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -222,7 +220,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCRespawn(args: *const EventArgs<OnNPCRespawnA
             script.on_npc_respawn(NPC::new((*args).value(|a| a.npc)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -233,7 +231,7 @@ pub struct OnNPCPlaybackStartArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCPlaybackStart(args: *const EventArgs<OnNPCPlaybackStartArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCPlaybackStart", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -244,7 +242,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCPlaybackStart(args: *const EventArgs<OnNPCPl
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -255,7 +253,7 @@ pub struct OnNPCPlaybackEndArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCPlaybackEnd(args: *const EventArgs<OnNPCPlaybackEndArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCPlaybackEnd", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -266,7 +264,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCPlaybackEnd(args: *const EventArgs<OnNPCPlay
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -282,7 +280,7 @@ pub struct OnNPCShotMissedArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCShotMissed(
     args: *const EventArgs<OnNPCShotMissedArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCShotMissed", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -298,7 +296,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCShotMissed(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -315,7 +313,7 @@ pub struct OnNPCShotPlayerArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCShotPlayer(
     args: *const EventArgs<OnNPCShotPlayerArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCShotPlayer", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -332,7 +330,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCShotPlayer(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -347,7 +345,7 @@ pub struct OnNPCShotNPCArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCShotNPC(args: *const EventArgs<OnNPCShotNPCArgs>) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCShotNPC", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -364,7 +362,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCShotNPC(args: *const EventArgs<OnNPCShotNPCA
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -381,7 +379,7 @@ pub struct OnNPCShotVehicleArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCShotVehicle(
     args: *const EventArgs<OnNPCShotVehicleArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCShotVehicle", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -398,7 +396,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCShotVehicle(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -415,7 +413,7 @@ pub struct OnNPCShotObjectArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCShotObject(
     args: *const EventArgs<OnNPCShotObjectArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCShotObject", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -432,7 +430,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCShotObject(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -449,7 +447,7 @@ pub struct OnNPCShotPlayerObjectArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCShotPlayerObject(
     args: *const EventArgs<OnNPCShotPlayerObjectArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCShotPlayerObject", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -469,7 +467,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCShotPlayerObject(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -483,7 +481,7 @@ pub struct OnNPCFinishNodePointArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCFinishNodePoint(
     args: *const EventArgs<OnNPCFinishNodePointArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCFinishNodePoint", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -495,7 +493,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCFinishNodePoint(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -506,7 +504,7 @@ pub struct OnNPCFinishNodeArgs {
 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnNPCFinishNode(args: *const EventArgs<OnNPCFinishNodeArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCFinishNode", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -517,7 +515,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCFinishNode(args: *const EventArgs<OnNPCFinis
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -531,7 +529,7 @@ pub struct OnNPCChangeNodeArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCChangeNode(
     args: *const EventArgs<OnNPCChangeNodeArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCChangeNode", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -543,7 +541,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCChangeNode(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -556,7 +554,7 @@ pub struct OnNPCFinishMovePathArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCFinishMovePath(
     args: *const EventArgs<OnNPCFinishMovePathArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCFinishMovePath", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -567,7 +565,7 @@ pub unsafe extern "C" fn OMPRS_OnNPCFinishMovePath(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -581,7 +579,7 @@ pub struct OnNPCFinishMovePathPointArgs {
 pub unsafe extern "C" fn OMPRS_OnNPCFinishMovePathPoint(
     args: *const EventArgs<OnNPCFinishMovePathPointArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnNPCFinishMovePathPoint", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -593,5 +591,5 @@ pub unsafe extern "C" fn OMPRS_OnNPCFinishMovePathPoint(
             );
             None
         });
-    }
+    })
 }

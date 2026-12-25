@@ -1,3 +1,8 @@
+//! Inbound open.mp Vehicle event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use super::{UnoccupiedVehicleUpdate, Vehicle};
 use crate::{events::EventArgs, players::Player, runtime::each_module, types::vector::Vector3};
@@ -8,9 +13,14 @@ pub struct OnVehicleStreamInArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnVehicleStreamIn` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleStreamIn(args: *const EventArgs<OnVehicleStreamInArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleStreamIn", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -21,7 +31,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleStreamIn(args: *const EventArgs<OnVehicl
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -30,9 +40,14 @@ pub struct OnVehicleStreamOutArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnVehicleStreamOut` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleStreamOut(args: *const EventArgs<OnVehicleStreamOutArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleStreamOut", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -43,7 +58,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleStreamOut(args: *const EventArgs<OnVehic
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -52,9 +67,14 @@ pub struct OnVehicleDeathArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnVehicleDeath` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleDeath(args: *const EventArgs<OnVehicleDeathArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleDeath", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -65,7 +85,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleDeath(args: *const EventArgs<OnVehicleDe
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -75,11 +95,16 @@ pub struct OnPlayerEnterVehicleArgs {
     passenger: *const bool,
 }
 
+/// Forwards open.mp `OnPlayerEnterVehicle` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterVehicle(
     args: *const EventArgs<OnPlayerEnterVehicleArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerEnterVehicle", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -91,7 +116,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterVehicle(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -100,11 +125,16 @@ pub struct OnPlayerExitVehicleArgs {
     vehicle: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerExitVehicle` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerExitVehicle(
     args: *const EventArgs<OnPlayerExitVehicleArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerExitVehicle", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -115,7 +145,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerExitVehicle(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -124,11 +154,16 @@ pub struct OnVehicleDamageStatusUpdateArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnVehicleDamageStatusUpdate` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleDamageStatusUpdate(
     args: *const EventArgs<OnVehicleDamageStatusUpdateArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleDamageStatusUpdate", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -139,7 +174,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleDamageStatusUpdate(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -149,11 +184,16 @@ pub struct OnVehiclePaintJobArgs {
     paint_job: *const i32,
 }
 
+/// Forwards open.mp `OnVehiclePaintJob` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehiclePaintJob(
     args: *const EventArgs<OnVehiclePaintJobArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehiclePaintJob", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -165,7 +205,7 @@ pub unsafe extern "C" fn OMPRS_OnVehiclePaintJob(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -175,9 +215,14 @@ pub struct OnVehicleModArgs {
     component: *const i32,
 }
 
+/// Forwards open.mp `OnVehicleMod` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleMod(args: *const EventArgs<OnVehicleModArgs>) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleMod", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -189,7 +234,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleMod(args: *const EventArgs<OnVehicleModA
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -200,11 +245,16 @@ pub struct OnVehicleResprayArgs {
     color2: *const i32,
 }
 
+/// Forwards open.mp `OnVehicleRespray` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleRespray(
     args: *const EventArgs<OnVehicleResprayArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleRespray", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -217,7 +267,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleRespray(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -227,9 +277,14 @@ pub struct OnEnterExitModShopArgs {
     interior_id: *const i32,
 }
 
+/// Forwards open.mp `OnEnterExitModShop` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnEnterExitModShop(args: *const EventArgs<OnEnterExitModShopArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnEnterExitModShop", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -241,7 +296,7 @@ pub unsafe extern "C" fn OMPRS_OnEnterExitModShop(args: *const EventArgs<OnEnter
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -249,9 +304,14 @@ pub struct OnVehicleSpawnArgs {
     vehicle: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnVehicleSpawn` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleSpawn(args: *const EventArgs<OnVehicleSpawnArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleSpawn", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -259,7 +319,7 @@ pub unsafe extern "C" fn OMPRS_OnVehicleSpawn(args: *const EventArgs<OnVehicleSp
             script.on_vehicle_spawn(Vehicle::new((*args).value(|a| a.vehicle)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -275,11 +335,16 @@ pub struct OnUnoccupiedVehicleUpdateArgs {
     velocity_z: *const f32,
 }
 
+/// Forwards open.mp `OnUnoccupiedVehicleUpdate` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
     args: *const EventArgs<OnUnoccupiedVehicleUpdateArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnUnoccupiedVehicleUpdate", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -303,7 +368,7 @@ pub unsafe extern "C" fn OMPRS_OnUnoccupiedVehicleUpdate(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -312,11 +377,16 @@ pub struct OnTrailerUpdateArgs {
     trailer: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnTrailerUpdate` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnTrailerUpdate(
     args: *const EventArgs<OnTrailerUpdateArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnTrailerUpdate", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -327,7 +397,7 @@ pub unsafe extern "C" fn OMPRS_OnTrailerUpdate(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -337,11 +407,16 @@ pub struct OnVehicleSirenStateChangeArgs {
     siren_state: *const i32,
 }
 
+/// Forwards open.mp `OnVehicleSirenStateChange` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnVehicleSirenStateChange(
     args: *const EventArgs<OnVehicleSirenStateChangeArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnVehicleSirenStateChange", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -353,5 +428,5 @@ pub unsafe extern "C" fn OMPRS_OnVehicleSirenStateChange(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }

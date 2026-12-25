@@ -1,91 +1,91 @@
-//! ระบบเครือข่ายและการรับส่งแพ็กเก็ตอิงตามผู้เล่น (Network Stats & Endpoints)
+//! Network statistics, peer addresses, and disconnect reason types.
 //!
-//! เก็บข้อมูลเชิงลึกเกี่ยวกับหมายเลขประจำตัว IP, ประวัติการส่งผ่านข้อมูล
-//! รวมถึงสถานะและเหตุผลที่หลุดการเชื่อมต่อของ Network Node (ผู้เล่น)
+//! C-ABI structs exposing per-peer and server-wide network metrics,
+//! IPv4/IPv6 peer addresses, and disconnect reasons.
 
 use std::{
     fmt::{Debug, Display},
     net::{Ipv4Addr, Ipv6Addr},
 };
 
-/// สาเหตุการตัดการเชื่อมต่อของเครือข่าย (Peer Disconnect Reason)
+/// Reason why a client disconnected from the server.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum PeerDisconnectReason {
-    /// ตัดการเชื่อมต่อเนื่องจากหมดเวลา (Timeout)
+    /// Connection timed out.
     #[default]
     PeerDisconnectReasonTimeout,
-    /// ผู้เล่นกดออกด้วยตัวเอง (Quit)
+    /// Client quit normally.
     PeerDisconnectReasonQuit,
-    /// ถูกเตะออกจากเซิร์ฟเวอร์โดยระบบหรือแอดมิน (Kicked)
+    /// Client was kicked or banned.
     PeerDisconnectReasonKicked,
-    /// ไม่เคยถูกใช้งาน (สงวนไว้เข้ากันได้กับไลบรารีเก่า)
+    /// Custom/unused legacy disconnect reason.
     PeerDisconnectReasonCustom,
-    /// โหมดเกมจบลง (Mode End)
+    /// Gamemode ended.
     PeerDisconnectReasonModeEnd,
 }
 
-/// โครงสร้างสำหรับเก็บข้อมูลสถิติเครือข่ายของผู้เล่นหรือเซิร์ฟเวอร์
-/// ครอบคลุมตั้งแต่อัตราการสูญเสียแพ็กเก็ต (Packetloss) และประวัติแบนด์วิธ (BPS)
+/// Per-player or server-wide network statistics snapshot.
+/// Includes packetloss percentage, retries, and bandwidth (BPS).
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct NetworkStats {
-    /// เวลาที่ระบบเริ่มทำการเชื่อมต่อ (มิลลิวินาที)
+    /// Connection start timestamp in milliseconds.
     pub connection_start_time: u32,
-    /// ขนาดบัฟเฟอร์การส่งข้อความเครือข่ายที่เก็บสะสมไว้
+    /// Total size of queued outgoing network messages.
     pub message_send_buffer: u32,
-    /// จำนวนข้อความเครือข่ายที่ถูกส่งออกไปสำเร็จ
+    /// Total number of messages sent.
     pub messages_sent: u32,
-    /// ปริมาณข้อมูลโดยรวมที่ส่งออกไปทั้งหมด (หน่วยไบต์)
+    /// Total bytes sent.
     pub total_bytes_sent: u32,
-    /// จำนวนแพ็กเก็ตตอบรับ (ACK) ที่ส่งกลับไป
+    /// Total ACK packets sent.
     pub acknowlegements_sent: u32,
-    /// จำนวนแพ็กเก็ตตอบรับที่ค้างอยู่ในระบบรอการประมวลผล
+    /// Number of pending outgoing ACKs.
     pub acknowlegements_pending: u32,
-    /// จำนวนข้อความที่ค้างอยู่ในคิวสำหรับการรอส่งซ้ำเมื่อสูญหาย
+    /// Messages currently queued for retransmission.
     pub messages_on_resend_queue: u32,
-    /// สถิติการส่งข้อความซ้ำ (Retries)
+    /// Total resent messages.
     pub message_resends: u32,
-    /// ปริมาณข้อมูลที่ถูกส่งซ้ำเพื่อชดเชยข้อมูลที่หล่นหาย (ไบต์)
+    /// Total bytes resent.
     pub messages_total_bytes_resent: u32,
-    /// อัตราการสูญเสียแพ็กเก็ตระหว่างทาง (Packetloss เป็นหน่วยเปอร์เซ็นต์)
+    /// Packet loss percentage.
     pub packetloss: f32,
-    /// จำนวนข้อความทั้งหมดที่รับได้จากผู้เล่นหรือเซิร์ฟเวอร์
+    /// Total messages received.
     pub messages_received: u32,
-    /// จำนวนข้อความที่รับได้ต่อวินาที
+    /// Messages received per second.
     pub messages_received_per_second: u32,
-    /// ปริมาณข้อมูลที่ทางระบบได้รับมา (หน่วยไบต์)
+    /// Total bytes received.
     pub bytes_received: u32,
-    /// จำนวนแพ็กเก็ตตอบรับ (ACK) ที่ได้รับเพื่อยืนยันการเชื่อมต่อ
+    /// Total ACK packets received.
     pub acknowlegements_received: u32,
-    /// จำนวนแพ็กเก็ตตอบรับที่มีการรับซ้ำ (Duplicate)
+    /// Duplicate ACK packets received.
     pub duplicate_acknowlegements_received: u32,
-    /// อัตราการประมวลผลแบนด์วิธรวม (Bits per second)
+    /// Total connection bandwidth in bits per second.
     pub bits_per_second: f64,
-    /// ความเร็วของข้อมูลที่ถูกส่งออกไปในขณะนี้ (BPS)
+    /// Current outgoing bandwidth in bits per second.
     pub bps_sent: f64,
-    /// ความเร็วของข้อมูลที่ฝั่งคลายเอนต์ส่งเข้ามา (BPS)
+    /// Current incoming bandwidth in bits per second.
     pub bps_received: f64,
-    /// เฉพาะสำหรับสถิติเครือข่ายรายบุคคล (แสดงว่าการเชื่อมต่อยังคงมีค่า Active หรือไม่)
+    /// Per-peer flag indicating whether the connection is active.
     pub is_active: bool,
-    /// โหมดการเชื่อมต่อของผู้เล่น (โปรโตคอลการเข้ารหัส/ความปลอดภัย)
+    /// Connection encryption/protocol mode.
     pub connect_mode: i32,
-    /// ระยะเวลาที่เชื่อมต่อกับต้นทางมาอย่างต่อเนื่อง (มิลลิวินาที)
+    /// Elapsed connection duration in milliseconds.
     pub connection_elapsed_time: u32,
 }
 
-/// โครงสร้างข้อมูลที่ใช้เก็บหมายเลข IP ชุดแบบ IPv6 (ขนาด 16 ไบต์ตรงกับ C-API)
+/// 16-byte IPv6 address matching the open.mp C-API layout.
 #[repr(C)]
 #[derive(Clone, Copy)]
 union IpV6Data {
-    /// บล็อกที่อยู่ IPv6 แบ่งออกเป็น 8 ส่วน (16 บิตต่อส่วน)
+    /// Eight 16-bit IPv6 address segments.
     segments: [u16; 8],
-    /// ไบต์ข้อมูลดิบ (16 ไบต์) สำหรับการแสดงผล/สกัดข้อมูล
+    /// Raw 16-byte representation.
     bytes: [u8; 16],
 }
 
-/// รวมการเก็บข้อมูล Peer Address เชื่อมระหว่าง IPv4 กับ IPv6
-/// ผ่าน Union แบบ `ManuallyDrop` เพื่อลดขนาดและตรงกับ layout ของ C-API
+/// C-ABI union storing either an IPv4 or IPv6 address.
+/// Uses `ManuallyDrop` to match the C-API layout exactly.
 #[repr(C)]
 #[derive(Clone, Copy)]
 union PeerAddresssData {
@@ -93,11 +93,11 @@ union PeerAddresssData {
     v6: std::mem::ManuallyDrop<IpV6Data>,
 }
 
-/// ที่อยู่การเชื่อมต่อของผู้ใช้ (Peer Address) สำหรับอ้างอิง Network Node ของ open.mp
+/// Peer IP address (IPv4 or IPv6) for an open.mp network endpoint.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct PeerAddress {
-    /// ระบุว่าเป็นที่อยู่ IPv6 (True) หรือ IPv4 (False)
+    /// `true` when the address holds IPv6 data, `false` for IPv4.
     ipv6: bool,
     data: PeerAddresssData,
 }
@@ -142,13 +142,13 @@ impl Display for PeerAddress {
     }
 }
 
-/// หมายเลขไอดีและตำแหน่งเชื่อมต่อของลูกข่าย (Peer Network ID)
+/// Network endpoint identifying a peer by address and port.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct NetworkID {
-    /// ที่อยู่ไอพีของผู้เล่น (Peer Address)
+    /// Peer IP address.
     pub address: PeerAddress,
-    /// หมายเลขพอร์ตการเชื่อมต่อ (Port)
+    /// Peer UDP port.
     pub port: u16,
 }
 

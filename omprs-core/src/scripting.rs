@@ -1,7 +1,7 @@
-//! ระบบการเขียนสคริปต์ควบคุมและออบเจกต์ภายในเกม (Scripting Interface)
+//! Safe Rust scripting wrappers over open.mp gameplay subsystems.
 //!
-//! ศูนย์กลางที่เชื่อมต่อและดึงเอาทุกระบบหลักของตัวเกม San Andreas
-//! (เช่น ผู้เล่น, ยานพาหนะ, แก๊งโซน, ออบเจกต์) มารวมไว้เพื่อให้เรียกใช้งานง่าย
+//! Re-exports entity handles, event hooks, and native bindings for players,
+//! vehicles, objects, NPCs, actors, textdraws, dialogs, and more.
 pub mod actors;
 pub mod checkpoints;
 pub mod classes;

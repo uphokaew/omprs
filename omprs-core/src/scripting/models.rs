@@ -1,15 +1,17 @@
+//! Custom model download types (`.dff` / `.txd`) and helpers.
+
 pub mod events;
 pub mod functions;
 pub use functions::load_functions;
-/// ประเภทของไฟล์โมเดลที่ต้องการให้ไคลเอนต์โหลด (Model Download Type)
+/// Custom model asset type requested by a client.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum ModelDownloadType {
-    /// ไม่ดาวน์โหลดอะไร
+    /// No download.
     #[default]
     NONE = 0,
-    /// ไฟล์รูปร่างโมเดล (.dff)
+    /// Geometry model file (`.dff`).
     DFF = 1,
-    /// ไฟล์ลวดลายพื้นผิว (.txd)
+    /// Texture archive file (`.txd`).
     TXD = 2,
 }

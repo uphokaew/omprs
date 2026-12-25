@@ -1,3 +1,8 @@
+//! Inbound open.mp TextDraw event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use super::{PlayerTextDraw, TextDraw};
 use crate::{events::EventArgs, players::Player, runtime::each_module};
@@ -7,11 +12,16 @@ pub struct OnPlayerCancelTextDrawSelectionArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerCancelTextDrawSelection` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelTextDrawSelectionArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerCancelTextDrawSelection", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -21,7 +31,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCancelTextDrawSelection(
             )))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -29,11 +39,16 @@ pub struct OnPlayerCancelPlayerTextDrawSelectionArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerCancelPlayerTextDrawSelection` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
     args: *const EventArgs<OnPlayerCancelPlayerTextDrawSelectionArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerCancelPlayerTextDrawSelection", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -43,7 +58,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerCancelPlayerTextDrawSelection(
             )))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -52,11 +67,16 @@ pub struct OnPlayerClickTextDrawArgs {
     textdraw: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerClickTextDraw` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickTextDraw(
     args: *const EventArgs<OnPlayerClickTextDrawArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerClickTextDraw", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -67,7 +87,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickTextDraw(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -76,11 +96,16 @@ pub struct OnPlayerClickPlayerTextDrawArgs {
     textdraw: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerClickPlayerTextDraw` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayerTextDraw(
     args: *const EventArgs<OnPlayerClickPlayerTextDrawArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerClickPlayerTextDraw", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -94,5 +119,5 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayerTextDraw(
             );
             None
         });
-    }
+    })
 }

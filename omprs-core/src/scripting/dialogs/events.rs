@@ -1,3 +1,8 @@
+//! Inbound open.mp Dialog event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use crate::{
     events::EventArgs, players::Player, runtime::each_module, types::stringview::StringView,
@@ -14,9 +19,14 @@ pub struct OnDialogResponseArgs {
     input_text: *const StringView,
 }
 
+/// Forwards open.mp `OnDialogResponse` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnDialogResponse(args: *const EventArgs<OnDialogResponseArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnDialogResponse", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -30,5 +40,5 @@ pub unsafe extern "C" fn OMPRS_OnDialogResponse(args: *const EventArgs<OnDialogR
             );
             None
         });
-    }
+    })
 }

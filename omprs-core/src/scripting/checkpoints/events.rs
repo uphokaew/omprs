@@ -1,3 +1,8 @@
+//! Inbound open.mp Checkpoint event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
 
@@ -6,11 +11,16 @@ pub struct OnPlayerEnterCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerEnterCheckpoint` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterCheckpoint(
     args: *const EventArgs<OnPlayerEnterCheckpointArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerEnterCheckpoint", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -18,7 +28,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterCheckpoint(
             script.on_player_enter_checkpoint(Player::new((*args).value(|a| a.player)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -26,11 +36,16 @@ pub struct OnPlayerLeaveCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerLeaveCheckpoint` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerLeaveCheckpoint(
     args: *const EventArgs<OnPlayerLeaveCheckpointArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerLeaveCheckpoint", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -38,7 +53,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerLeaveCheckpoint(
             script.on_player_leave_checkpoint(Player::new((*args).value(|a| a.player)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -46,11 +61,16 @@ pub struct OnPlayerEnterRaceCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerEnterRaceCheckpoint` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEnterRaceCheckpoint(
     args: *const EventArgs<OnPlayerEnterRaceCheckpointArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerEnterRaceCheckpoint", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -58,7 +78,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEnterRaceCheckpoint(
             script.on_player_enter_race_checkpoint(Player::new((*args).value(|a| a.player)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -66,11 +86,16 @@ pub struct OnPlayerLeaveRaceCheckpointArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerLeaveRaceCheckpoint` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerLeaveRaceCheckpoint(
     args: *const EventArgs<OnPlayerLeaveRaceCheckpointArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerLeaveRaceCheckpoint", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -78,5 +103,5 @@ pub unsafe extern "C" fn OMPRS_OnPlayerLeaveRaceCheckpoint(
             script.on_player_leave_race_checkpoint(Player::new((*args).value(|a| a.player)));
             None
         });
-    }
+    })
 }

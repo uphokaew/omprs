@@ -1,23 +1,59 @@
 # `omprs` Documentation
 
-## คู่มือภาษาไทย (Thai Guides)
+Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for building high-performance [open.mp](https://open.mp/) gamemodes with [Bevy ECS](https://bevyengine.org/).
 
-1. [01. ภาพรวมเฟรมเวิร์ก สถาปัตยกรรม เทคนิค และการคอนฟิก `lib`](th/01-architecture.md)
-2. [02. ปูพื้นฐาน Rust ที่ใช้จริงสำหรับ `omprs`](th/02-rust-primer.md)
-3. [03. ปูพื้นฐาน Bevy ECS 0.18.1](th/03-bevy-ecs-guide.md)
-4. [04. เริ่มต้นสร้างโปรเจค ติดตั้ง Build และ Deploy ลง Server](th/04-getting-started.md)
-5. [05. องค์ประกอบของสคริปต์ ท่าพื้นฐาน และการแยกโมดูล](th/05-scripting-basics.md)
-6. [06. เชิงลึก: Callbacks, Async I/O, ประสิทธิภาพ และ Production Checklist](th/06-advanced-best-practices.md)
+> **Edition & Version:** `omprs v2.1.0` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
 
-## English Guides
+---
 
-1. [01. Framework Overview, Architecture, Techniques & `lib` Configuration](en/01-architecture.md)
-2. [02. Practical Rust Primer for `omprs`](en/02-rust-primer.md)
-3. [03. Bevy ECS 0.18.1 Guide](en/03-bevy-ecs-guide.md)
-4. [04. Getting Started, Building & Deploying](en/04-getting-started.md)
-5. [05. Script Structure, Basics & Modular Design](en/05-scripting-basics.md)
-6. [06. Advanced Callbacks, Async I/O, Performance & Production Checklist](en/06-advanced-best-practices.md)
+## Documentation Index
 
-## Example Project
+| # | Guide | What You Will Learn |
+| :--- | :--- | :--- |
+| 01 | [Getting Started](01-getting-started.md) | Toolchains, creating your first gamemode from `ecs_blank_starter`, building `.so` / `.dll`, and loading into open.mp. |
+| 02 | [Architecture](02-architecture.md) | Workspace crate layout, C-API FFI bridge, single-threaded server model, `API_QUEUE` re-entrancy protection, and data flow. |
+| 03 | [Bevy ECS Guide](03-ecs-guide.md) | Idiomatic pure-ECS patterns for open.mp: Entities & Components, O(1) index resources, Plugins, Systems, Observers, and dirty-flagged UI. |
+| 04 | [Runtime & Async API](04-runtime-and-async.md) | Complete reference for `DeltaTime`, `TickTimer`, `defer` / `defer_world`, `spawn_task`, `spawn_player_task`, `SessionToken`, queue tuning, `TickStats` profiling, and `catch_ffi_panic`. |
+| 05 | [Events & Callbacks](05-events-and-callbacks.md) | Full reference of Bevy observer events mirroring open.mp callbacks, plus cancellable/boolean returns via `EventReturn<T>`. |
+| 06 | [Scripting Modules & Types](06-scripting-and-types.md) | Overview of all 15 scripting modules (`players`, `npc`, `vehicles`, `objects`, `textdraws`, etc.) and 6 core FFI types (`Colour`, `Vector*`, `StringView`, `StaticArray`, etc.). |
+| 07 | [Macros & Logging](07-macros-and-logging.md) | Procedural macros (`#[omprs::main]`, `native!`) and thread-safe logging via `OmpLogger`. |
+| 08 | [Production & Publishing](08-production-and-publishing.md) | Performance checklist, FFI safety invariants, testing/clippy/doc workflows, release profiles, and crates.io / docs.rs publishing. |
 
-- [`examples/hello_gamemode`](../examples/hello_gamemode/src/lib.rs) — Standalone `cdylib` gamemode demonstrating Bevy observers, config reading, NPC events, and async I/O.
+---
+
+## Recommended Learning Paths
+
+- **New to `omprs`?**
+  Read **01 Getting Started** → **03 Bevy ECS Guide**, then explore [`examples/ecs_blank_starter`](../examples/ecs_blank_starter/src/lib.rs).
+- **Coming from Pawn or SA-MP?**
+  Read **02 Architecture** → **03 Bevy ECS Guide** → **05 Events & Callbacks**.
+- **Building a production RP/TDM gamemode?**
+  Read **04 Runtime & Async API** → **08 Production & Publishing**, and study [`examples/ecs_async_gamemode`](../examples/ecs_async_gamemode/src/lib.rs) and [`examples/ecs_combat_hud`](../examples/ecs_combat_hud/src/lib.rs).
+
+---
+
+## API Reference (`rustdoc`)
+
+Generate and open the complete API reference locally for the 32-bit target:
+
+```bash
+cargo doc --workspace --no-deps --target i686-unknown-linux-gnu --open
+```
+
+If `--open` does not launch a browser in your environment, open:
+
+```text
+target/i686-unknown-linux-gnu/doc/omprs/index.html
+```
+
+---
+
+## Pure-ECS Examples
+
+| Example | Focus |
+| :--- | :--- |
+| [`ecs_blank_starter`](../examples/ecs_blank_starter/src/lib.rs) | **Recommended starting point**: minimal empty ECS skeleton with `Component`, `Resource`, `Plugin`, `Update` system, and observers (`/ping`). |
+| [`ecs_npc_patrol`](../examples/ecs_npc_patrol/src/lib.rs) | Pure-ECS NPC patrol system with `NpcHandle`, `PatrolRoute`, and `WaypointPause` (`/spawnnpc`, `/npcstats`, `/clearnpcs`). |
+| [`ecs_async_gamemode`](../examples/ecs_async_gamemode/src/lib.rs) | Plugin-structured gamemode demonstrating `spawn_player_task`, `defer`, `defer_world`, `DeltaTime`, `TickTimer`, and `tick_stats()` (`/stats`, `/defer`, `/tickstats`). |
+| [`ecs_combat_hud`](../examples/ecs_combat_hud/src/lib.rs) | Dirty-flagged `PlayerTextDraw` HUD via `DirtyHud`, `CombatStats`, and `DialogResponseEvent` (`/help`, `/stats`, `/resetstats`). |
+| [`ecs_world_interactive`](../examples/ecs_world_interactive/src/lib.rs) | World entities in ECS: auto-reversing `Object` elevator, healing `Pickup`, flashing `GangZone`, `Actor` with 3D `TextLabel`, `Vehicle`, and `Checkpoint` (`/car`, `/cp`, `/clearcp`). |

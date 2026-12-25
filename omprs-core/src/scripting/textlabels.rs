@@ -1,3 +1,5 @@
+//! Safe wrappers for global and per-player 3D text labels.
+
 pub mod functions;
 use crate::{players::Player, types::colour::Colour, types::vector::Vector3, vehicles::Vehicle};
 pub use functions::load_functions;
@@ -18,7 +20,20 @@ impl TextLabel {
         Self { handle }
     }
 
-    /// สร้างข้อความสามมิติลอยตัว (3D Text Label) ณ จุดพิกัดบรรยากาศ
+    /// Creates a global 3D text label at the given world position.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let label = TextLabel::create(
+    ///     "Info",
+    ///     Colour::from_rgba(0xFFFFFFFF),
+    ///     Vector3::new(0.0, 0.0, 4.0),
+    ///     25.0,
+    ///     0,
+    ///     true,
+    /// );
+    /// ```
     #[must_use]
     pub fn create(
         text: &str,
@@ -42,37 +57,37 @@ impl TextLabel {
         )
     }
 
-    /// ลบข้อความสามมิติทิ้ง (ที่สร้างด้วย `Create3DTextLabel`)
+    /// Destroys a global 3D text label.
     #[must_use]
     pub fn delete(&self) -> bool {
         functions::TextLabel_Destroy(self)
     }
 
-    /// เกาะติดข้อความสามมิติไปยังผู้เล่น
+    /// Attaches the 3D text label to a player.
     #[must_use]
     pub fn attach_to_player(&self, player: &Player, offset: Vector3) -> bool {
         functions::TextLabel_AttachToPlayer(self, player, offset.x, offset.y, offset.z)
     }
 
-    /// เกาะติดข้อความสามมิติไปยังยานพาหนะเฉพาะเจาะจง
+    /// Attaches the 3D text label to a vehicle.
     #[must_use]
     pub fn attach_to_vehicle(&self, vehicle: &Vehicle, offset: Vector3) -> bool {
         functions::TextLabel_AttachToVehicle(self, vehicle, offset.x, offset.y, offset.z)
     }
 
-    /// อัปเดตข้อมูลข้อความและสีของป้าย 3D
+    /// Updates the text and colour of the 3D text label.
     #[must_use]
     pub fn update_text(&self, colour: Colour, text: &str) -> bool {
         functions::TextLabel_UpdateText(self, colour.rgba(), text)
     }
 
-    /// ตรวจสอบว่าป้ายข้อความสามมิติถูกโหลดแสดงผลในจอผู้เล่นเป้าหมายหรือยัง
+    /// Returns `true` if the label is streamed in for `player`.
     #[must_use]
     pub fn is_streamed_in(&self, player: &Player) -> bool {
         functions::TextLabel_IsStreamedIn(player, self)
     }
 
-    /// ดึงข้อความจากป้ายข้อมูลสามมิติ
+    /// Returns the label's current text.
     #[must_use]
     pub fn get_text(&self) -> String {
         let mut output = String::new();
@@ -80,13 +95,13 @@ impl TextLabel {
         output
     }
 
-    /// ดึงสีจากป้ายข้อมูลสามมิติ
+    /// Returns the label's current colour.
     #[must_use]
     pub fn get_color(&self) -> Colour {
         Colour::from_rgba(functions::TextLabel_GetColor(self))
     }
 
-    /// ดึงพิกัดจุดที่ตัังของข้อความสามมิติ
+    /// Returns the label's world position.
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
         let mut out = Vector3::default();
@@ -94,43 +109,43 @@ impl TextLabel {
         out
     }
 
-    /// กำหนดระยะการวาดภาพมองเห็นป้ายสัญลักษณ์สามมิติบนหน้าจอ
+    /// Sets the label's draw distance.
     #[must_use]
     pub fn set_draw_distance(&self, distance: f32) -> bool {
         functions::TextLabel_SetDrawDistance(self, distance)
     }
 
-    /// ดึงระยะการวาดภาพมองเห็นปัจจุบัน
+    /// Returns the label's draw distance.
     #[must_use]
     pub fn get_draw_distance(&self) -> f32 {
         functions::TextLabel_GetDrawDistance(self)
     }
 
-    /// ตรวจสอบว่าเปิดการมองทะลุกำแพง (Line-of-Sight) ไว้หรือไม่
+    /// Returns `true` if line-of-sight occlusion checking is enabled.
     #[must_use]
     pub fn get_los(&self) -> bool {
         functions::TextLabel_GetLOS(self)
     }
 
-    /// ตั้งค่ารูปแบบสายตามองทะลุกำแพงของสัญลักษณ์
+    /// Enables or disables line-of-sight occlusion checking.
     #[must_use]
     pub fn set_los(&self, status: bool) -> bool {
         functions::TextLabel_SetLOS(self, status)
     }
 
-    /// ดึงรหัสไอดีโลกส่วนตัว (Virtual World) ที่ป้ายสังกัดอยู่
+    /// Returns the label's virtual world.
     #[must_use]
     pub fn get_virtual_world(&self) -> i32 {
         functions::TextLabel_GetVirtualWorld(self)
     }
 
-    /// ตั้งค่าให้ป้ายข้อความปรากฏในโลกส่วนตัวของ Virtual World เป้าหมาย
+    /// Sets the label's virtual world.
     #[must_use]
     pub fn set_virtual_world(&self, world: i32) -> bool {
         functions::TextLabel_SetVirtualWorld(self, world)
     }
 
-    /// ดึงคุณสมบัติข้อมูลที่ป้ายนี้เกาะติดอยู่ (ผู้เล่น/ยานพาหนะ)
+    /// Returns attachment metadata for this label.
     #[must_use]
     pub fn get_attached_data(&self) -> TextLabelAttachmentData {
         let mut data = TextLabelAttachmentData::default();
@@ -166,13 +181,13 @@ impl PlayerTextLabel {
         Self { handle, player }
     }
 
-    /// อัปเดตข้อความและสีเฉพาะผู้เล่น
+    /// Updates the text and colour of this per-player label.
     #[must_use]
     pub fn update_text(&self, colour: Colour, text: &str) -> bool {
         functions::PlayerTextLabel_UpdateText(&self.player, self, colour.rgba(), text)
     }
 
-    /// ดึงข้อความป้าย 3D ของผู้เล่น
+    /// Returns this per-player label's text.
     #[must_use]
     pub fn get_text(&self) -> String {
         let mut output = String::new();
@@ -180,7 +195,7 @@ impl PlayerTextLabel {
         output
     }
 
-    /// ดึงสีแพทเทิร์นส่วนตัวของป้ายผู้เล่น
+    /// Returns this per-player label's colour.
     #[must_use]
     pub fn get_color(&self) -> Colour {
         let mut colourint = 0;
@@ -188,7 +203,7 @@ impl PlayerTextLabel {
         Colour::from_rgba(colourint)
     }
 
-    /// ดึงชุดพิกัดป้าย 3D ส่วนตัว
+    /// Returns this per-player label's position.
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
         let mut out = Vector3::default();
@@ -201,13 +216,13 @@ impl PlayerTextLabel {
         functions::PlayerTextLabel_SetDrawDistance(&self.player, self, distance)
     }
 
-    /// ดึงระยะทางสุดสายตาของป้ายข้อความส่วนตัว
+    /// Returns this per-player label's draw distance.
     #[must_use]
     pub fn get_draw_distance(&self) -> f32 {
         functions::PlayerTextLabel_GetDrawDistance(&self.player, self)
     }
 
-    /// ตรวจสอบการทะลุกำแพงในสายตา (LOS) เฉพาะผู้เล่น
+    /// Returns `true` if LOS checking is enabled for this per-player label.
     #[must_use]
     pub fn get_los(&self) -> bool {
         functions::PlayerTextLabel_GetLOS(&self.player, self)
@@ -218,7 +233,7 @@ impl PlayerTextLabel {
         functions::PlayerTextLabel_SetLOS(&self.player, self, status)
     }
 
-    /// ดึงข้อมูลออบเจกต์ต้นทางที่ข้อความนี้เกาะติดไว้
+    /// Returns attachment metadata for this per-player label.
     #[must_use]
     pub fn get_attached_data(&self) -> TextLabelAttachmentData {
         let mut data = TextLabelAttachmentData::default();

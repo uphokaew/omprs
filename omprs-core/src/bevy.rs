@@ -1,8 +1,8 @@
-//! ระบบการเชื่อมต่อและส่งผ่านเหตุการณ์ Bevy (Bevy Event Bridge & Dispatcher)
+//! Bridge converting open.mp FFI callbacks into Bevy ECS events.
 //!
-//! ทำหน้าที่แปลงเหตุการณ์ระดับล่าง (FFI Callbacks) จากเซิร์ฟเวอร์ open.mp
-//! ไปเป็นเหตุการณ์ของ Bevy ECS Event ที่ปลอดภัย ปราศจากพอยน์เตอร์ที่ไม่ปลอดภัย (Raw Pointers)
-//! และทำงานร่วมกับ Observers ของ Bevy ได้อย่างเป็นระบบ
+//! Translates raw C-API callback arguments into ergonomic Bevy events
+//! consumable by Bevy observers without exposing raw pointers
+//! to gamemode systems.
 
 pub mod dispatch;
 pub mod events;
@@ -19,10 +19,20 @@ use crate::players::Player;
 use crate::textdraws::{PlayerTextDraw, TextDraw};
 use crate::vehicles::Vehicle;
 use bevy_ecs::event::Event;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::cell::Cell;
+use std::rc::Rc;
 
+/// Zero-mutex return cell for synchronous open.mp callbacks.
+///
+/// SAFETY: `omprs` disables Bevy's multi-threaded scheduler and dispatches
+/// all events strictly on the single-threaded open.mp main loop.
 #[derive(Clone)]
-pub struct EventReturn<T>(Arc<Mutex<T>>);
+pub struct EventReturn<T>(Rc<Cell<T>>);
+
+// SAFETY: Same single-threaded open.mp main-loop invariant documented below.
+unsafe impl<T> Send for EventReturn<T> {}
+// SAFETY: Same single-threaded open.mp main-loop invariant documented below.
+unsafe impl<T> Sync for EventReturn<T> {}
 
 impl<T> std::fmt::Debug for EventReturn<T> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -31,14 +41,17 @@ impl<T> std::fmt::Debug for EventReturn<T> {
 }
 
 impl<T: Copy> EventReturn<T> {
+    #[inline]
     pub fn new(val: T) -> Self {
-        Self(Arc::new(Mutex::new(val)))
+        Self(Rc::new(Cell::new(val)))
     }
+    #[inline]
     pub fn get(&self) -> T {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.0.get()
     }
+    #[inline]
     pub fn set(&self, val: T) {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner) = val;
+        self.0.set(val);
     }
 }
 
@@ -111,8 +124,8 @@ unsafe impl Send for GangZone {}
 unsafe impl Sync for GangZone {}
 
 
-/// ตัวจัดการเหตุการณ์และส่งต่อเข้าสู่ระบบ Bevy App (Event Dispatcher)
-/// ส่งข้อมูลเหตุการณ์ Event เข้าสู่ Bevy App World
+/// Dispatches open.mp callbacks into the registered Bevy `App` world.
+/// Triggers corresponding Bevy observers on the main thread.
 #[inline]
 pub(crate) fn trigger_event<E: Event>(event: E)
 where

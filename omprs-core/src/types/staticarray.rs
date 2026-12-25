@@ -1,13 +1,22 @@
-//! โครงสร้างอาร์เรย์แบบคงที่ (Static Array Allocation)
+//! Fixed-size C-ABI array container.
 //!
-//! สร้างขึ้นมาเพื่อเป็น Container ข้อมูลขนาดคงที่ (Fixed-size) ลดภาระ Overhead
-//! ในการทำ Heap Allocation สามารถเข้าถึงและชี้ข้อมูลได้เร็วขึ้น นิยมใช้ในการชี้
-//! สล็อตไอเทมหรือช่องอาวุธของผู้เล่น
+//! Avoids heap allocation when exchanging fixed-length arrays
+//! (such as player weapon slots) across the open.mp C-API.
+//!
 
 use std::ops::{Index, IndexMut};
 
-/// โครงสร้างสำหรับเก็บข้อมูลอาร์เรย์แบบ Static (ตายตัวและไม่เปลี่ยนแปลงขนาด)
-/// มักนำมาใช้จัดการส่วนของข้อมูลที่ต้องการประสิทธิภาพสูง โดยอายัดหน่วยความจำขนาดคงที่ (เช่น ช่องอาวุธของผู้เล่น)
+/// Fixed-capacity array wrapper matching the open.mp C-API layout.
+///
+/// # Examples
+///
+/// ```
+/// use omprs_core::types::staticarray::StaticArray;
+///
+/// let mut arr: StaticArray<i32, 3> = StaticArray::default();
+/// arr[0] = 42;
+/// assert_eq!(arr[0], 42);
+/// ```
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct StaticArray<T: Default + Copy, const SIZE: usize> {

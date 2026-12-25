@@ -1,8 +1,8 @@
-//! omprs-core: แกนหลักของไลบรารี (Core Functionality)
+//! Core FFI bindings, runtime scheduling, and Bevy ECS bridge for open.mp.
 //!
-//! รวบรวมระบบ FFI ในการโหลดที่อยู่ฟังก์ชัน (Function Address) และมอบ
-//! ชนิดข้อมูล (Types), Macro, ตลอดจนการจัดการ Thread แบบปลอดภัยให้ฝั่ง Rust
-//! สามารถควบคุมเซิร์ฟเวอร์ open.mp แทน Pawn ได้อย่างเต็มรูปแบบ
+//! Handles dynamic C-API symbol resolution, safe entity wrappers, panic-isolated
+//! callbacks, and thread-safe API queueing so Rust gamemodes can drive
+//! open.mp servers safely.
 #![allow(non_snake_case)]
 #![allow(non_upper_case_globals)]
 #![allow(clippy::too_many_arguments)]

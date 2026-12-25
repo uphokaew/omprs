@@ -1,3 +1,8 @@
+//! Inbound open.mp Player event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use super::{BodyPart, Player, PlayerClickSource, PlayerState, PlayerWeapon};
 use crate::events::EventArgs;
@@ -14,17 +19,24 @@ pub struct OnPlayerConnectArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerConnect` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerConnect(args: *const EventArgs<OnPlayerConnectArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerConnect", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
+        let player = Player::new((*args).value(|a| a.player));
+        crate::runtime::begin_player_session(player.get_id());
         each_module(move |script| {
-            script.on_player_connect(Player::new((*args).value(|a| a.player)));
+            script.on_player_connect(player);
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -32,9 +44,14 @@ pub struct OnPlayerSpawnArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerSpawn` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerSpawn(args: *const EventArgs<OnPlayerSpawnArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerSpawn", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -42,7 +59,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSpawn(args: *const EventArgs<OnPlayerSpaw
             script.on_player_spawn(Player::new((*args).value(|a| a.player)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -51,20 +68,28 @@ pub struct OnPlayerCommandTextArgs {
     command: *const StringView,
 }
 
+/// Forwards open.mp `OnPlayerCommandText` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerCommandText(
     args: *const EventArgs<OnPlayerCommandTextArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerCommandText", Default::default(), || unsafe {
         if args.is_null() {
             return Default::default();
         }
         let player = Player::new((*args).value(|a| a.player));
         let command = ((*args).value(|a| a.command)).get_data();
+        let mut cmd_slot = Some(command);
 
-        each_module(move |script| Some(script.on_player_command_text(player, command.clone())))
-            .unwrap_or_default()
-    }
+        each_module(move |script| {
+            Some(script.on_player_command_text(player, cmd_slot.take().unwrap_or_default()))
+        })
+        .unwrap_or_default()
+    })
 }
 
 #[repr(C)]
@@ -74,11 +99,16 @@ pub struct OnPlayerKeyStateChangeArgs {
     old_keys: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerKeyStateChange` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerKeyStateChange(
     args: *const EventArgs<OnPlayerKeyStateChangeArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerKeyStateChange", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -90,7 +120,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerKeyStateChange(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -100,11 +130,16 @@ pub struct OnIncomingConnectionArgs {
     port: *const i32,
 }
 
+/// Forwards open.mp `OnIncomingConnection` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnIncomingConnection(
     args: *const EventArgs<OnIncomingConnectionArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnIncomingConnection", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -116,7 +151,7 @@ pub unsafe extern "C" fn OMPRS_OnIncomingConnection(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -125,20 +160,28 @@ pub struct OnPlayerDisconnectArgs {
     reason: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerDisconnect` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerDisconnect(args: *const EventArgs<OnPlayerDisconnectArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerDisconnect", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
+        let player = Player::new((*args).value(|a| a.player));
+        let pid = player.get_id();
         each_module(move |script| {
             script.on_player_disconnect(
-                Player::new((*args).value(|a| a.player)),
+                player,
                 PeerDisconnectReason::from_i32((*args).value(|a| a.reason)).unwrap_or_default(),
             );
             None
         });
-    }
+        crate::runtime::end_player_session(pid);
+    })
 }
 
 #[repr(C)]
@@ -146,11 +189,16 @@ pub struct OnPlayerRequestSpawnArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerRequestSpawn` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerRequestSpawn(
     args: *const EventArgs<OnPlayerRequestSpawnArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerRequestSpawn", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -158,7 +206,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestSpawn(
             Some(script.on_player_request_spawn(Player::new((*args).value(|a| a.player))))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -167,9 +215,14 @@ pub struct OnPlayerStreamInArgs {
     for_player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerStreamIn` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerStreamIn(args: *const EventArgs<OnPlayerStreamInArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerStreamIn", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -180,7 +233,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStreamIn(args: *const EventArgs<OnPlayerS
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -189,9 +242,14 @@ pub struct OnPlayerStreamOutArgs {
     for_player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerStreamOut` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerStreamOut(args: *const EventArgs<OnPlayerStreamOutArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerStreamOut", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -202,7 +260,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStreamOut(args: *const EventArgs<OnPlayer
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -211,9 +269,14 @@ pub struct OnPlayerTextArgs {
     text: *const StringView,
 }
 
+/// Forwards open.mp `OnPlayerText` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextArgs>) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerText", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -222,7 +285,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerText(args: *const EventArgs<OnPlayerTextA
 
         each_module(move |script| Some(script.on_player_text(player, message.clone())))
             .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -234,11 +297,16 @@ pub struct OnPlayerShotMissedArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerShotMissed` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
     args: *const EventArgs<OnPlayerShotMissedArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerShotMissed", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -254,7 +322,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotMissed(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -267,11 +335,16 @@ pub struct OnPlayerShotPlayerArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerShotPlayer` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
     args: *const EventArgs<OnPlayerShotPlayerArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerShotPlayer", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -288,7 +361,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayer(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -301,11 +374,16 @@ pub struct OnPlayerShotVehicleArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerShotVehicle` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
     args: *const EventArgs<OnPlayerShotVehicleArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerShotVehicle", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -322,7 +400,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotVehicle(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -335,11 +413,16 @@ pub struct OnPlayerShotObjectArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerShotObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
     args: *const EventArgs<OnPlayerShotObjectArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerShotObject", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -356,7 +439,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotObject(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -369,11 +452,16 @@ pub struct OnPlayerShotPlayerObjectArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerShotPlayerObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
     args: *const EventArgs<OnPlayerShotPlayerObjectArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerShotPlayerObject", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -393,7 +481,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerShotPlayerObject(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }
 
 #[repr(C)]
@@ -403,9 +491,14 @@ pub struct OnPlayerDeathArgs {
     reason: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerDeath` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerDeath(args: *const EventArgs<OnPlayerDeathArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerDeath", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -422,7 +515,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerDeath(args: *const EventArgs<OnPlayerDeat
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -434,9 +527,14 @@ pub struct OnPlayerTakeDamageArgs {
     bodypart: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerTakeDamage` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerTakeDamage(args: *const EventArgs<OnPlayerTakeDamageArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerTakeDamage", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -455,7 +553,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerTakeDamage(args: *const EventArgs<OnPlaye
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -467,9 +565,14 @@ pub struct OnPlayerGiveDamageArgs {
     bodypart: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerGiveDamage` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamage(args: *const EventArgs<OnPlayerGiveDamageArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerGiveDamage", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -483,7 +586,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamage(args: *const EventArgs<OnPlaye
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -493,11 +596,16 @@ pub struct OnPlayerInteriorChangeArgs {
     old_interior: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerInteriorChange` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerInteriorChange(
     args: *const EventArgs<OnPlayerInteriorChangeArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerInteriorChange", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -509,7 +617,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerInteriorChange(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -519,11 +627,16 @@ pub struct OnPlayerStateChangeArgs {
     old_state: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerStateChange` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerStateChange(
     args: *const EventArgs<OnPlayerStateChangeArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerStateChange", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -535,7 +648,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerStateChange(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -546,9 +659,14 @@ pub struct OnPlayerClickMapArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerClickMap` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickMap(args: *const EventArgs<OnPlayerClickMapArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerClickMap", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -563,7 +681,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickMap(args: *const EventArgs<OnPlayerC
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -573,11 +691,16 @@ pub struct OnPlayerClickPlayerArgs {
     source: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerClickPlayer` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayer(
     args: *const EventArgs<OnPlayerClickPlayerArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerClickPlayer", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -589,7 +712,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerClickPlayer(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -600,11 +723,16 @@ pub struct OnClientCheckResponseArgs {
     result: *const i32,
 }
 
+/// Forwards open.mp `OnClientCheckResponse` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnClientCheckResponse(
     args: *const EventArgs<OnClientCheckResponseArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnClientCheckResponse", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -617,7 +745,7 @@ pub unsafe extern "C" fn OMPRS_OnClientCheckResponse(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -625,9 +753,14 @@ pub struct OnPlayerUpdateArgs {
     player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerUpdate` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerUpdate(args: *const EventArgs<OnPlayerUpdateArgs>) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerUpdate", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -635,5 +768,5 @@ pub unsafe extern "C" fn OMPRS_OnPlayerUpdate(args: *const EventArgs<OnPlayerUpd
             Some(script.on_player_update(Player::new((*args).value(|a| a.player))))
         })
         .unwrap_or(true)
-    }
+    })
 }

@@ -1,3 +1,8 @@
+//! Inbound open.mp Actor event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use super::Actor;
 use crate::{events::EventArgs, players::{BodyPart, Player}, runtime::each_module};
@@ -12,11 +17,16 @@ pub struct OnPlayerGiveDamageActorArgs {
     part: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerGiveDamageActor` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamageActor(
     args: *const EventArgs<OnPlayerGiveDamageActorArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerGiveDamageActor", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -31,7 +41,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerGiveDamageActor(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -40,9 +50,14 @@ pub struct OnActorStreamInArgs {
     for_player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnActorStreamIn` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnActorStreamIn(args: *const EventArgs<OnActorStreamInArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnActorStreamIn", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -54,7 +69,7 @@ pub unsafe extern "C" fn OMPRS_OnActorStreamIn(args: *const EventArgs<OnActorStr
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -63,9 +78,14 @@ pub struct OnActorStreamOutArgs {
     for_player: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnActorStreamOut` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnActorStreamOut(args: *const EventArgs<OnActorStreamOutArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnActorStreamOut", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -77,5 +97,5 @@ pub unsafe extern "C" fn OMPRS_OnActorStreamOut(args: *const EventArgs<OnActorSt
             );
             None
         });
-    }
+    })
 }

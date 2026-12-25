@@ -1,7 +1,7 @@
-//! ชนิดข้อมูลที่ถูกตั้งค่าจำเพาะ (Core Types)
+//! Shared C-ABI-compatible data types exchanged with open.mp.
 //!
-//! รวมชุดโครงสร้างข้อมูลแบบตายตัว (Struct/Enum) เช่น เวกเตอร์คณิตศาสตร์ (Vector),
-//! สี (Colour) และสถิติเครือข่าย เพื่อให้การแลกเปลี่ยนข้อมูลกับ C++ เป็นไปอย่างปลอดภัย
+//! Provides vectors, colours, animation data, fixed-size arrays,
+//! network statistics, and string view/buffer helpers.
 pub mod animationdata;
 pub mod colour;
 pub mod network;

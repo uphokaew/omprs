@@ -20,28 +20,28 @@ unsafe_op_in_unsafe_fn = "warn"
 all = "warn"
 
 [workspace.dependencies]
-bevy_app = { version = "0.18.1", default-features = false }
-bevy_ecs = { version = "0.18.1", default-features = false }
+bevy_app = { version = "0.20.1", default-features = false }
+bevy_ecs = { version = "0.20.1", default-features = false }
 
-syn = { version = "2.0", features = ["full"] }
+syn = { version = "3.0", features = ["full"] }
 quote = "1.0"
 proc-macro2 = "1"
 paste = "1.0.15"
 
-uuid = { version = "1.21.0", features = ["v4"] }
+uuid = { version = "1.26.1", features = ["v4"] }
 log = { version = "0.4", features = ["std"] }
 
 # Procedural macros for num-traits
-num-derive = "0.4.2"
+num-derive = "0.5.1"
 # Numeric traits for generic mathematics (Used for Weapon/State enums)
 num-traits = "0.2.19"
 # High-performance character encoding conversions (Used for TIS-620/Windows-874 Thai support)
 encoding_rs = "0.8.35"
 # Stack-allocated dynamic vectors (Used for optimizing FFI string passing)
-smallvec = "1.15"
+smallvec = "1.16"
 
 # Windows API bindings (Required for loading open.mp server symbols on Windows)
-windows = { version = "0.52.0", features = [
+windows = { version = "0.101.0", features = [
 	"Win32_Foundation",
 	"Win32_System_LibraryLoader",
 	"Win32_System_ProcessStatus",

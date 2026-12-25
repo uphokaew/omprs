@@ -1,11 +1,16 @@
+//! Raw open.mp NPC C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `npc` module.
+
 use super::NPC;
 use crate::objects::Object;
 use crate::players::Player;
 use crate::vehicles::Vehicle;
 use omprs_macros::native;
 
-// NPC API จาก open.mp C-API ($CAPI.so)
-// อ้างอิงคำจำกัดความฟังก์ชันจากไฟล์: open.mp/CAPI/include/ompcapi.h
+// NPC API bindings from open.mp C-API ($CAPI.so).
+// Signatures sourced from `open.mp/CAPI/include/ompcapi.h`.
 
 native!(NPC_Connect, name: str, script: str, -> bool);
 native!(NPC_Create, name: str, id: mut i32, -> struct NPC);
