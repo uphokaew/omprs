@@ -1,8 +1,10 @@
+//! Dialog style and player response types.
+
 pub mod events;
 pub mod functions;
 pub use functions::load_functions;
 
-/// ประเภทดีไซน์ที่สามารถแสดงผลได้ใน Dialog (`MsgBox`, Input, List ฯลฯ)
+/// Presentation style for an open.mp dialog.
 /// <https://www.open.mp/docs/scripting/resources/dialogstyles>
 #[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
@@ -16,13 +18,13 @@ pub enum DialogStyle {
     TablistHeaders,
 }
 
-/// การตอบสนองหรือสถานะของปุ่มที่ผู้เล่นกดเมื่อมีแท็บโต้ตอบ (Dialog Response)
+/// Button pressed by the player when dismissing a dialog.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive, Default)]
 pub enum DialogResponse {
-    /// กดปุ่มฝั่งขวา (โดยปกติจะเป็นปุ่มปฏิเสธ / ยกเลิก)
+    /// Right button (typically Cancel / Decline).
     #[default]
     Right = 0,
-    /// กดปุ่มฝั่งซ้าย (โดยปกติจะเป็นปุ่มตกลง / ยอมรับ)
+    /// Left button (typically OK / Accept).
     Left,
 }

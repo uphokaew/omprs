@@ -1,10 +1,10 @@
-//! ชนิดข้อมูลและ Enum ที่เกี่ยวข้องกับผู้เล่น (Player Types & Enums)
+//! Player-related enums, bitflags, and C-ABI data structs.
 
-use crate::types::staticarray::StaticArray;
 use crate::dialogs::DialogStyle;
+use crate::types::staticarray::StaticArray;
 use crate::types::vector::Vector3;
 
-/// สไตล์รูปแบบไอคอนแผนที่
+/// Map icon display style.
 #[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum MapIconStyle {
@@ -14,7 +14,7 @@ pub enum MapIconStyle {
     GlobalCheckpoint,
 }
 
-/// ตัวเกมและซอฟต์แวร์ Client Versions
+/// SA-MP / open.mp client version identifier.
 #[repr(u8)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum ClientVersion {
@@ -23,7 +23,7 @@ pub enum ClientVersion {
     Openmp,
 }
 
-/// รูปแบบการตวัดทิศทางกล้องของผู้เล่น
+/// Camera interpolation/cut mode.
 #[repr(i32)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerCameraCutType {
@@ -31,15 +31,15 @@ pub enum PlayerCameraCutType {
     Move,
 }
 
-/// สถานะการตอบกลับเมื่อพยายามเปลี่ยนป้ายชื่อของเพลเยอร์
+/// Result returned when attempting to rename a player.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerNameStatus {
-    /// เปลี่ยนสำเร็จ ไม่มีคนซ้ำ
+    /// Name changed successfully.
     Updated,
-    /// ชื่อนี้มีคนใช้งานเล่นอยู่ในเซิร์ฟเวอร์ก่อนแล้ว
+    /// Requested name is already in use.
     Taken,
-    /// ไวยากรณ์ของป้ายชื่อไม่รองรับ (อาจมีอักขระพิเศษเกินรูปแบบที่กำหนด)
+    /// Requested name contains invalid characters or length.
     Invalid,
 }
 
@@ -53,24 +53,24 @@ impl From<i32> for PlayerNameStatus {
     }
 }
 
-/// โหมดการซิงโครไนซ์รูปแบบภาพเคลื่อนไหวแอนิเมชัน
+/// Synchronization mode for player animations.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerAnimationSyncType {
-    /// เห็นเฉพาะตน ไม่ซิงค์ไปยังหน้าจอผู้เล่นใดเลย
+    /// Visible only to the target player; not synced to others.
     NoSync,
     Sync,
-    /// จะไม่ทำงานบนร่างผู้เล่นที่โดนใส่เอง แต่จะบังคับใช้เฉพาะกับทุกคนในระยะรัศมีสตรีมมิ่งที่มองเห็น (คล้ายบอททำแอนิเมชัน)
+    /// Synced only to streamed-in observers, not the player themselves.
     SyncOthers,
 }
 
-/// รายละเอียดบรรจุกระสุนพร้อมปืนในสล็อตอาวุธ
+/// Weapon ID and ammo count stored in a weapon slot.
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug)]
 pub struct WeaponSlotData {
-    /// หมายเลขชิดปืนอ้างอิง
+    /// Weapon identifier.
     pub id: PlayerWeapon,
-    /// จำนวนกระสุนสำรอง
+    /// Ammunition count.
     pub ammo: u32,
 }
 
@@ -81,12 +81,12 @@ impl WeaponSlotData {
     }
 }
 
-/// ตัวอ้างอิงดัชนีภาพเคลื่อนไหวและท่าทางการออกท่วงท่า
+/// Player animation index and playback flags.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct PlayerAnimationData {
     pub id: u16,
-    /// ธงเซ็ตภาพลักษณ์ของการประมวลเล่น Animation
+    /// Animation flags.
     /// `FREEZE_FLAG` -> 0b0000000000000100
     /// `LOCK_X_FLAG` -> 0b0010000000000
     /// `LOCK_Y_FLAG` -> 0b0001000000000
@@ -94,7 +94,7 @@ pub struct PlayerAnimationData {
     pub flags: u16,
 }
 
-/// สกิลและชั้นเชิงการต่อสู้เตะต่อยมือเปล่า
+/// Melee fighting style.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
 pub enum PlayerFightingStyle {
@@ -106,7 +106,7 @@ pub enum PlayerFightingStyle {
     Elbow = 16,
 }
 
-/// สภาวะลักษณาการของผู้เล่น (Player State)
+/// Current player gameplay state.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerState {
@@ -139,7 +139,7 @@ impl From<i32> for PlayerState {
     }
 }
 
-/// ระดับพัฒนาการในการจับยิงอาวุธยุทโธปกรณ์ต่างๆ ของตัวละคร
+/// Weapon skill category.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub enum PlayerWeaponSkill {
@@ -156,53 +156,53 @@ pub enum PlayerWeaponSkill {
     Sniper,
 }
 
-/// รายการแอคชันการกระทำพิเศษทั้งหมดของผู้เล่น (Special Actions)
+/// Built-in player special actions.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug, num_derive::FromPrimitive)]
 pub enum PlayerSpecialAction {
-    /// ล้างและยกเลิกแอ็กชันพิเศษทั้งหมด
+    /// Clears any active special action.
     None,
-    /// ตรวจจับว่าผู้เล่นยืนย่อเข่า (Crouch) อยู่หรือไม่
+    /// Indicates the player is ducking/crouching.
     Duck,
-    /// สวมใส่และบินด้วย Jetpack
+    /// Equips and enables the jetpack.
     Jetpack,
-    /// ตรวจจับว่าผู้เล่นกำลังเล่นแอนิเมชันเปิดประตูขึ้นรถ
+    /// Indicates the player is entering a vehicle.
     EnterVehicle,
-    /// ตรวจจับว่าผู้เล่นกำลังเล่นแอนิเมชันเปิดประตูลงจากรถ
+    /// Indicates the player is exiting a vehicle.
     ExitVehicle,
-    /// ออกลีลาท่าเต้นที่ 1
+    /// Dance style 1.
     Dance1,
-    /// ออกลีลาท่าเต้นที่ 2
+    /// Dance style 2.
     Dance2,
-    /// ออกลีลาท่าเต้นที่ 3
+    /// Dance style 3.
     Dance3,
-    /// ออกลีลาท่าเต้นที่ 4
+    /// Dance style 4.
     Dance4,
-    /// บังคับให้ผู้เล่นยกมือยอมจำนน (Hands Up)
+    /// Raises both hands up.
     HandsUp = 10,
-    /// เล่นท่าทางกำลังคุยโทรศัพท์มือถือ
+    /// Uses a mobile phone.
     Cellphone,
-    /// ตรวจจับผู้เล่นว่ากำลังนั่งอยู่หรือไม่
+    /// Indicates the player is sitting.
     Sitting,
-    /// บังคับให้ผู้เล่นหยุดการใช้งานคุยโทรศัพท์มือถือ
+    /// Stops using the mobile phone.
     StopCellphone,
-    /// ถือขวดเบียร์และเพิ่มระดับความเมา (Drunk Level) เมื่อใช้งาน
+    /// Holds a beer bottle (increases drunk level when used).
     Beer = 20,
-    /// มอบซิการ์ให้ผู้เล่นคาบสูบ
+    /// Holds a cigar.
     Smoke,
-    /// ถือขวดไวน์เพื่อใช้ดื่มสร้างความเมา
+    /// Holds a wine bottle (increases drunk level when used).
     Wine,
-    /// ถือขวดน้ำอัดลม Sprunk เพื่อใช้ดื่ม
+    /// Holds a Sprunk can.
     Sprunk,
-    /// สั่งใส่กุญแจมือไพล่หลัง (ใช้ไม่ได้กับสกิน CJ)
+    /// Handcuffs the player behind their back (unsupported on CJ skin).
     Cuffed,
-    /// บังคับเล่นท่าทางกำลังแบกของ (Carrying) ทำให้ไม่สามารถวิ่ง กระโดด หรือต่อยได้ (ใช้ไม่ได้กับสกิน CJ)
+    /// Carries an object, disabling sprint/jump/punch (unsupported on CJ skin).
     Carry,
-    /// เล่นแอนิเมชันยืนปัสสาวะพร้อมเอฟเฟกต์ฉี่
+    /// Plays the urinating animation.
     Pissing = 68,
 }
 
-/// ข้อมูลการทรงตัวยืนเหยียบเกาะบนหลังคารถ (Surfing)
+/// Player surfing attachment data.
 #[repr(C)]
 #[derive(PartialEq, Clone, Copy, Debug)]
 pub struct PlayerSurfingData {
@@ -379,7 +379,7 @@ pub enum PlayerWeapon {
     Suicide = 255,
 }
 
-/// ค่าคงที่ของปุ่มกดบนคีย์บอร์ดและจอยสติ๊กของผู้เล่นปรุงแต่ง (Player Keys)
+/// Bitflag constants for tracked player input keys.
 pub mod PlayerKeys {
     pub const ACTION: u32 = 1;
     pub const CROUCH: u32 = 2;

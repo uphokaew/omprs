@@ -1,3 +1,7 @@
+//! Safe wrapper for open.mp static actors.
+//!
+//! Provides creation, positioning, animation, health, skin, and virtual-world helpers.
+
 pub mod events;
 pub mod functions;
 
@@ -24,40 +28,46 @@ impl Actor {
         Self { handle }
     }
 
-    /// สร้างตัวละคร Actor ประดับฉากในเกม
-    /// Actor ทำหน้าที่คล้าย NPC แต่มันไม่ได้เชื่อมต่อเป็น User และไม่กินโควตาช่องผู้เล่นในเซิร์ฟเวอร์
+    /// Creates a static actor in the world.
+    /// Actors resemble NPCs but do not connect as clients or consume player slots.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let actor = Actor::create(280, Vector3::new(0.0, 0.0, 3.0), 90.0);
+    /// ```
     #[must_use]
     pub fn create_actor(skin: i32, pos: Vector3, angle: f32) -> Option<Actor> {
         let mut _id: i32 = 0;
         functions::Actor_Create(skin, pos.x, pos.y, pos.z, angle, &mut _id)
     }
 
-    /// ลบตัวละคร Actor ออกจากเซิร์ฟเวอร์
+    /// Destroys the actor.
     pub fn destroy(&self) {
         self.defer_api_call(Box::new(move |actor| {
             functions::Actor_Destroy(&actor);
         }));
     }
 
-    /// ตรวจสอบว่า Actor โผล่ขึ้นมาให้ผู้เล่นเป้าหมายเห็นหรือยัง (Streamed In)
+    /// Returns `true` if this actor is streamed in for `player`.
     #[must_use]
     pub fn is_streamed_in(&self, player: &Player) -> bool {
         functions::Actor_IsStreamedInFor(self, player)
     }
 
-    /// โยกย้าย Actor ไปสิงสถิตในโลกส่วนตัว (Virtual World) ตามหมายเลขที่ระบุ
+    /// Sets the actor's virtual world.
     #[must_use]
     pub fn set_virtual_world(&self, virtual_world: i32) -> bool {
         functions::Actor_SetVirtualWorld(self, virtual_world)
     }
 
-    /// สืบค้น Virtual World ที่ Actor ตัวนั้นอาศัยอยู่
+    /// Returns the actor's current virtual world.
     #[must_use]
     pub fn get_virtual_world(&self) -> i32 {
         functions::Actor_GetVirtualWorld(self)
     }
 
-    /// สั่งให้ Actor แสดงท่าทางอนิเมชั่น (Animation)
+    /// Plays an animation on the actor.
     #[must_use]
     pub fn apply_animation(&self, animation_data: AnimationData) -> bool {
         functions::Actor_ApplyAnimation(
@@ -73,20 +83,20 @@ impl Actor {
         )
     }
 
-    /// ลบล้างท่าทีอนิเมชั่นทั้งหมดและกลับสู่ท่ายืนปกติ
+    /// Clears all active animations on the actor.
     #[must_use]
     pub fn clear_animations(&self) -> bool {
         functions::Actor_ClearAnimations(self)
     }
 
-    /// กำหนดตำแหน่งพิกัดจุดยืนใหม่ให้ Actor
+    /// Sets the actor's world position.
     pub fn set_pos(&self, pos: Vector3) {
         self.defer_api_call(Box::new(move |actor| {
             functions::Actor_SetPos(&actor, pos.x, pos.y, pos.z);
         }));
     }
 
-    /// ดึงตัวเลขตำแหน่งปัจจุบันของ Actor บนโลกเกม
+    /// Returns the actor's current world position.
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
         let mut position = Vector3 {
@@ -98,56 +108,56 @@ impl Actor {
         position
     }
 
-    /// กำหนดทิศทางการหันหน้าของตัวละคร
+    /// Sets the actor's facing angle in degrees.
     #[must_use]
     pub fn set_facing_angle(&self, angle: f32) -> bool {
         functions::Actor_SetFacingAngle(self, angle)
     }
 
-    /// ดึงองศามุมหันหน้าของ Actor
+    /// Returns the actor's facing angle in degrees.
     #[must_use]
     pub fn get_facing_angle(&self) -> f32 {
         functions::Actor_GetFacingAngle(self)
     }
 
-    /// กำหนดค่าพลังหลอดเลือด
+    /// Sets the actor's health.
     pub fn set_health(&self, health: f32) {
         self.defer_api_call(Box::new(move |actor| {
             functions::Actor_SetHealth(&actor, health);
         }));
     }
 
-    /// ตรวจสอบเลือดคงเหลือล่าสุด
+    /// Returns the actor's current health.
     #[must_use]
     pub fn get_health(&self) -> f32 {
         functions::Actor_GetHealth(self)
     }
 
-    /// เปิดโหมดอมตะให้ Actor (ยิงไม่เข้า)
+    /// Enables or disables invulnerability for the actor.
     #[must_use]
     pub fn set_invulnerable(&self, invulnerable: bool) -> bool {
         functions::Actor_SetInvulnerable(self, invulnerable)
     }
 
-    /// ตรวจสอบว่า Actor ปัจจุบันอมตะอยู่หรือไม่
+    /// Returns `true` if the actor is invulnerable.
     #[must_use]
     pub fn is_invulnerable(&self) -> bool {
         functions::Actor_IsInvulnerable(self)
     }
 
-    /// เปลี่ยนชุดหรือโมเดลตัวละคร Actor (Skin ID)
+    /// Sets the actor's skin ID.
     #[must_use]
     pub fn set_skin(&self, skin: i32) -> bool {
         functions::Actor_SetSkin(self, skin)
     }
 
-    /// ดึงเลขไอดีชุดของตัวละคร
+    /// Returns the actor's current skin ID.
     #[must_use]
     pub fn get_skin(&self) -> i32 {
         functions::Actor_GetSkin(self)
     }
 
-    /// ตรวจสอบสถานะว่า Actor กำลังเล่นท่าทีอนิเมชั่นชุดใดอยู่
+    /// Returns the animation currently playing on the actor.
     #[must_use]
     pub fn get_animation(&self) -> AnimationData {
         let (
@@ -185,7 +195,7 @@ impl Actor {
         )
     }
 
-    /// ดึงข้อมูลจุดตั้งต้นครั้งแรกที่ Actor ตัวนี้ลืมตาดูโลก (Spawn Info)
+    /// Returns the actor's initial spawn data.
     #[must_use]
     pub fn get_spawn_info(&self) -> ActorSpawnData {
         let mut spawn_data = ActorSpawnData::default();
@@ -200,13 +210,13 @@ impl Actor {
         spawn_data
     }
 
-    /// ดึงไอดีที่ใช้อ้างอิงถึง Actor Object นี้
+    /// Returns the actor's numeric ID.
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::Actor_GetID(self)
     }
 
-    /// ดึงก้อนข้อมูลเชื่อมโยง Actor จากเลขไอดีตามสั่ง
+    /// Looks up an actor handle by numeric ID.
     #[must_use]
     pub fn from_id(actorid: i32) -> Option<Actor> {
         functions::Actor_FromID(actorid)
@@ -226,7 +236,7 @@ impl Actor {
     }
 }
 
-/// ชุดข้อมูลตำแหน่งและการระบุทรงของช่วงเวลาตั้งเริ่มเกิด
+/// Initial spawn configuration for an actor.
 #[derive(Copy, Clone, Debug, Default)]
 #[repr(C)]
 pub struct ActorSpawnData {

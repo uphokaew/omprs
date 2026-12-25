@@ -1,3 +1,8 @@
+//! Raw open.mp GangZone C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `gangzones` module.
+
 use super::GangZone;
 use crate::players::Player;
 use omprs_macros::native;

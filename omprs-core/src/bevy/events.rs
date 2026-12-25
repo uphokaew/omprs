@@ -1,10 +1,10 @@
-//! คำจำกัดความ Bevy Event ทั้งหมดที่แปลงมาจาก open.mp C-API
+//! Bevy ECS event definitions mirroring open.mp C-API callbacks.
 
+use super::EventReturn;
 use crate::actors::Actor;
+use crate::dialogs::DialogResponse;
 use crate::gangzones::GangZone;
 use crate::pickups::Pickup;
-use super::EventReturn;
-use crate::dialogs::DialogResponse;
 use crate::models::ModelDownloadType;
 use crate::npc::NPC;
 use crate::objects::{Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject};
@@ -689,3 +689,4 @@ pub struct RconLoginAttemptEvent {
 pub struct TickEvent {
     pub elapsed: i32,
 }
+

@@ -1,34 +1,42 @@
+//! Inbound open.mp Core event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use crate::{
     events::EventArgs,
-    runtime::{BEVY_APP, each_module},
+    runtime::{
+        BEVY_APP, DeltaTime, catch_ffi_panic, each_module, record_tick_duration_us,
+        run_api_queue_budgeted,
+    },
     types::stringview::StringView,
 };
+use std::time::Instant;
 
 #[repr(C)]
 pub struct OnTickArgs {
     elapsed: *const i32,
 }
 
-/// ฟังก์ชัน Callback สำหรับระบบ OnTick ของเซิร์ฟเวอร์
-/// นำมาขับเคลื่อนระบบรอบเวลา (Game Loop) ของ Bevy App และกระจายเหตุการณ์ให้กับสคริปต์
+/// Callback for open.mp's main tick loop driving `API_QUEUE`, `DeltaTime`, Bevy `Update`, and `TickEvent`.
+/// Forwards open.mp `OnTick` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
-    unsafe {
+    catch_ffi_panic("OMPRS_OnTick", (), || unsafe {
         if args.is_null() {
             return;
         }
+        let tick_start = Instant::now();
         let elapsed_us = (*args).value(|a| a.elapsed);
-        let elapsed = elapsed_us / 1000;
+        let elapsed_ms = elapsed_us / 1000;
 
-        // ดึงฟังก์ชันที่รอการดีเฟอร์มารันบน Main Thread ตาม budget ต่อติ๊กเพื่อกัน tick กระตุก
-        let api_calls =
-            crate::runtime::drain_api_queue_limited(crate::runtime::api_queue_budget());
-        for callback in api_calls {
-            callback();
-        }
+        run_api_queue_budgeted();
 
-        // RAII guard สำหรับคืน App กลับเข้า BEVY_APP แม้ app.update() จะ panic (เช่น dev build)
         struct AppRestoreGuard(Option<bevy_app::App>);
         impl Drop for AppRestoreGuard {
             fn drop(&mut self) {
@@ -42,46 +50,48 @@ pub unsafe extern "C" fn OMPRS_OnTick(args: *const EventArgs<OnTickArgs>) {
             }
         }
 
-        // นำ App ออกจาก BEVY_APP ชั่วคราวระหว่างรัน app.update() เพื่อป้องกัน BorrowMutError จาก re-entrancy
         let mut guard = AppRestoreGuard(BEVY_APP.with_borrow_mut(|app_opt| app_opt.take()));
         if let Some(app) = guard.0.as_mut() {
             let throttle_ms = app
                 .world()
                 .get_resource::<crate::runtime::BevyTickConfig>()
                 .map(|cfg| cfg.throttle_ms)
-                .unwrap_or(0); // 0 = รันปกติในทุกๆ ติ๊กเวลาของ open.mp
+                .unwrap_or(0);
 
             if throttle_ms <= 0 {
+                app.insert_resource(DeltaTime::from_micros(i64::from(elapsed_us)));
                 app.update();
             } else {
-                // สะสมเป็นไมโครวินาทีเพื่อกันการปัดเศษเป็น 0 บนติ๊กที่เร็วกว่า 1ms
                 thread_local! {
                     static ACCUMULATED_US: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
                 }
                 let throttle_us = i64::from(throttle_ms).saturating_mul(1000);
-                let should_update = ACCUMULATED_US.with(|acc| {
+                let step_us = ACCUMULATED_US.with(|acc| {
                     let total = acc.get().saturating_add(i64::from(elapsed_us.max(0)));
                     if total >= throttle_us {
-                        acc.set(0);
-                        true
+                        acc.set(total - throttle_us);
+                        Some(throttle_us)
                     } else {
                         acc.set(total);
-                        false
+                        None
                     }
                 });
-                if should_update {
+                if let Some(dt_us) = step_us {
+                    app.insert_resource(DeltaTime::from_micros(dt_us));
                     app.update();
                 }
             }
         }
         drop(guard);
 
-        // กระจายเหตุการณ์ไปยังโมดูลแบบดั้งเดิม
         each_module(move |script| {
-            script.on_tick(elapsed);
+            script.on_tick(elapsed_ms);
             None
         });
-    }
+
+        let took_us = u64::try_from(tick_start.elapsed().as_micros()).unwrap_or(u64::MAX);
+        record_tick_duration_us(took_us);
+    });
 }
 
 #[repr(C)]
@@ -90,21 +100,30 @@ pub struct OnConsoleTextArgs {
     parameters: *const StringView,
 }
 
-/// ฟังก์ชัน Callback เมื่อมีคำสั่งถูกพิมพ์ใน server console
+/// Forwards open.mp `OnConsoleText` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnConsoleText(
     args: *const EventArgs<OnConsoleTextArgs>,
 ) -> bool {
-    // SAFETY: Caller (open.mp C-API) passes valid `EventArgs` or null.
-    unsafe {
+    catch_ffi_panic("OMPRS_OnConsoleText", false, || unsafe {
         if args.is_null() {
             return false;
         }
         let command = ((*args).value(|a| a.command)).get_data();
         let parameters = ((*args).value(|a| a.parameters)).get_data();
-        each_module(move |script| Some(script.on_console_text(command.clone(), parameters.clone())))
-            .unwrap_or(false)
-    }
+        let mut cmd_slot = Some(command);
+        let mut param_slot = Some(parameters);
+        each_module(move |script| {
+            let c = cmd_slot.take().unwrap_or_default();
+            let p = param_slot.take().unwrap_or_default();
+            Some(script.on_console_text(c, p))
+        })
+        .unwrap_or(false)
+    })
 }
 
 #[repr(C)]
@@ -114,12 +133,16 @@ pub struct OnRconLoginAttemptArgs {
     success: *const bool,
 }
 
-/// ฟังก์ชัน Callback เมื่อมีความพยายามในการล็อคอิน RCON
+/// Forwards open.mp `OnRconLoginAttempt` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnRconLoginAttempt(
     args: *const EventArgs<OnRconLoginAttemptArgs>,
 ) -> bool {
-    unsafe {
+    catch_ffi_panic("OMPRS_OnRconLoginAttempt", false, || unsafe {
         if args.is_null() {
             return false;
         }
@@ -131,5 +154,5 @@ pub unsafe extern "C" fn OMPRS_OnRconLoginAttempt(
             ))
         })
         .unwrap_or(false)
-    }
+    })
 }

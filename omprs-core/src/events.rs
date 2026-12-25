@@ -1,8 +1,8 @@
-//! การบริหารจัดการอีเวนต์และการรับส่งข้อมูลโต้ตอบ (Event Handling)
+//! Central event dispatcher trait and C-API event registration helpers.
 //!
-//! โมดูลนี้ทำหน้าที่เป็นศูนย์กลางเชื่อมโยง (Hub) ให้กับ Callback ทั้งหมด
-//! ที่ส่งมาจากตัวเกม C++ เพื่อให้ฝั่ง Rust สามารถรับรู้และประมวลผลตามเหตุการณ์
-//! (เช่น ผู้เล่นเชื่อมต่อเข้าเซิร์ฟเวอร์, พิมพ์ข้อความแชท, ยิงปืนโดนสิ่งของ ฯลฯ)
+//! Connects open.mp C-API callbacks to registered Rust modules implementing
+//! the [`Events`] trait, covering player, vehicle, object, actor, dialog,
+//! textdraw, gangzone, menu, checkpoint, pickup, and NPC events.
 
 use crate::{
     actors::{
@@ -108,14 +108,14 @@ pub type EventRemoveHandlerFn =
 pub type EventRemoveAllHandlersFn =
     unsafe extern "C" fn(name: *const c_char, priority: i32) -> bool;
 
-/// ฟังก์ชัน Event_AddHandler ที่โหลดมาจาก C-API ใช้ OnceLock เพื่อไม่ให้เกิด data race
+/// Resolved `Event_AddHandler` C-API function pointer stored in a `OnceLock`.
 pub static OMPRS_Event_AddHandler: OnceLock<EventAddHandlerFn> = OnceLock::new();
-/// ฟังก์ชัน Event_RemoveHandler ที่โหลดมาจาก C-API
+/// Resolved `Event_RemoveHandler` C-API function pointer.
 pub static OMPRS_Event_RemoveHandler: OnceLock<EventRemoveHandlerFn> = OnceLock::new();
-/// ฟังก์ชัน Event_RemoveAllHandlers ที่โหลดมาจาก C-API
+/// Resolved `Event_RemoveAllHandlers` C-API function pointer.
 pub static OMPRS_Event_RemoveAllHandlers: OnceLock<EventRemoveAllHandlersFn> = OnceLock::new();
 
-/// ถอด event handler ที่ลงทะเบียนไว้แบบ dynamic ผ่าน open.mp C-API
+/// Dynamically unregisters a previously added event handler via open.mp C-API.
 pub fn remove_event_handler(name: &str, priority: i32, callback: *const c_void) -> bool {
     let Ok(cname) = std::ffi::CString::new(name) else {
         log::error!("remove_event_handler: invalid event name '{name}'");
@@ -129,7 +129,7 @@ pub fn remove_event_handler(name: &str, priority: i32, callback: *const c_void) 
     unsafe { func(cname.as_ptr(), priority, callback) }
 }
 
-/// ถอด event handler ทั้งหมดของชื่อ event และ priority ที่ระบุผ่าน open.mp C-API
+/// Unregisters all event handlers matching the given event name and priority.
 pub fn remove_all_event_handlers(name: &str, priority: i32) -> bool {
     let Ok(cname) = std::ffi::CString::new(name) else {
         log::error!("remove_all_event_handlers: invalid event name '{name}'");
@@ -149,8 +149,8 @@ pub struct EventArgs<T> {
     pub list: *const T,
 }
 
-/// ค่าเริ่มต้นที่ปลอดภัยสำหรับชนิดข้อมูลที่อ่านผ่าน `EventArgs::value`
-/// ใช้แทน `std::mem::zeroed()` เพื่อป้องกัน Undefined Behavior เมื่อพบ null pointer
+/// Safe fallback value trait for types read via `EventArgs::value`.
+/// Used instead of `std::mem::zeroed()` to avoid UB when encountering null pointers.
 pub trait EventArgDefault: Copy {
     fn default_value() -> Self;
 }
@@ -200,13 +200,13 @@ impl_event_arg_default!(
 );
 
 impl<T> EventArgs<T> {
-    /// ฟังก์ชันตัวช่วยดึงค่าจากรายการอาร์กิวเมนต์ของอีเวนต์ (Event Arguments) ได้อย่างปลอดภัย
-    /// ช่วยลดการอ้างอิงและดึงค่า Pointer ซ้อนกันหลายชั้น (deep raw pointer dereferencing chains) ที่เคยใช้แบบเดิม
+    /// Reads a typed argument value from an open.mp event payload safely.
+    /// Replaces verbose nested raw-pointer dereference chains across event callbacks.
     ///
     /// # Safety
-    /// แม้โค้ดภายในจะกรอง `size == 0` และ Null Pointer กลับเป็นค่าเริ่มต้นที่ปลอดภัยแล้ว
-    /// แต่ Caller ยังคงต้องรับผิดชอบให้แน่ใจว่า Closure `f` ที่ส่งเข้ามาสกัดค่าใน memory map ได้ถูกต้อง
-    /// และ pointer ที่ไม่เป็น null ชี้ไปยังค่าที่ initialized แล้วตาม layout ของ `T`
+    /// Although `size == 0` and null pointers return `EventArgDefault::event_arg_default()`,
+    /// callers must ensure closure `f` extracts a valid field matching the layout of `T`
+    /// and that any non-null pointer references an initialized value.
     #[inline(always)]
     pub unsafe fn value<U: EventArgDefault>(&self, f: impl FnOnce(&T) -> *const U) -> U {
         // SAFETY: Caller guarantees `self.list` is valid when non-null and `self.size > 0`,
@@ -338,40 +338,40 @@ pub fn load_event_functions() {
 
 #[allow(unused_variables)]
 pub trait Events {
-    /// เรียกใช้งานเมื่อผู้เล่นพยายามกดปุ่ม 'Spawn' หรือ 'SHIFT' ในหน้าต่างเลือกตัวละคร (Class Selection)
+    /// Called when a player clicks Spawn or presses SHIFT in class selection.
     fn on_player_request_spawn(&mut self, player: Player) -> bool {
         true
     }
 
-    /// เรียกทำงานเมื่อตัวละครของผู้เล่นเกิดและปรากฏลงบนโลกของเกม (Spawn)
+    /// Called when a player spawns into the world.
     fn on_player_spawn(&mut self, player: Player) {}
 
-    /// เรียกใช้งานเมื่อมีการเชื่อมต่อโปรโตคอลมายังเซิร์ฟเวอร์ โดยจะบอกที่อยู่ IP และพอร์ต
+    /// Called when a client opens a network connection with the server.
     fn on_incoming_connection(&mut self, player: Player, ip_address: String, port: i32) {}
 
-    /// เรียกใช้งานเมื่อผู้เล่นทำการเชื่อมต่อเข้าเซิร์ฟเวอร์สำเร็จ (`OnPlayerConnect`)
+    /// Called when a player completes connection (`OnPlayerConnect`).
     fn on_player_connect(&mut self, player: Player) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นหลุดหรือตัดการเชื่อมต่อออกจากเซิร์ฟเวอร์ พร้อมระบุสาเหตุ
+    /// Called when a player disconnects from the server.
     fn on_player_disconnect(&mut self, player: Player, reason: PeerDisconnectReason) {}
 
-    /// เรียกใช้งานเมื่อเป้าหมายปรากฏขึ้นในระยะสายตา (Streaming) บนหน้าจอของผู้เล่นคนอื่น
+    /// Called when a player streams in for another player.
     fn on_player_stream_in(&mut self, player: Player, for_player: Player) {}
 
-    /// เรียกใช้งานเมื่อเป้าหมายหลุดออกนอกระยะสายตา (Stream Out) ของผู้เล่นคนอื่น
+    /// Called when a player streams out for another player.
     fn on_player_stream_out(&mut self, player: Player, for_player: Player) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นพิมพ์ส่งข้อความแชทปกติ
+    /// Called when a player sends a regular chat message.
     fn on_player_text(&mut self, player: Player, message: String) -> bool {
         true
     }
 
-    /// เรียกใช้งานเมื่อผู้เล่นพิมพ์คำสั่งขึ้นต้นด้วยเครื่องหมายทับ (`/command`) ลงในช่องแชท
+    /// Called when a player enters a `/command` in chat.
     fn on_player_command_text(&mut self, player: Player, message: String) -> bool {
         false
     }
 
-    /// รับข้อมูล Packet จาก Network
+    /// Called when an incoming network packet is received.
     fn on_receive_packet(
         &mut self,
         player: Player,
@@ -382,7 +382,7 @@ pub trait Events {
         true
     }
 
-    /// รับข้อมูล RPC จาก Network
+    /// Called when an incoming network RPC is received.
     fn on_receive_rpc(
         &mut self,
         player: Player,
@@ -402,7 +402,7 @@ pub trait Events {
         true
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นยิงปืนไปโดนผู้เล่นอีกคน
+    /// Called when a player shoots another player.
     fn on_player_shot_player(
         &mut self,
         player: Player,
@@ -413,7 +413,7 @@ pub trait Events {
         true
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นยิงยานพาหนะ
+    /// Called when a player shoots a vehicle.
     fn on_player_shot_vehicle(
         &mut self,
         player: Player,
@@ -424,7 +424,7 @@ pub trait Events {
         true
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นยิงออบเจกต์ (Object) ตามฉาก
+    /// Called when a player shoots a global object.
     fn on_player_shot_object(
         &mut self,
         player: Player,
@@ -435,7 +435,7 @@ pub trait Events {
         true
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นยิงออบเจกต์ส่วนตัวของผู้เล่น (Player Object)
+    /// Called when a player shoots a per-player object.
     fn on_player_shot_player_object(
         &mut self,
         player: Player,
@@ -446,16 +446,16 @@ pub trait Events {
         true
     }
 
-    /// ทำงานเมื่อคะแนน Score ของผู้เล่นเปลี่ยนแปลง
+    /// Called when a player's score changes.
     fn on_player_score_change(&mut self, player: Player, score: i32) {}
 
-    /// ทำงานเมื่อข้อมูลชื่อ (Name) ของผู้เล่นถูกเปลี่ยน
+    /// Called when a player's name changes.
     fn on_player_name_change(&mut self, player: Player, old_name: String) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นมีการย้ายข้ามโลกจำลองระหว่างภายนอกกับภายในอาคาร (Interior)
+    /// Called when a player changes interior.
     fn on_player_interior_change(&mut self, player: Player, new_interior: i32, old_interior: i32) {}
 
-    /// ทำงานเมื่อผู้เล่นเปลี่ยนสภาวะ (State) เช่น จากเดินเท้าเป็นคนขับรถ, ตายเป็นเกิดใหม่
+    /// Called when a player's state changes (e.g. on-foot to driver).
     fn on_player_state_change(
         &mut self,
         player: Player,
@@ -464,13 +464,13 @@ pub trait Events {
     ) {
     }
 
-    /// เรียกใช้งานเมื่อปุ่มคีย์บอร์ดหรือคอนโทรลเลอร์ที่ระบบรองรับถูกกดหรือปล่อย
+    /// Called when a player presses or releases tracked keys.
     fn on_player_key_state_change(&mut self, player: Player, new_keys: i32, old_keys: i32) {}
 
-    /// ทริกเกอร์เมื่อตัวละครผู้เล่นเสียชีวิต (ไม่ว่าจะฆ่าตัวตายหรือถูกฝีมือคนอื่นฆ่า)
+    /// Called when a player dies.
     fn on_player_death(&mut self, player: Player, killer: Option<Player>, reason: i32) {}
 
-    /// ระบบแจ้งว่าผู้เล่นคนนี้ได้รับความเสียหาย (Take Damage)
+    /// Called when a player takes damage.
     fn on_player_take_damage(
         &mut self,
         player: Player,
@@ -481,7 +481,7 @@ pub trait Events {
     ) {
     }
 
-    /// ระบบแจ้งว่าผู้เล่นคนนี้เป็นคนสร้างความเสียหายให้กับคนอื่น (Give Damage)
+    /// Called when a player deals damage to another player.
     fn on_player_give_damage(
         &mut self,
         player: Player,
@@ -492,10 +492,10 @@ pub trait Events {
     ) {
     }
 
-    /// เรียกใช้งานเมื่อผู้เล่นคลิกขวาปักหมุดตำแหน่ง (Waypoint) ใหม่ลงบนแผนที่ในหน้าเมนู Pause
+    /// Called when a player places a waypoint marker on the pause menu map.
     fn on_player_click_map(&mut self, player: Player, pos: Vector3) {}
 
-    /// ทำงานเมื่อผู้เล่นดับเบิลคลิกชื่อผู้เล่นคนใดคนหนึ่งที่ปรากฏบนกระดานคะแนน (Scoreboard - Tab)
+    /// Called when a player double-clicks another player on the scoreboard.
     fn on_player_click_player(
         &mut self,
         player: Player,
@@ -504,7 +504,7 @@ pub trait Events {
     ) {
     }
 
-    /// เมื่อฟังก์ชัน `send_client_check` ฝั่งไคลเอนต์ตรวจสอบความจำแบบ Anti-cheat เสร็จสิ้น
+    /// Called when a client responds to a `send_client_check` memory/anti-cheat query.
     fn on_client_check_response(
         &mut self,
         player: Player,
@@ -514,16 +514,16 @@ pub trait Events {
     ) {
     }
 
-    /// ฟังก์ชันนี้จะถูกวนลูปเรียกซ้ำถี่ๆ ในทุกครั้งที่ตัวเกมผู้เล่นอัปเดตสถานะของตนเข้าสู่เซิร์ฟเวอร์
-    /// สามารถใช้เฝ้าระวังความผิดปกติของเกราะ, พลังชีวิต หรือการสลับอาวุธแบบ Hack ได้
+    /// Called frequently whenever a player sends a state update packet to the server.
+    /// Useful for anti-cheat checks on health, armour, or weapon switching.
     fn on_player_update(&mut self, player: Player) -> bool {
         true
     }
 
-    /// แสดงผลเมื่ออุปกรณ์ฝั่งผู้เล่นดาวน์โหลดโมเดลแบบกำหนดเองเสร็จสิ้น
+    /// Called when a player finishes downloading custom models.
     fn on_player_finished_downloading(&mut self, player: Player) {}
 
-    /// ทำงานเมื่อเกมฝั่งผู้เล่นส่งคำร้องขอดาวน์โหลด Custom Model จากเซิร์ฟเวอร์
+    /// Called when a player requests to download a custom model.
     fn on_player_request_download(
         &mut self,
         player: Player,
@@ -533,7 +533,7 @@ pub trait Events {
         true
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นชักอาวุธหรือโจมตีทำร้ายตัวแสดงแทน (Actor)
+    /// Called when a player deals damage to an actor.
     fn on_player_give_damage_actor(
         &mut self,
         player: Player,
@@ -544,30 +544,30 @@ pub trait Events {
     ) {
     }
 
-    /// ทริกเกอร์เมื่อตัวแสดงแทน (Actor) ปรากฏขึ้นในระยะสายตาของผู้เล่น
+    /// Called when an actor streams in for a player.
     fn on_actor_stream_in(&mut self, actor: Actor, player: Player) {}
 
-    /// ทริกเกอร์เมื่อตัวแสดงแทน (Actor) หลุดออกนอกระยะสายตาของผู้เล่น
+    /// Called when an actor streams out for a player.
     fn on_actor_stream_out(&mut self, actor: Actor, player: Player) {}
 
-    /// เรียกใช้งานเมื่อผู้เล่นเดินหรือขับรถเข้าสู่พิกัดวงกลมของจุดเช็คพอยต์
+    /// Called when a player enters their checkpoint.
     fn on_player_enter_checkpoint(&mut self, player: Player) {}
 
-    /// เรียกใช้งานเมื่อผู้เล่นเดินออกจากรัศมีจุดเช็คพอยต์
+    /// Called when a player leaves their checkpoint.
     fn on_player_leave_checkpoint(&mut self, player: Player) {}
 
-    /// ทำงานเมื่อผู้เล่นเข้าสู่จุดเช็คพอยต์แบบสำหรับแข่งรถ (Race Checkpoint)
+    /// Called when a player enters their race checkpoint.
     fn on_player_enter_race_checkpoint(&mut self, player: Player) {}
 
-    /// ทำงานเมื่อผู้เล่นออกจากรัศมีจุดเช็คพอยต์แบบแข่งรถ
+    /// Called when a player leaves their race checkpoint.
     fn on_player_leave_race_checkpoint(&mut self, player: Player) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นกำลังเปลี่ยนสกินและคลาสอาชีพในหน้าตัวละครงเริ่มเกม
+    /// Called when a player selects a class on the spawn screen.
     fn on_player_request_class(&mut self, player: Player, class_id: i32) -> bool {
         true
     }
 
-    /// เรียกใช้งานเมื่อผู้เล่นตอบสนองกับหน้าต่างโต้ตอบ (คลิกปุ่ม, Enter, เลือกรายการ)
+    /// Called when a player responds to a dialog.
     fn on_dialog_response(
         &mut self,
         player: Player,
@@ -578,30 +578,30 @@ pub trait Events {
     ) {
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นย่างกรายเข้าไปในเขตพื้นที่ Gangzone
-    /// หมายเหตุ: จำเป็นต้องเปิดใช้งานโหมด `use_check` ก่อน
+    /// Called when a player enters a gangzone.
+    /// Note: requires `use_check` to be enabled on the gangzone.
     fn on_player_enter_gang_zone(&mut self, player: Player, zone: GangZone) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นเดินออกจากเขตพื้นที่ Gangzone
-    /// หมายเหตุ: จำเป็นต้องเปิดใช้งานโหมด `use_check` ก่อน
+    /// Called when a player leaves a gangzone.
+    /// Note: requires `use_check` to be enabled on the gangzone.
     fn on_player_leave_gang_zone(&mut self, player: Player, zone: GangZone) {}
 
-    /// ทำงานเมื่อผู้เล่นคลิกเมาส์ระบุตำแหน่งเขต Gangzone บนหน้าจอแผนที่ (หมุดคลิกขวา)
+    /// Called when a player clicks a gangzone on the map.
     fn on_player_click_gang_zone(&mut self, player: Player, zone: GangZone) {}
 
-    /// เรียกใช้งานเมื่อผู้เล่นเลือกรายการคำสั่งแผงเมนูวินเทจคลาสสิก
+    /// Called when a player selects an item from a classic menu.
     fn on_player_selected_menu_row(&mut self, player: Player, row: i32) {}
 
-    /// เรียกใช้งานเมื่อผู้เล่นละทิ้งแผงเมนูและกดปุ่ม Back Space ยกเลิก
+    /// Called when a player exits a classic menu.
     fn on_player_exited_menu(&mut self, player: Player) {}
 
-    /// ทำงานเมื่อระบบเคลี่ยนย้ายออบเจกต์ (Object Move) ลอยเสร็จสิ้นแล้ว
+    /// Called when a global object finishes moving.
     fn on_object_moved(&mut self, object: Object) {}
 
-    /// ทำงานเมื่อระบบเคลี่ยนย้ายออบเจกต์ส่วนบุคคลลอยเสร็จสิ้นแล้ว
+    /// Called when a per-player object finishes moving.
     fn on_player_object_moved(&mut self, player: Player, object: PlayerObject) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นใช้เมาส์จับปรับแต่งดัดแปลงแกนเคลื่อนย้ายออบเจกต์สำเร็จ
+    /// Called when a player edits a global object.
     fn on_player_edit_object(
         &mut self,
         player: Player,
@@ -612,7 +612,7 @@ pub trait Events {
     ) {
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นปรับแต่งรายละเอียดออบเจกต์ส่วนบุคคลสำเร็จ
+    /// Called when a player edits a per-player object.
     fn on_player_object_edited(
         &mut self,
         player: Player,
@@ -623,7 +623,7 @@ pub trait Events {
     ) {
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นปิดโหมดการแก้ไขและประกอบเครื่องประดับออบเจกต์สวมติดกระดูก (Attached Object)
+    /// Called when a player finishes editing an attached object.
     fn on_player_edit_attached_object(
         &mut self,
         player: Player,
@@ -633,7 +633,7 @@ pub trait Events {
     ) {
     }
 
-    /// เรียกทำงานเมื่อผู้เล่นคลิกจิ้มคลิกตัวออบเจกต์ด้วยเมาส์ (การเลือก)
+    /// Called when a player selects a global object.
     fn on_player_select_object(
         &mut self,
         player: Player,
@@ -643,7 +643,7 @@ pub trait Events {
     ) {
     }
 
-    /// เรียกทำงานเมื่อผู้เล่นคลิกจิ้มต้วออบเจกต์ส่วนบุคคลที่มีแต่ตัวของตัวเองที่เห็น
+    /// Called when a player selects a per-player object.
     fn on_player_object_selected(
         &mut self,
         player: Player,
@@ -653,54 +653,54 @@ pub trait Events {
     ) {
     }
 
-    /// ทริกเกอร์เมื่อผู้เล่นวิ่งเข้าไปเก็บเครื่องรางไอเทม (Pickup) หายวับไป
+    /// Called when a player picks up a pickup.
     fn on_player_pick_up_pickup(&mut self, player: Player, pickup: Pickup) {}
 
-    /// ทำงานเมื่อผู้เล่นลากเมาส์คลิกคลิกกราฟิก Textdraw ยกเลิกแล้ว (หรือหมดเวลา)
+    /// Called when a player cancels global textdraw selection.
     fn on_player_cancel_text_draw_selection(&mut self, player: Player) -> bool {
         true
     }
 
-    /// ทำงานเมื่อผู้เล่นละทิ้งยกเลิกเลือกการเข้ากันได้กับ Textdraw ส่วนบุคคล
+    /// Called when a player cancels per-player textdraw selection.
     fn on_player_cancel_player_text_draw_selection(&mut self, player: Player) -> bool {
         true
     }
 
-    /// แจ้งระบบว่าผู้เล่นคลิกเลือกกราฟิกข้อความ Textdraw บนหน้าจอ
+    /// Called when a player clicks a global textdraw.
     fn on_player_click_text_draw(&mut self, player: Player, textdraw: TextDraw) {}
 
-    /// แจ้งระบบว่ามีการคลิปป้ายกราฟิกแบนเนอร์ของ Player Textdraw
+    /// Called when a player clicks a per-player textdraw.
     fn on_player_click_player_text_draw(&mut self, player: Player, textdraw: PlayerTextDraw) {}
 
-    /// ทริกเกอร์เมื่อตัวเอนจิ้นของเกมเริ่มดึงรถคันใดคันหนึ่งขึ้นมาสู่รัศมีสายตาผู้เล่น
+    /// Called when a vehicle streams in for a player.
     fn on_vehicle_stream_in(&mut self, vehicle: Vehicle, player: Player) {}
 
-    /// ทริกเกอร์เมื่อตัวเอนจิ้นปลดและหยุดเรนเดอร์รถคันใดคันหนึ่งเพราะหลุดพ้นสายตา
+    /// Called when a vehicle streams out for a player.
     fn on_vehicle_stream_out(&mut self, vehicle: Vehicle, player: Player) {}
 
-    /// ทำงานเมื่อยานพาหนะเสียหายและพังพินาศจนระเบิด หรือจมน้ำ
+    /// Called when a vehicle is destroyed (exploded or submerged).
     fn on_vehicle_death(&mut self, vehicle: Vehicle, player: Player) {}
 
-    /// ทริกเกอร์วินาทีที่ผู้เล่นทำท่าทางเริ่มเอื้อมเปิดประตูเตรียมขึ้นรถ (แต่ยังไม่ได้เข้า)
+    /// Called when a player starts entering a vehicle.
     fn on_player_enter_vehicle(&mut self, player: Player, vehicle: Vehicle, passenger: bool) {}
 
-    /// ทริกเกอร์เมื่อผู้เล่นเปิดประตูเดินลงมาจากรถ
+    /// Called when a player exits a vehicle.
     fn on_player_exit_vehicle(&mut self, player: Player, vehicle: Vehicle) {}
 
-    /// ระบบบันทึกร่องรอยการบุบ ประตูหลุด หรือการเปลี่ยนความเสียหายภายนอกของรถ
+    /// Called when a vehicle's visual damage status changes.
     fn on_vehicle_damage_status_update(&mut self, vehicle: Vehicle, player: Player) {}
 
-    /// เรียกใช้งานเมื่อผู้เล่นเปลี่ยนลวดลายสติกเกอร์ (Paintjob) ของรถในอู่ Mod Shop
+    /// Called when a vehicle's paintjob is changed in a mod shop.
     fn on_vehicle_paint_job(&mut self, player: Player, vehicle: Vehicle, paintjob: i32) -> bool {
         true
     }
 
-    /// เรียกใช้งานเมื่อผู้เล่นติดชิ้นส่วนกันชน หรือท่อไอเสียแต่งเติมให้ยานพาหนะ
+    /// Called when a vehicle component is modified in a mod shop.
     fn on_vehicle_mod(&mut self, player: Player, vehicle: Vehicle, component: i32) -> bool {
         true
     }
 
-    /// แจ้งว่าผู้เล่นเปลี่ยนสีรถ ทาสีใหม่ และกำลังขับพ้นปากประตูอู่ Mod Shop
+    /// Called when a vehicle's colours are changed in a mod shop.
     fn on_vehicle_respray(
         &mut self,
         player: Player,
@@ -711,13 +711,13 @@ pub trait Events {
         true
     }
 
-    /// เรียกทำงานเมื่อยานพาหนะวิ่งเข้าจอดหรือถอยออกจากอู่ Mod Shop
+    /// Called when a player enters or exits a mod shop.
     fn on_enter_exit_mod_shop(&mut self, player: Player, enterexit: bool, interior_id: i32) {}
 
-    /// ทริกเกอร์เมื่อรถที่ระบุเสกเวียนว่ายถือกำเนิดขึ้นมาบนท้องถนน (Respawn)
+    /// Called when a vehicle respawns.
     fn on_vehicle_spawn(&mut self, vehicle: Vehicle) {}
 
-    /// แจ้งระบบเมื่อพิกัดของยานมพาหนะไร้คนขับหรือที่ผู้เล่นโดยสารอยู่มีการอัปเดตซิงก์ใหม่
+    /// Called when an unoccupied vehicle's position syncs.
     fn on_unoccupied_vehicle_update(
         &mut self,
         vehicle: Vehicle,
@@ -727,12 +727,12 @@ pub trait Events {
         true
     }
 
-    /// แจ้งว่าพ่วงบรรทุกของถูกดึงพ่วงพิกัดอัปเทดตามยานพาหนะหลัก
+    /// Called when a trailer's position updates.
     fn on_trailer_update(&mut self, player: Player, vehicle: Vehicle) -> bool {
         true
     }
 
-    /// ทริกเกอร์เมื่อตัวต้านทานไฟไซเรนรถตำรวจของเกมดับหรือถูกเปิดใช้งาน
+    /// Called when a vehicle's siren state changes.
     fn on_vehicle_siren_state_change(
         &mut self,
         player: Player,
@@ -742,17 +742,17 @@ pub trait Events {
         true
     }
 
-    /// ทริกเกอร์เมื่อมีคำสั่งถูกพิมพ์ใน server console (`badret = true`)
+    /// Called when a command is entered in the server console (`badret = true`).
     fn on_console_text(&mut self, command: String, parameters: String) -> bool {
         false
     }
 
-    /// ทริกเกอร์เมื่อมีผู้ควบคุมป้อนคำสั่งเข้ามาผ่านระบบ RCON Remote เครือข่าย หรือผ่านโปรแกรม Console
+    /// Called when an RCON command is submitted.
     fn on_rcon_command(&mut self, cmd: String) -> bool {
         true
     }
 
-    /// ตรวจจับการเดาสุ่มรหัสผ่าน (Login Rate) ในการเจาะเข้า RCON ของผู้ไม่หวังดี
+    /// Called on every RCON login attempt.
     fn on_rcon_login_attempt(&mut self, ip: String, password: String, success: bool) -> bool {
         true
     }

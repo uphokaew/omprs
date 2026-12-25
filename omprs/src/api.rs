@@ -1,5 +1,6 @@
-//! คลังสำหรับนำเข้าและจัดการฟังก์ชัน API ระดับล่างของ open.mp SDK
-//! รวบรวมประเภทข้อมูล โครงสร้าง และฟังก์ชันเพื่อให้ผู้พัฒนาเกมโหมดเรียกใช้งานได้ง่ายขึ้น
+//! Re-exports of low-level open.mp SDK types, helpers, and native bindings.
+//!
+//! Groups core structures and C-API wrappers so gamemodes can import them ergonomically.
 
 pub use omprs_core::actors::{Actor, ActorSpawnData};
 pub use omprs_core::checkpoints::{

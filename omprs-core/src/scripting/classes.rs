@@ -1,22 +1,24 @@
+//! Player class selection metadata and spawn helpers.
+
 pub mod events;
 pub mod functions;
 use crate::{players::WeaponSlots, types::vector::Vector3};
 pub use functions::{Class_Add as Class_Create, load_functions};
 use std::ffi::c_void;
 
-/// โครงสร้างข้อมูลอาชีพและตัวละครผู้เล่น (Player Class Information)
+/// Spawn configuration for a selectable player class.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct PlayerClass {
-    /// ทีมของคลาสตัวละครนี้
+    /// Team ID assigned to this class.
     pub team: u8,
-    /// สกินหรือชุดตัวละคร (Skin ID)
+    /// Character skin ID.
     pub skin: i32,
-    /// พิกัดจุดเกิด (Spawn position)
+    /// Spawn world coordinates.
     pub spawn: Vector3,
-    /// มุมหันหน้าของตัวละครเกิดใหม่
+    /// Initial facing angle in degrees.
     pub angle: f32,
-    /// อาวุธประจำกายของคลาสนี้
+    /// Default weapons granted on spawn.
     pub weapons: WeaponSlots,
 }
 

@@ -1,3 +1,8 @@
+//! Implementation of the `#[omprs::main]` attribute macro.
+//!
+//! Translates optional component metadata (`name`, `version`) and the annotated user function
+//! into the unmangled C-ABI symbols required when open.mp loads a component shared library.
+
 use proc_macro::{Span, TokenStream};
 use quote::quote;
 use syn::{
@@ -6,15 +11,19 @@ use syn::{
     parse_macro_input,
 };
 
-/// โครงสร้างสำหรับจัดเก็บอาร์กิวเมนต์ที่ส่งเข้ามาในแอตทริบิวต์มาโคร `#[create_main]`
-/// ฝั่งมาโครจะมองเห็นข้อมูลคู่ขนาน เช่น `name = "OMPRS Gamemode", version = (1, 0, 0, 0)`
+/// Parsed key-value arguments passed to `#[omprs::main(...)]`.
+///
+/// Both fields are optional; defaults are applied in [`create_main`].
 struct EntryArgs {
+    /// Optional component name literal (e.g. `name = "My Gamemode"`).
     name: Option<Lit>,
+    /// Optional 4-element version tuple (e.g. `version = (1, 0, 0, 0)`).
     version: Option<ExprTuple>,
 }
 
-/// ติดตั้งระเบียบวิธี `Parse` ให้กับ `EntryArgs`
-/// ทำหน้าที่แตก (Parse) กระแส Token (`TokenStream`) โค้ดดิบๆ ให้อยู่ในรูปตัวแปรโครงสร้างที่จัดการง่าย
+/// Parses comma-separated `name = ...` and `version = (...)` entries.
+///
+/// Unknown keys return a compile-time `syn::Error` pointing at the offending identifier.
 impl Parse for EntryArgs {
     fn parse(input: ParseStream) -> Result<Self, syn::Error> {
         let mut name: Option<Lit> = None;
@@ -41,10 +50,18 @@ impl Parse for EntryArgs {
     }
 }
 
-/// ฟังก์ชันตัวประมวลผลหลักของมาโคร `create_main`
-/// หน้าที่หลักคือการสร้าง Entry Point (จุดเริ่มต้นรัน) ให้กับ open.mp Component
-/// ฟังก์ชันนี้จะเตรียมและสร้าง Callback ที่ C++ เรียกกลับมา (onReadyCB, onResetCB, onFreeCB)
-/// รวมถึงตรวจสอบความปลอดภัยของ Pointer ต่างๆ ก่อนเชื่อมต่อระบบ
+/// Expands `#[omprs::main]` into the user function plus open.mp C-ABI entry symbols.
+///
+/// Emitted symbols:
+/// - `onReady`: invoked by open.mp once all components are ready; calls the annotated function.
+/// - `onReset`: invoked on gamemode reset (currently a no-op hook).
+/// - `onFree`: invoked before component unload (currently a no-op hook).
+/// - `ComponentEntryPoint`: initializes the C-API table via `omprs::init_functions()`, builds
+///   a NUL-terminated component name, and registers the component via `omprs::Component_Create`.
+///
+/// If C-API initialization fails, `Component_Create` is missing, or the component name contains
+/// an interior NUL byte, `ComponentEntryPoint` logs the error to `stderr` and returns null so
+/// the server aborts loading cleanly instead of unwinding across FFI.
 pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
     let args = parse_macro_input!(args as EntryArgs);
 
@@ -76,7 +93,7 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
         #[unsafe(no_mangle)]
         unsafe extern "C" fn ComponentEntryPoint() -> *const std::ffi::c_void {
             if let Err(e) = omprs::init_functions() {
-                // ไม่สามารถหา C-API ได้ — log error และคืน null เพื่อบอก server ว่า component โหลดไม่ได้
+                // C-API lookup failed; log and return null to abort component loading cleanly.
                 eprintln!("[omprs] Fatal: {e}");
                 return std::ptr::null();
             }
@@ -125,6 +142,22 @@ mod tests {
     }
 
     #[test]
+    fn entry_args_parses_name_only_with_trailing_comma() {
+        let parsed: EntryArgs =
+            syn::parse_str(r#"name = "Solo Mode","#).expect("should parse trailing comma");
+        assert!(parsed.name.is_some());
+        assert!(parsed.version.is_none());
+    }
+
+    #[test]
+    fn entry_args_parses_version_only() {
+        let parsed: EntryArgs =
+            syn::parse_str("version = (2, 1, 0, 0)").expect("should parse version-only EntryArgs");
+        assert!(parsed.name.is_none());
+        assert!(parsed.version.is_some());
+    }
+
+    #[test]
     fn entry_args_allows_empty_input() {
         let parsed: EntryArgs = syn::parse_str("").expect("should parse empty EntryArgs");
         assert!(parsed.name.is_none());
@@ -134,6 +167,18 @@ mod tests {
     #[test]
     fn entry_args_rejects_unknown_key() {
         let err = syn::parse_str::<EntryArgs>(r#"unknown = "value""#);
+        assert!(err.is_err());
+    }
+
+    #[test]
+    fn entry_args_rejects_missing_equals() {
+        let err = syn::parse_str::<EntryArgs>(r#"name "Missing Equals""#);
+        assert!(err.is_err());
+    }
+
+    #[test]
+    fn entry_args_rejects_non_tuple_version() {
+        let err = syn::parse_str::<EntryArgs>(r#"version = "1.0.0""#);
         assert!(err.is_err());
     }
 }

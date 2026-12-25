@@ -1,3 +1,8 @@
+//! Raw open.mp Object C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `objects` module.
+
 use super::{Object, PlayerObject};
 use crate::{players::Player, vehicles::Vehicle};
 use omprs_macros::native;
@@ -135,4 +140,6 @@ pub fn load_functions() {
     load_function!(PlayerObject_GetMaterial);
     load_function!(PlayerObject_GetMaterialText);
     load_function!(PlayerObject_IsNoCameraCollision);
+    load_function!(PlayerObject_FromID);
+    load_function!(PlayerObject_GetID);
 }

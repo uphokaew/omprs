@@ -1,3 +1,5 @@
+//! Safe wrappers for global and per-player textdraws.
+
 use std::ffi::c_void;
 
 pub mod events;
@@ -26,14 +28,22 @@ impl TextDraw {
         Self { handle }
     }
 
-    /// สร้าง TextDraw ขึ้นมาบนหน้าจอ
+    /// Creates a global `TextDraw` at the given screen position.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// if let Some(td) = TextDraw::create(Vector2::new(320.0, 440.0), "Hello") {
+    ///     td.show_for_all();
+    /// }
+    /// ```
     #[must_use]
     pub fn create(position: Vector2, text: &str) -> Option<TextDraw> {
         let mut _id = -1;
         functions::TextDraw_Create(position.x, position.y, text, &mut _id)
     }
 
-    /// ลบ TextDraw ที่สร้างไว้ออกไปจากระบบ
+    /// Destroys this global `TextDraw`.
     #[must_use]
     pub fn destroy(&self) -> bool {
         functions::TextDraw_Destroy(self)
@@ -64,7 +74,7 @@ impl TextDraw {
         functions::TextDraw_SetColor(self, colour.rgba())
     }
 
-    /// เปิด/ปิดการใช้งานกรอบพื้นหลัง (Box) ของ TextDraw
+    /// Enables or disables the background box.
     #[must_use]
     pub fn use_box(&self, use_box: bool) -> bool {
         functions::TextDraw_SetUseBox(self, use_box)
@@ -75,13 +85,13 @@ impl TextDraw {
         functions::TextDraw_SetBoxColor(self, colour.rgba())
     }
 
-    /// กำหนดขนาดเงา (Shadow) ของข้อความบน TextDraw
+    /// Sets the text drop-shadow size.
     #[must_use]
     pub fn set_shadow(&self, size: i32) -> bool {
         functions::TextDraw_SetShadow(self, size)
     }
 
-    /// กำหนดความหนาของเส้นขอบ (Outline) ของข้อความบน TextDraw
+    /// Sets the text outline thickness.
     #[must_use]
     pub fn set_outline(&self, size: i32) -> bool {
         functions::TextDraw_SetOutline(self, size)
@@ -97,49 +107,49 @@ impl TextDraw {
         functions::TextDraw_SetFont(self, font as i32)
     }
 
-    /// ปรับสัดส่วนระยะห่างของตัวอักษรให้สมดุล (Proportional)
+    /// Enables or disables proportional character spacing.
     #[must_use]
     pub fn set_proportional(&self, set: bool) -> bool {
         functions::TextDraw_SetProportional(self, set)
     }
 
-    /// กำหนดอนุญาตให้ TextDraw สามารถถูกคลิกเลือกได้หรือไม่
+    /// Enables or disables click selection for this textdraw.
     #[must_use]
     pub fn set_selectable(&self, set: bool) -> bool {
         functions::TextDraw_SetSelectable(self, set)
     }
 
-    /// แสดง TextDraw นี้ให้กับผู้เล่นเป้าหมาย
+    /// Shows this textdraw to `player`.
     #[must_use]
     pub fn show_for_player(&self, player: &Player) -> bool {
         functions::TextDraw_ShowForPlayer(player, self)
     }
 
-    /// ซ่อน TextDraw นี้จากผู้เล่นเป้าหมาย
+    /// Hides this textdraw from `player`.
     #[must_use]
     pub fn hide_for_player(&self, player: &Player) -> bool {
         functions::TextDraw_HideForPlayer(player, self)
     }
 
-    /// แสดง TextDraw นี้ให้กับผู้เล่นทุกคน
+    /// Shows this textdraw to all players.
     #[must_use]
     pub fn show_for_all(&self) -> bool {
         functions::TextDraw_ShowForAll(self)
     }
 
-    /// ซ่อน TextDraw นี้จากผู้เล่นทุกคน
+    /// Hides this textdraw from all players.
     #[must_use]
     pub fn hide_for_all(&self) -> bool {
         functions::TextDraw_HideForAll(self)
     }
 
-    /// เปลี่ยนแปลงข้อความที่แสดงบน TextDraw
+    /// Updates the displayed text.
     #[must_use]
     pub fn set_string(&self, text: &str) -> bool {
         functions::TextDraw_SetString(self, text)
     }
 
-    /// กำหนดโมเดลสำหรับ TextDraw ประเภท Model Preview
+    /// Sets the 3D preview model ID.
     #[must_use]
     pub fn set_preview_model(&self, model: i32) -> bool {
         functions::TextDraw_SetPreviewModel(self, model)
@@ -155,13 +165,13 @@ impl TextDraw {
         functions::TextDraw_SetPreviewVehCol(self, colour1, colour2)
     }
 
-    /// กำหนดตำแหน่งแกนพิกัดของ TextDraw
+    /// Sets the screen position of this textdraw.
     #[must_use]
     pub fn set_pos(&self, pos: Vector2) -> bool {
         functions::TextDraw_SetPos(self, pos.x, pos.y)
     }
 
-    /// ดึงข้อความปัจจุบันของ TextDraw
+    /// Returns the current text string.
     #[must_use]
     pub fn get_string(&self) -> String {
         let mut text = String::new();
@@ -169,7 +179,7 @@ impl TextDraw {
         text
     }
 
-    /// ดึงขนาด (กว้าง x สูง) ของตัวอักษรบน TextDraw
+    /// Returns the letter width and height.
     #[must_use]
     pub fn get_letter_size(&self) -> Vector2 {
         let mut size = Vector2::default();
@@ -177,7 +187,7 @@ impl TextDraw {
         size
     }
 
-    /// ดึงขนาดความกว้างและความสูงตามแนวแกน X และ Y ของ TextDraw
+    /// Returns the bounding text/box dimensions.
     #[must_use]
     pub fn get_text_size(&self) -> Vector2 {
         let mut size = Vector2::default();
@@ -185,7 +195,7 @@ impl TextDraw {
         size
     }
 
-    /// ดึงพิกัดตำแหน่งปัจจุบันของ TextDraw
+    /// Returns the current screen position.
     #[must_use]
     pub fn get_pos(&self) -> Vector2 {
         let mut pos = Vector2::default();
@@ -193,31 +203,31 @@ impl TextDraw {
         pos
     }
 
-    /// ดึงรหัสสีปัจจุบันของข้อความบน TextDraw
+    /// Returns the current text colour.
     #[must_use]
     pub fn get_color(&self) -> Colour {
         Colour::from_rgba(functions::TextDraw_GetColor(self) as u32)
     }
 
-    /// ดึงรหัสสีปัจจุบันของกรอบพื้นหลังบน TextDraw
+    /// Returns the current background box colour.
     #[must_use]
     pub fn get_box_color(&self) -> Colour {
         Colour::from_rgba(functions::TextDraw_GetBoxColor(self) as u32)
     }
 
-    /// ดึงรหัสสีพื้นหลังของ TextDraw
+    /// Returns the background/outline colour.
     #[must_use]
     pub fn get_background_color(&self) -> Colour {
         Colour::from_rgba(functions::TextDraw_GetBackgroundColor(self) as u32)
     }
 
-    /// ดึงขนาดของเงาข้อความบน TextDraw
+    /// Returns the drop-shadow size.
     #[must_use]
     pub fn get_shadow(&self) -> i32 {
         functions::TextDraw_GetShadow(self)
     }
 
-    /// ดึงความหนาของเส้นขอบข้อความบน TextDraw
+    /// Returns the outline thickness.
     #[must_use]
     pub fn get_outline(&self) -> i32 {
         functions::TextDraw_GetOutline(self)
@@ -228,32 +238,32 @@ impl TextDraw {
         functions::TextDraw_GetFont(self)
     }
 
-    /// ตรวจสอบว่า TextDraw นี้มีการใช้งานกรอบพื้นหลังหรือไม่
+    /// Returns `true` if the background box is enabled.
     #[must_use]
     pub fn is_box(&self) -> bool {
         functions::TextDraw_IsBox(self)
     }
 
-    /// ตรวจสอบว่า TextDraw นี้มีการปรับระยะห่างตัวอักษรแบบสมดุลหรือไม่
+    /// Returns `true` if proportional spacing is enabled.
     #[must_use]
     pub fn is_proportional(&self) -> bool {
         functions::TextDraw_IsProportional(self)
     }
 
-    /// ตรวจสอบว่า TextDraw นี้สามารถคลิกเลือกได้หรือไม่
+    /// Returns `true` if this textdraw is selectable.
     #[must_use]
     pub fn is_selectable(&self) -> bool {
         functions::TextDraw_IsSelectable(self)
     }
 
-    /// ดึงค่าการจัดวางตำแหน่ง (Alignment) ของข้อความบน TextDraw
+    /// Returns the text alignment mode.
     #[must_use]
     pub fn get_alignment(&self) -> TextDrawAlignmentTypes {
         num_traits::FromPrimitive::from_i32(functions::TextDraw_GetAlignment(self))
             .unwrap_or_default()
     }
 
-    /// ดึงเลขไอดีโมเดลที่ใช้งานอยู่ของ TextDraw แบบ 3D Preview
+    /// Returns the 3D preview model ID.
     #[must_use]
     pub fn get_preview_model(&self) -> i32 {
         functions::TextDraw_GetPreviewModel(self)
@@ -281,7 +291,7 @@ impl TextDraw {
         (colour1, colour2)
     }
 
-    /// เปลี่ยนแปลงข้อความของ TextDraw เฉพาะกับผู้เล่นเป้าหมาย
+    /// Updates the displayed text for a specific player.
     #[must_use]
     pub fn set_string_for_player(&self, player: &Player, text: &str) -> bool {
         functions::TextDraw_SetStringForPlayer(self, player, text)
@@ -329,19 +339,19 @@ impl PlayerTextDraw {
         functions::PlayerTextDraw_SetTextSize(&self.player, self, size.x, size.y)
     }
 
-    /// กำหนดการจัดวาง (Alignment) ข้อความของ PlayerTextDraw
+    /// Sets the text alignment for this `PlayerTextDraw`.
     #[must_use]
     pub fn alignment(&self, alignment: TextDrawAlignmentTypes) -> bool {
         functions::PlayerTextDraw_SetAlignment(&self.player, self, alignment as i32)
     }
 
-    /// กำหนดสีข้อความของ PlayerTextDraw
+    /// Sets the text colour for this `PlayerTextDraw`.
     #[must_use]
     pub fn color(&self, colour: Colour) -> bool {
         functions::PlayerTextDraw_SetColor(&self.player, self, colour.rgba())
     }
 
-    /// เปิด/ปิดการใช้งานกรอบพื้นหลังของ PlayerTextDraw
+    /// Enables or disables the background box.
     #[must_use]
     pub fn use_box(&self, box_use: bool) -> bool {
         functions::PlayerTextDraw_UseBox(&self.player, self, box_use)
@@ -352,19 +362,19 @@ impl PlayerTextDraw {
         functions::PlayerTextDraw_SetBoxColor(&self.player, self, colour.rgba())
     }
 
-    /// เพิ่มเงาตรงมุมล่างขวาของข้อความใน PlayerTextDraw
+    /// Sets the text drop-shadow size.
     #[must_use]
     pub fn set_shadow(&self, size: i32) -> bool {
         functions::PlayerTextDraw_SetShadow(&self.player, self, size)
     }
 
-    /// กำหนดเส้นขอบข้อความ ของ PlayerTextDraw
+    /// Sets the text outline thickness.
     #[must_use]
     pub fn set_outline(&self, size: i32) -> bool {
         functions::PlayerTextDraw_SetOutline(&self.player, self, size)
     }
 
-    /// ปรับสีพื้นหลังของ PlayerTextDraw
+    /// Sets the background/outline colour.
     #[must_use]
     pub fn background_color(&self, colour: Colour) -> bool {
         functions::PlayerTextDraw_SetBackgroundColor(&self.player, self, colour.rgba())
@@ -375,37 +385,37 @@ impl PlayerTextDraw {
         functions::PlayerTextDraw_SetFont(&self.player, self, font as i32)
     }
 
-    /// ปรับสัดส่วนระยะห่างของตัวอักษรให้สมดุล (Proportional)
+    /// Enables or disables proportional character spacing.
     #[must_use]
     pub fn set_proportional(&self, set: bool) -> bool {
         functions::PlayerTextDraw_SetProportional(&self.player, self, set)
     }
 
-    /// กำหนดให้ PlayerTextDraw สามารถคลิกเลือกได้หรือไม่
+    /// Enables or disables click selection.
     #[must_use]
     pub fn set_selectable(&self, set: bool) -> bool {
         functions::PlayerTextDraw_SetSelectable(&self.player, self, set)
     }
 
-    /// แจ้งให้แสดง PlayerTextDraw แก่ผู้เล่นที่เป็นเจ้าของ
+    /// Shows this `PlayerTextDraw` to its owning player.
     #[must_use]
     pub fn show(&self) -> bool {
         functions::PlayerTextDraw_Show(&self.player, self)
     }
 
-    /// ซ่อน PlayerTextDraw จากผู้เล่นที่เป็นเจ้าของ
+    /// Hides this `PlayerTextDraw` from its owning player.
     #[must_use]
     pub fn hide(&self) -> bool {
         functions::PlayerTextDraw_Hide(&self.player, self)
     }
 
-    /// เปลี่ยนแปลงข้อความใน PlayerTextDraw
+    /// Updates the displayed text.
     #[must_use]
     pub fn set_string(&self, text: &str) -> bool {
         functions::PlayerTextDraw_SetString(&self.player, self, text)
     }
 
-    /// เปลี่ยนโมเดลตัวอย่าง 3D แบบ Sprite ของ PlayerTextDraw
+    /// Sets the 3D preview model ID.
     #[must_use]
     pub fn set_preview_model(&self, model: i32) -> bool {
         functions::PlayerTextDraw_SetPreviewModel(&self.player, self, model)
@@ -428,13 +438,13 @@ impl PlayerTextDraw {
         functions::PlayerTextDraw_SetPreviewVehCol(&self.player, self, colour1, colour2)
     }
 
-    /// กำหนดตำแหน่งแกนพิกัดของ PlayerTextDraw
+    /// Sets the screen position.
     #[must_use]
     pub fn set_pos(&self, pos: Vector2) -> bool {
         functions::PlayerTextDraw_SetPos(&self.player, self, pos.x, pos.y)
     }
 
-    /// ดึงข้อความปัจจุบันของ PlayerTextDraw
+    /// Returns the current text string.
     #[must_use]
     pub fn get_string(&self) -> String {
         let mut text = String::new();
@@ -442,7 +452,7 @@ impl PlayerTextDraw {
         text
     }
 
-    /// ดึงขนาด (กว้าง x สูง) ของตัวอักษรบน TextDraw
+    /// Returns the letter width and height.
     #[must_use]
     pub fn get_letter_size(&self) -> Vector2 {
         let mut size = Vector2::default();
@@ -450,7 +460,7 @@ impl PlayerTextDraw {
         size
     }
 
-    /// ดึงขนาดความกว้างและสูงตามแนวแกน X และ Y ของ PlayerTextDraw
+    /// Returns the bounding text/box dimensions.
     #[must_use]
     pub fn get_text_size(&self) -> Vector2 {
         let mut size = Vector2::default();
@@ -458,7 +468,7 @@ impl PlayerTextDraw {
         size
     }
 
-    /// ดึงพิกัดตำแหน่งปัจจุบันของ PlayerTextDraw
+    /// Returns the current screen position.
     #[must_use]
     pub fn get_pos(&self) -> Vector2 {
         let mut pos = Vector2::default();
@@ -466,31 +476,31 @@ impl PlayerTextDraw {
         pos
     }
 
-    /// ดึงรหัสสีปัจจุบันของข้อความบน PlayerTextDraw
+    /// Returns the current text colour.
     #[must_use]
     pub fn get_color(&self) -> Colour {
         Colour::from_rgba(functions::PlayerTextDraw_GetColor(&self.player, self) as u32)
     }
 
-    /// ดึงรหัสสีปัจจุบันของกรอบพื้นหลังของ PlayerTextDraw
+    /// Returns the current background box colour.
     #[must_use]
     pub fn get_box_color(&self) -> Colour {
         Colour::from_rgba(functions::PlayerTextDraw_GetBoxColor(&self.player, self) as u32)
     }
 
-    /// ดึงรหัสสีพื้นหลังของ PlayerTextDraw
+    /// Returns the background/outline colour.
     #[must_use]
     pub fn get_background_colour(&self) -> Colour {
         Colour::from_rgba(functions::PlayerTextDraw_GetBackgroundColor(&self.player, self) as u32)
     }
 
-    /// ดึงขนาดของเงาข้อความบน PlayerTextDraw
+    /// Returns the drop-shadow size.
     #[must_use]
     pub fn get_shadow(&self) -> i32 {
         functions::PlayerTextDraw_GetShadow(&self.player, self)
     }
 
-    /// ดึงความหนาของเส้นขอบข้อความบน PlayerTextDraw
+    /// Returns the outline thickness.
     #[must_use]
     pub fn get_outline(&self) -> i32 {
         functions::PlayerTextDraw_GetOutline(&self.player, self)
@@ -501,25 +511,25 @@ impl PlayerTextDraw {
         functions::PlayerTextDraw_GetFont(&self.player, self)
     }
 
-    /// ตรวจสอบว่า PlayerTextDraw นี้มีการใช้งานกรอบพื้นหลังหรือไม่
+    /// Returns `true` if the background box is enabled.
     #[must_use]
     pub fn is_box(&self) -> bool {
         functions::PlayerTextDraw_IsBox(&self.player, self)
     }
 
-    /// ตรวจสอบว่า PlayerTextDraw มีการปรับระยะห่างอักษรสมมาตรหรือไม่
+    /// Returns `true` if proportional spacing is enabled.
     #[must_use]
     pub fn is_proportional(&self) -> bool {
         functions::PlayerTextDraw_IsProportional(&self.player, self)
     }
 
-    /// ตรวจสอบว่า PlayerTextDraw นี้เปิดรับการเลือกหรือไม่
+    /// Returns `true` if this textdraw is selectable.
     #[must_use]
     pub fn is_selectable(&self) -> bool {
         functions::PlayerTextDraw_IsSelectable(&self.player, self)
     }
 
-    /// ดึงค่าการจัดวางตำแหน่ง (Alignment) ของข้อความของ PlayerTextDraw
+    /// Returns the text alignment mode.
     #[must_use]
     pub fn get_alignment(&self) -> TextDrawAlignmentTypes {
         num_traits::FromPrimitive::from_i32(functions::PlayerTextDraw_GetAlignment(
@@ -529,7 +539,7 @@ impl PlayerTextDraw {
         .unwrap_or_default()
     }
 
-    /// ดึงไอดีโมเดล 3D ที่ถูกพรีวิวของ PlayerTextDraw
+    /// Returns the 3D preview model ID.
     #[must_use]
     pub fn get_preview_model(&self) -> i32 {
         functions::PlayerTextDraw_GetPreviewModel(&self.player, self)

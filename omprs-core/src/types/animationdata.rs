@@ -1,25 +1,25 @@
-//! โครงสร้างจำเพาะสำหรับท่าทางภาพเคลื่อนไหว (Animation Data)
+//! Character animation playback parameters.
 //!
-//! โมดูลนี้กำหนดรูปแบบและค่าสัมประสิทธิ์สำหรับเก็บรายละเอียดการแสดง
-//! แอนิเมชันของตัวละครผู้เล่น (ลูป, ล็อกตำแหน่ง, ระยะเวลา ฯลฯ)
-/// ข้อมูลของท่าทางแอนิเมชันและพฤติกรรมการเล่น
+//! Defines the C-ABI struct holding animation library/name and playback flags
+//! (speed, looping, axis locking, freeze, and duration).
+/// Animation playback descriptor passed to and returned by open.mp.
 #[derive(Clone, Debug, Default)]
 pub struct AnimationData {
-    /// ความรวดเร็วหรือสปีดในการแสดงท่าทาง (ตามปกติมักจะอยู่ที่ 4.0 หรือ 4.1)
+    /// Playback speed multiplier (typically `4.0` or `4.1`).
     pub delta: f32,
-    /// ระบุว่าแอนิเมชันจะเล่นซ้ำแบบลูปหรือไม่ (true = วนลูป, false = เล่นรอบเดียวจบ)
+    /// Whether the animation loops continuously (`true`) or plays once (`false`).
     pub looping: bool,
-    /// แช่แข็งพิกัดแนวนอน X ในขณะที่ระบบแอนิเมชันทำงาน (ห้ามขยับตัวตามท่าท่าง)
+    /// Locks the entity's X position during playback when `true`.
     pub lock_x: bool,
-    /// แช่แข็งพิกัดแนวตั้ง Y ในขณะที่ระบบแอนิเมชันทำงาน (ห้ามขยับตัวตามท่าท่าง)
+    /// Locks the entity's Y position during playback when `true`.
     pub lock_y: bool,
-    /// ค้างท่าทางนั้นไว้หลังจากแอนิเมชันเล่นจบลงแล้ว (หากเป็น false จะเด้งกลับท่ายืนปกติ)
+    /// Holds the final frame when finished instead of resetting to idle.
     pub freeze: bool,
-    /// เวลาที่ใช้ในการเล่นแอนิเมชันหน่วยเป็นมิลลิวินาที (ถ้าเป็น 0 หมายถึงปล่อยให้เล่นจนจบเองหรือจบตามลูป)
+    /// Playback duration in milliseconds (`0` plays indefinitely or until completion).
     pub time: i32,
-    /// ชุดไลบรารีแอนิเมชันของ San Andreas (เช่น "PED", "`ON_LOOKERS`")
+    /// San Andreas animation library name (e.g. `"PED"`, `"ON_LOOKERS"`).
     lib: String,
-    /// รหัสชื่อของท่าทาง (เช่น "`WALK_drunk`", "`wave_loop`")
+    /// Animation name within the library (e.g. `"WALK_drunk"`, `"wave_loop"`).
     name: String,
 }
 

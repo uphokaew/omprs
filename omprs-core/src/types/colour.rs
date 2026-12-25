@@ -1,12 +1,12 @@
-//! ระบบจัดการและแปลงรหัสค่าสี (Colour Management)
+//! RGBA/ARGB colour representation and conversion helpers.
 //!
-//! โมดูลนี้ช่วยจัดการระบบสี RGB/RGBA/ARGB ที่มีการใช้งานสลับกันระหว่าง
-//! ตัวเกม San Andreas (ARGB สำหรับยานพาหนะ) กับ SA-MP (RGBA สำหรับข้อความ/แชท)
+//! Bridges the two byte orders used across San Andreas and SA-MP/open.mp:
+//! `ARGB` for vehicle paints/attachments and `RGBA` for chat/UI elements.
 
 use std::fmt::Debug;
 
-/// โครงสร้างจัดเก็บค่าสีในรูปแบบ RGBA ดิบ
-/// (Red, Green, Blue, Alpha) แบบ Byte
+/// Raw RGBA byte layout (red, green, blue, alpha).
+///
 #[repr(C)]
 #[derive(Default, Copy, Clone, Debug, PartialEq)]
 struct Rgba {
@@ -16,8 +16,8 @@ struct Rgba {
     a: u8,
 }
 
-/// หน่วยเก็บความจำสีแบบ Union เพื่อประหยัดพื้นที่จัดเก็บและลด Overhead
-/// ในการส่งข้อมูลข้ามภาษา
+/// Compact C-ABI union storing colour either as a packed `u32` or byte struct.
+///
 #[repr(C)]
 #[derive(Copy, Clone)]
 union ColourData {
@@ -49,11 +49,21 @@ impl PartialEq for ColourData {
     }
 }
 
-/// โครงสร้างมาตรฐานสำหรับจัดการสี (Color) ใน open.mp
+/// Standard open.mp colour value supporting both RGBA and ARGB orderings.
 ///
 /// # Byte Order
-/// - `rgba()`/`from_rgba()` — byte order: `0xRRGGBBAA` (ใช้กับ chat, textdraw, marker)
-/// - `argb()`/`from_argb()` — byte order: `0xAARRGGBB` (ใช้กับ vehicle paint, attachment)
+/// - `rgba()` / `from_rgba()` — `0xRRGGBBAA` (chat, textdraw, markers).
+/// - `argb()` / `from_argb()` — `0xAARRGGBB` (vehicle paint, attachments).
+///
+/// # Examples
+///
+/// ```
+/// use omprs_core::types::colour::Colour;
+///
+/// let red = Colour::from_rgba(0xFF0000FF);
+/// assert_eq!(red.rgba(), 0xFF0000FF);
+/// assert_eq!(red.argb(), 0xFFFF0000);
+/// ```
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 pub struct Colour {
@@ -109,7 +119,7 @@ impl Colour {
         }
     }
 
-    /// สร้างสีจากค่า RGB โดยเติมค่า alpha เป็น 255 (ปิดแสงสนิท 100%)
+    /// Creates an opaque colour from RGB components (`alpha = 255`).
     #[must_use]
     pub fn from_rgb(r: u8, g: u8, b: u8) -> Colour {
         Colour {
@@ -119,7 +129,7 @@ impl Colour {
         }
     }
 
-    /// สร้างสีจากค่า RGBA (r, g, b, a) แยกกัน
+    /// Creates a colour from individual `(r, g, b, a)` components.
     #[must_use]
     pub fn from_rgba_components(r: u8, g: u8, b: u8, a: u8) -> Colour {
         Colour {

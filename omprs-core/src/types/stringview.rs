@@ -1,9 +1,9 @@
-//! ออบเจกต์หน้าต่างอ่านข้อมูลและตัวต้านทานการข้ามพื้นที่หน่วยความจำ
+//! C-ABI string view/buffer wrappers and Windows-874 encoding helpers.
 //!
-//! ชิ้นส่วนสำคัญในการทำ FFI (Foreign Function Interface) กับ C++ ป้องกัน
-//! Dangling Pointers และเพิ่มเกราะป้องกันให้กับ String ที่ถูกส่งข้ามภาษา
-/// โครงสร้างสำหรับรับข้อมูล String จาก C++ (open.mp)
-/// โดยประกอบด้วยขนาดความยาว (`size`) และ raw pointer ไปยังข้อมูลนั้น (`data`)
+//! Guards against null pointers and out-of-bounds reads when exchanging
+//! strings with open.mp C++ APIs.
+/// Non-owning string view passed to or received from open.mp.
+/// Stores a byte length (`size`) and raw pointer (`data`).
 
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
@@ -27,10 +27,10 @@ impl StringView {
         }
     }
 
-    /// ดึงข้อมูล String ออกมาจาก Raw Pointer อย่างปลอดภัย (Safe Data Extraction)
-    /// มีการตรวจสอบ Pointer ว่าเป็น Null หรือไม่ และใช้ความยาว (`size`) ในการสร้าง Slice
-    /// เพื่อหลีกเลี่ยงข้อผิดพลาดแบบ Out-Of-Bounds Read พร้อมกับป้องกันโปรแกรมเด้งเมื่อเจอตัวอักษรที่ไม่ใช่ UTF-8 (ด้วย `from_utf8_lossy`)
-    /// แยกวิเคราะห์ข้อมูล Byte กลับเป็น UTF-8 (ซัพพอร์ตภาษาไทย Windows-874)
+    /// Decodes the referenced bytes into an owned Rust `String`.
+    /// Checks for null pointers and slices strictly within `size` bytes to avoid
+    /// out-of-bounds reads; decodes non-ASCII bytes as Windows-874 (Thai).
+    ///
     #[must_use]
     pub fn get_data(&self) -> String {
         if self.data.is_null() || self.size == 0 {
@@ -42,7 +42,7 @@ impl StringView {
         cow.into_owned()
     }
 
-    /// ดึงข้อมูล String ในรูปแบบ Cow<'_, str> เพื่อป้องกันการ Allocate ใน Heap หากข้อมูลเป็น ASCII ปกติ
+    /// Decodes the referenced bytes into a `Cow<'_, str>`, avoiding allocation for ASCII.
     #[must_use]
     pub fn to_cow(&self) -> std::borrow::Cow<'_, str> {
         if self.data.is_null() || self.size == 0 {
@@ -55,8 +55,15 @@ impl StringView {
     }
 }
 
-/// เปลี่ยนฟอร์แมต UTF-8 ใน Rust ให้เป็น Byte Array แบบ Windows-874 พร้อมหาง NUL เพื่อส่งให้ C++
-/// หากพบ interior NUL byte จะ log คำเตือนและลบ NUL byte ออกแทนการทิ้งข้อความทั้งหมด
+/// Encodes a Rust `&str` as a NUL-terminated Windows-874 `CString`.
+/// Logs a warning and strips interior NUL bytes instead of dropping the string.
+///
+/// # Examples
+///
+/// ```
+/// let c = omprs_core::types::stringview::encode_to_cstring("hello\0world");
+/// assert_eq!(c.to_bytes(), b"helloworld");
+/// ```
 #[must_use]
 pub fn encode_to_cstring(text: &str) -> std::ffi::CString {
     let (cow, _encoding_used, _had_errors) = encoding_rs::WINDOWS_874.encode(text);
@@ -75,8 +82,8 @@ pub fn encode_to_cstring(text: &str) -> std::ffi::CString {
     }
 }
 
-/// คำเตือน: `StringView` ไม่มี lifetime parameter จึงต้องแน่ใจว่า `&str` ต้นทาง
-/// มีอายุยาวกว่าการใช้งาน `StringView` นี้ เพื่อป้องกัน dangling pointer
+/// Warning: `StringView` carries no lifetime parameter; callers must ensure
+/// the source `&str` outlives the returned `StringView`.
 impl From<&str> for StringView {
     fn from(value: &str) -> Self {
         StringView {
@@ -86,7 +93,7 @@ impl From<&str> for StringView {
     }
 }
 
-/// โครงสร้างสำหรับส่ง Buffer ให้ C++ เขียนข้อมูลกลับมา (open.mp CAPIStringBuffer)
+/// Output string buffer matching open.mp's `CAPIStringBuffer`.
 #[derive(Copy, Clone, Debug)]
 #[repr(C)]
 pub struct StringBuffer {
@@ -96,8 +103,8 @@ pub struct StringBuffer {
 }
 
 impl StringBuffer {
-    /// ดึงข้อมูล String ออกมาจาก Raw Pointer อย่างปลอดภัย (Safe Data Extraction)
-    /// แยกวิเคราะห์ข้อมูล Byte กลับเป็น UTF-8 (ซัพพอร์ตภาษาไทย Windows-874)
+    /// Decodes the referenced bytes into an owned Rust `String`.
+    ///
     #[must_use]
     pub fn get_data(&self) -> String {
         if self.data.is_null() || self.len == 0 {

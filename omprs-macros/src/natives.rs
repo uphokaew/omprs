@@ -1,3 +1,12 @@
+//! Implementation of the `native!` procedural macro.
+//!
+//! Generates:
+//! 1. A hidden `pub(crate) static OMPRS_<name>: AtomicUsize` slot populated at runtime by
+//!    `load_function!` in `omprs-core` (`Ordering::Release`).
+//! 2. A public Rust wrapper function `pub fn <name>(...)` that loads the pointer with
+//!    `Ordering::Acquire`, guards against unloaded (`0`) addresses, converts Rust parameters
+//!    to open.mp C-API types, and marshals output strings and opaque entity handles back.
+
 use proc_macro::TokenStream;
 use quote::{ToTokens, quote};
 use syn::{
@@ -6,27 +15,32 @@ use syn::{
     parse_macro_input, token,
 };
 
-/// โครงสร้างสำหรับเก็บข้อมูลของเนทีฟฟังก์ชัน (Native Function) ที่จะถูกสร้างขึ้นผ่านมาโคร
-/// ประกอบไปด้วย ชื่อฟังก์ชัน (`name`), รายการพารามิเตอร์ (`params`), และชนิดข้อมูลคืนค่า (`return_type`)
+/// Parsed specification of an open.mp C-API native function.
 #[derive(Clone)]
 pub(crate) struct CreateNative {
+    /// Function identifier matching the exported open.mp C-API symbol name.
     pub(crate) name: Ident,
+    /// Ordered list of Rust-side parameters (including any `*_len` sizing helpers).
     pub(crate) params: Vec<NativeParam>,
+    /// Optional return type paired with an `is_struct` flag (`true` for `-> struct Type`).
     pub(crate) return_type: Option<(Type, bool)>,
 }
 
-/// โครงสร้างย่อยสำหรับอธิบายพารามิเตอร์แต่ละตัวของเนทีฟฟังก์ชัน
-/// พร้อมระบุธง (flags) เพื่อใช้เป็นคุณลักษณะ เช่น การแก้ไขค่าด้วย reference (`is_mut`) หรือเป็น object จำเพาะ (`is_struct`)
+/// Parsed metadata for a single parameter in a `native!` declaration.
 #[derive(Clone)]
 pub(crate) struct NativeParam {
+    /// Parameter identifier.
     pub(crate) name: Ident,
+    /// Type identifier (e.g. `i32`, `str`, `Player`).
     pub(crate) ty: Ident,
+    /// `true` when prefixed with `mut` (passed as `&mut` on Rust side, `*mut` or buffer in C-API).
     pub(crate) is_mut: bool,
+    /// `true` when prefixed with `struct` (opaque open.mp handle passed via `.get_handle()`).
     pub(crate) is_struct: bool,
 }
 
-/// ติดตั้งกลไกการกระจาย (Parse) ให้กับ `CreateNative`
-/// เพื่อแปลงกระแส `TokenStream` ดิบๆ ให้ออกมาเป็นโครงสร้างข้อมูลที่มีแบบแผน ชัดเจน ต่อการนำไปใช้งานต่อ
+/// Parses a `native!` declaration of the form:
+/// `<name>(, <param>: [mut] [struct] <Type>)*(, -> [struct] <ReturnType>)?`.
 impl Parse for CreateNative {
     fn parse(input: ParseStream) -> Result<Self, syn::Error> {
         let name: Ident = input.parse()?;
@@ -73,29 +87,37 @@ impl Parse for CreateNative {
         })
     }
 }
-/// จุดเริ่มต้นของมาโคร `native!` (โค้ดฝั่ง User จะเห็นเป็นคำสั่ง `native!`)
+
+/// Entry point for the `native!` procedural macro.
 ///
-/// **หน้าที่หลัก:**
-/// สร้างฟังก์ชันห่อหุ้ม (Rust Wrapper) ที่เรียกใช้งาน FFI Pointer ให้ปลอดภัยและพิมพ์ง่ายขึ้น
-///
-/// **ความสัมพันธ์กับมาโครอื่น:**
-/// - มาโครนี้ต้องทำงานร่วมกันกับ `load_function!` ที่อยู่ในฝั่ง `omprs-core` เสมอ
-/// - ลำดับการทำงานคือ:
-///   1. ผู้ใช้รันเซิร์ฟเวอร์ `load_function!(GivePlayerWeapon)` ภายใต้สโคปตอนเริ่มระบบ เพื่อดึง Pointer ของคำสั่งนี้มาจาก C++
-///   2. มาโคร `native!` ตัวนี้จะสร้างฟังก์ชัน Rust ชื่อ `GivePlayerWeapon` ขึ้นมาครอบ Pointer นั้นอีกที
-///   3. เมื่อผู้พัฒนาเรียกใช้ `GivePlayerWeapon(player, weapon, ammo)` มันจะมุดไปรันที่ Pointer นั้นอย่างปลอดภัย
-///
-/// **คำเตือนลดความสับสน:**
-/// ฟังก์ชันนี้ **ไม่ได้มีไว้ใช้สร้าง Event/Callback** (หากต้องการให้เซิร์ฟเวอร์ตอบกลับเมื่อเกิดเหตุการณ์ ต้องใช้ `add_handler!` แทน)
+/// Parses the input token stream into [`CreateNative`] and delegates code generation to
+/// [`generate_native_wrapper`].
 pub fn create_native(input: TokenStream) -> TokenStream {
     let native = parse_macro_input!(input as CreateNative);
     let generated = generate_native_wrapper(&native);
     generated.into()
 }
 
-/// ฟังก์ชันบริหารจัดการการสร้าง Rust Wrapper โค้ด
-/// เป็นแกนหลักที่ทำหน้าที่เทียบชนิดข้อมูล (Type mapping) จาก Rust ให้รองรับกับ C
-/// รวมทั้งเตรียมตัวแปรสำหรับการเปลี่ยนแปลงข้อมูลใน String/StringView
+/// Generates both the backing `AtomicUsize` symbol slot and the public Rust wrapper function.
+///
+/// # C-API ABI Mapping Rules
+///
+/// - **Parameters ending in `_len`**: kept in the Rust signature solely to size the matching
+///   `mut str` buffer (`<param>_len`), and intentionally omitted from the C-API signature.
+/// - **`mut str`**: allocates a `SmallVec<[c_char; 1024]>` sized `checked_add(1)` for the NUL
+///   terminator, then passes either:
+///   - `*mut StringBuffer` for the five C-API functions expecting a capacity-tagged buffer:
+///     `Player_GetNetworkStats`, `Player_NetStatsGetIpPort`, `Player_GetIp`,
+///     `Core_NetworkStats`, and `Config_GetAsString`.
+///   - `*mut StringView` for all other `mut str` parameters.
+///
+///   After the C-API call returns, the decoded string is written back into `*<param>`.
+/// - **`mut <T>`**: exposed as `&mut T` in Rust and forwarded as `*mut T` to C.
+/// - **`struct <T>`**: exposed as `&T` in Rust and forwarded via `param.get_handle()` as
+///   `*const c_void`.
+/// - **`str`**: exposed as `&str` in Rust and encoded to a NUL-terminated C string via
+///   `types::stringview::encode_to_cstring`.
+/// - **Primitive / scalar `<T>`**: passed through by value unchanged.
 pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::TokenStream {
     let name = &native.name;
     let orig_name = Ident::new(&format!("OMPRS_{name}"), name.span());
@@ -109,6 +131,7 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
     for param in &native.params {
         let p_name = &param.name;
         let p_type = &param.ty;
+        // Sizing helpers only feed the Rust-side buffer allocation for `mut str` outputs.
         if p_name.to_string().ends_with("_len") {
             param_list.push(quote!(# p_name : # p_type,));
             continue;
@@ -120,6 +143,8 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
                 let addr_len = Ident::new(&format!("{p_name}_len"), p_name.span());
                 let addr_buf = Ident::new(&format!("{p_name}_buf"), p_name.span());
 
+                // These open.mp C-API functions require a `StringBuffer` (with `capacity`/`len`)
+                // instead of a plain `StringView` output parameter.
                 let name_str = name.to_string();
                 let use_string_buffer = name_str == "Player_GetNetworkStats"
                     || name_str == "Player_NetStatsGetIpPort"
@@ -199,9 +224,11 @@ pub(crate) fn generate_native_wrapper(native: &CreateNative) -> proc_macro2::Tok
     quote!(# decl_address_var # user_func)
 }
 
-/// ฟังก์ชันตัวช่วยสำหรับสร้างตัวแปร static `AtomicUsize` ที่เก็บ function pointer
-/// ของ C-FFI เป็น raw address — ปลอดภัยจาก data race เพราะใช้ atomic store/load
-/// แทน `static mut` ที่เป็น UB หาก read ข้าม thread
+/// Emits the hidden `pub(crate) static AtomicUsize` storing the resolved C-API address.
+///
+/// Using `AtomicUsize` (paired with `Ordering::Release` in `load_function!` and
+/// `Ordering::Acquire` in [`build_user_function`]) avoids `static mut` data races.
+/// A value of `0` means the symbol has not been loaded (or is optional/absent on the server).
 fn build_address_variable(
     orig_name: &Ident,
     _orig_param_list: &[proc_macro2::TokenStream],
@@ -214,9 +241,15 @@ fn build_address_variable(
     )
 }
 
-/// ฟังก์ชันตัวช่วยสำหรับสร้างตัวบอดี้โค้ดในฟังก์ชันที่ถูกครอบ (User-Facing)
-/// จะจัดการระบบป้องกันความปลอดภัยก่อนการใช้งาน Pointer ทุกรูปแบบ (Safety Checks),
-/// การส่งคืนค่าเมื่อ Pointer เกิดข้อผิดพลาด (Fallback return), และการแปลงชนิดข้อมูลผลรับ
+/// Emits the public Rust wrapper function that checks the symbol slot and dispatches via C ABI.
+///
+/// When the loaded function address is `0`:
+/// - `-> struct T` returns `None`.
+/// - `-> T` returns `Default::default()`.
+/// - void returns `()` immediately.
+///
+/// For per-player entity return types (`PlayerObject`, `PlayerTextDraw`, `PlayerTextLabel`),
+/// the constructor receives `*player` so the returned wrapper remains bound to its owning player.
 fn build_user_function(
     name: &Ident,
     orig_name: &Ident,
@@ -265,6 +298,7 @@ fn build_user_function(
     if let Some((r_type, is_struct)) = return_type {
         if *is_struct {
             let r_str = r_type.to_token_stream().to_string();
+            // Per-player handles require the owning `player` parameter at construction time.
             let return_expr = if r_str == "PlayerObject"
                 || r_str == "PlayerTextDraw"
                 || r_str == "PlayerTextLabel"
@@ -322,7 +356,7 @@ mod tests {
     }
 
     #[test]
-    fn generate_native_wrapper_emits_atomic_and_buffer_guard() {
+    fn generate_native_wrapper_emits_string_buffer_for_allowlisted_capi() {
         let parsed: CreateNative = syn::parse_str(
             "Config_GetAsString, cvar: str, output: mut str, output_len: usize, -> i32",
         )
@@ -330,7 +364,59 @@ mod tests {
         let output = generate_native_wrapper(&parsed).to_string();
         assert!(output.contains("OMPRS_Config_GetAsString"));
         assert!(output.contains("pub fn Config_GetAsString"));
+        assert!(output.contains("StringBuffer"));
         assert!(output.contains("checked_add"));
         assert!(output.contains("try_from"));
+        assert!(output.contains("encode_to_cstring"));
+        assert!(!output.contains("output_len : *"));
+    }
+
+    #[test]
+    fn generate_native_wrapper_emits_string_view_for_standard_mut_str() {
+        let parsed: CreateNative = syn::parse_str(
+            "Player_GetName, player: struct Player, name: mut str, name_len: usize, -> i32",
+        )
+        .expect("should parse Player_GetName");
+        let output = generate_native_wrapper(&parsed).to_string();
+        assert!(output.contains("StringView :: new"));
+        assert!(!output.contains("StringBuffer"));
+        assert!(output.contains("player . get_handle ()"));
+        assert!(output.contains("Default :: default ()"));
+        assert!(output.contains("Ordering :: Acquire"));
+    }
+
+    #[test]
+    fn generate_native_wrapper_binds_owner_for_player_scoped_struct_returns() {
+        let parsed: CreateNative =
+            syn::parse_str("PlayerTextDraw_Create, player: struct Player, -> struct PlayerTextDraw")
+                .expect("should parse PlayerTextDraw_Create");
+        let output = generate_native_wrapper(&parsed).to_string();
+        assert!(output.contains("PlayerTextDraw :: new (ret_val , * player)"));
+        assert!(output.contains("if __addr == 0 { return None ; }"));
+        assert!(output.contains("if ret_val . is_null () { None }"));
+    }
+
+    #[test]
+    fn generate_native_wrapper_omits_owner_for_global_struct_returns() {
+        let parsed: CreateNative =
+            syn::parse_str("Vehicle_FromID, id: i32, -> struct Vehicle")
+                .expect("should parse Vehicle_FromID");
+        let output = generate_native_wrapper(&parsed).to_string();
+        assert!(output.contains("Vehicle :: new (ret_val)"));
+        assert!(!output.contains("* player"));
+    }
+
+    #[test]
+    fn generate_native_wrapper_void_returns_early_when_unloaded() {
+        let parsed: CreateNative = syn::parse_str("Core_Stop").expect("should parse Core_Stop");
+        let output = generate_native_wrapper(&parsed).to_string();
+        assert!(output.contains("if __addr == 0 { return ; }"));
+        assert!(output.contains("pub fn Core_Stop ()"));
+    }
+
+    #[test]
+    fn create_native_rejects_missing_colon() {
+        let err = syn::parse_str::<CreateNative>("Player_GetName, player struct Player");
+        assert!(err.is_err());
     }
 }

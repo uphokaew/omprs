@@ -1,3 +1,8 @@
+//! Raw open.mp Vehicle C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `vehicles` module.
+
 use super::Vehicle;
 use crate::players::Player;
 use omprs_macros::native;

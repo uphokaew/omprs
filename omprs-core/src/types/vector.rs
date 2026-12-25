@@ -1,13 +1,13 @@
-//! ระบบโครงสร้างพิกัดเวกเตอร์คณิตศาสตร์ (Math Vectors)
+//! C-ABI 2D, 3D, and 4D math vector types.
 //!
-//! โมดูลครอบจักรวาลสำหรับการทำ 2D, 3D, 4D Vectors รองรับ
-//! Operation ทางคณิตศาสตร์ (+, -, *, /) ในตัว ใช้สำหรับชี้เป้า, คำนวณความเร็ว
-//! และระบุตำแหน่งแกนในโลก San Andreas
+//! Implements standard arithmetic operators (`+`, `-`, `*`, `/`) for
+//! screen positions, world coordinates, velocities, and quaternions.
+//!
 
 use std::ops::{Add, Div, Mul, Sub};
 
-/// โครงสร้างสำหรับเก็บพิกัด 2 มิติ (แกน X และ Y)
-/// มักใช้งานร่วมกับฟังก์ชันที่ต้องการพิกัดบนหน้าจอหรือพิกัดบนแผนที่แบบ 2D
+/// Two-dimensional vector (`x`, `y`).
+/// Commonly used for 2D screen, UI, or map coordinates.
 ///
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 #[repr(C)]
@@ -68,8 +68,17 @@ impl Div for Vector2 {
     }
 }
 
-/// โครงสร้างสำหรับเก็บพิกัด 3 มิติ (แกน X, Y และ Z)
-/// เป็นหน่วยพิกัดมาตรฐานที่ใช้แพร่หลายที่สุดในเกมสำหรับการระบุตำแหน่งในโลกของ open.mp
+/// Three-dimensional vector (`x`, `y`, `z`).
+/// Primary coordinate type for world positions and velocities in open.mp.
+///
+/// # Examples
+///
+/// ```
+/// use omprs_core::types::vector::Vector3;
+///
+/// let v = Vector3::new(3.0, 4.0, 0.0);
+/// assert_eq!(v.length(), 5.0);
+/// ```
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 #[repr(C)]
 pub struct Vector3 {
@@ -138,8 +147,8 @@ impl Div for Vector3 {
     }
 }
 
-/// โครงสร้างสำหรับเก็บพิกัด 4 มิติ (แกน X, Y, Z และ W)
-/// มักใช้สำหรับการจัดการมุมการหมุนของวัตถุแบบ Quaternion (Rotation)
+/// Four-dimensional vector (`x`, `y`, `z`, `w`).
+/// Commonly used for quaternion rotations.
 #[derive(Copy, Clone, Debug, Default, PartialEq)]
 #[repr(C)]
 pub struct Vector4 {

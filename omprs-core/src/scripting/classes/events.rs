@@ -1,3 +1,8 @@
+//! Inbound open.mp Class event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use crate::{events::EventArgs, players::Player, runtime::each_module};
 
@@ -7,11 +12,16 @@ pub struct OnPlayerRequestClassArgs {
     class_id: *const i32,
 }
 
+/// Forwards open.mp `OnPlayerRequestClass` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerRequestClass(
     args: *const EventArgs<OnPlayerRequestClassArgs>,
 ) -> bool {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerRequestClass", true, || unsafe {
         if args.is_null() {
             return true;
         }
@@ -22,5 +32,5 @@ pub unsafe extern "C" fn OMPRS_OnPlayerRequestClass(
             ))
         })
         .unwrap_or(true)
-    }
+    })
 }

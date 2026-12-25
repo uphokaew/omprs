@@ -1,10 +1,10 @@
-//! ตัวกระจายเหตุการณ์จาก open.mp C-API เข้าสู่ Bevy ECS Observers
+//! `Events` implementation forwarding open.mp callbacks to Bevy ECS observers.
 
+use super::{EventReturn, events::*, trigger_event};
 use crate::actors::Actor;
+use crate::dialogs::DialogResponse;
 use crate::gangzones::GangZone;
 use crate::pickups::Pickup;
-use super::{EventReturn, events::*, trigger_event};
-use crate::dialogs::DialogResponse;
 use crate::events::Events;
 use crate::models::ModelDownloadType;
 use crate::npc::NPC;
@@ -18,7 +18,7 @@ use crate::vehicles::{UnoccupiedVehicleUpdate, Vehicle};
 pub struct BevyEventDispatcher;
 
 impl BevyEventDispatcher {
-    /// สร้างอินสแตนซ์ใหม่ของ BevyEventDispatcher
+    /// Creates a new `BevyEventDispatcher`.
     #[must_use]
     pub fn new() -> Self {
         BevyEventDispatcher

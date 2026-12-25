@@ -1,3 +1,8 @@
+//! Raw open.mp Player C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `players` module.
+
 use super::Player;
 use crate::{
     actors::Actor,

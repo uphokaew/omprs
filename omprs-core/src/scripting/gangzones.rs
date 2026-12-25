@@ -1,3 +1,7 @@
+//! Safe wrapper for open.mp map gang zones.
+//!
+//! Supports creation, visibility, flashing, colours, and enter/leave checks.
+
 pub mod events;
 pub mod functions;
 
@@ -11,13 +15,13 @@ pub use functions::load_functions;
 
 use std::ffi::c_void;
 
-/// โครงสร้างระบุขนาดและขอบเขตของพื้นที่ `GangZone`
+/// 2D bounding box defining a `GangZone`.
 #[repr(C)]
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
 pub struct GangZonePos {
-    /// พิกัดทิศตะวันตก (x) และทิศใต้ (y) ของ `GangZone`
+    /// Minimum corner (west `x`, south `y`).
     pub min: Vector2,
-    /// พิกัดทิศตะวันออก (x) และทิศเหนือ (y) ของ `GangZone`
+    /// Maximum corner (east `x`, north `y`).
     pub max: Vector2,
 }
 
@@ -28,7 +32,7 @@ impl GangZonePos {
     }
 }
 
-/// โครงสร้างหลักที่ชี้ไปยังออบเจกต์ `GangZone` ในระดับจัดการของ open.mp
+/// Handle to an open.mp `GangZone`.
 pub struct GangZone {
     handle: *const c_void,
 }
@@ -44,21 +48,30 @@ impl GangZone {
         Self { handle }
     }
 
-    /// สร้างพื้นที่บนเรดาร์แบบมีสี (`GangZone`)
+    /// Creates a new coloured zone on the radar/map.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let zone = GangZone::create(GangZonePos {
+    ///     min: Vector2::new(-100.0, -100.0),
+    ///     max: Vector2::new(100.0, 100.0),
+    /// });
+    /// ```
     #[must_use]
     pub fn create(pos: GangZonePos) -> Option<Self> {
         let mut _id = 0;
         functions::GangZone_Create(pos.min.x, pos.min.y, pos.max.x, pos.max.y, &mut _id)
     }
 
-    /// ลบ `GangZone` หรือทำลายพื้นที่บนเรดาร์ทิ้ง
+    /// Destroys the gang zone.
     pub fn destroy(&self) {
         self.defer_api_call(Box::new(move |gangzone| {
             functions::GangZone_Destroy(&gangzone);
         }));
     }
 
-    /// สั่งให้พื้นที่บนเรดาร์แสดงผลกับผู้เล่นที่กำหนด
+    /// Shows the gang zone to a specific player with the given colour.
     pub fn show_for_player(&self, player: &Player, colour: Colour) {
         let player_id = player.get_id();
         self.defer_api_call(Box::new(move |gangzone| {
@@ -72,14 +85,14 @@ impl GangZone {
         }));
     }
 
-    /// สั่งให้พื้นที่บนเรดาร์แสดงผลกับผู้เล่นทุกคนในแผนที่
+    /// Shows the gang zone to all players.
     pub fn show_for_all(&self, colour: Colour) {
         self.defer_api_call(Box::new(move |gangzone| {
             functions::GangZone_FlashForAll(&gangzone, colour.rgba());
         }));
     }
 
-    /// ซ่อนพื้นที่บนเรดาร์จากผู้เล่นที่กำหนด
+    /// Hides the gang zone from a specific player.
     pub fn hide_for_player(&self, player: &Player) {
         let player_id = player.get_id();
         self.defer_api_call(Box::new(move |gangzone| {
@@ -93,68 +106,68 @@ impl GangZone {
         }));
     }
 
-    /// ซ่อนพื้นที่บนเรดาร์สำหรับทุกคน
+    /// Hides the gang zone from all players.
     pub fn hide_for_all(&self) {
         self.defer_api_call(Box::new(move |gangzone| {
             functions::GangZone_HideForAll(&gangzone);
         }));
     }
 
-    /// ทำพื้นที่บนเรดาร์ให้กะพริบสำหรับผู้เล่นที่กำหนดด้วยสีที่ต้องการ
+    /// Starts flashing the gang zone for a specific player.
     #[must_use]
     pub fn flash_for_player(&self, player: &Player, colour: Colour) -> bool {
         functions::GangZone_FlashForPlayer(player, self, colour.rgba())
     }
 
-    /// ทำพื้นที่บนเรดาร์ให้กะพริบสำหรับทุกคนพร้อมกัน
+    /// Starts flashing the gang zone for all players.
     #[must_use]
     pub fn flash_for_all(&self, colour: Colour) -> bool {
         functions::GangZone_FlashForAll(self, colour.rgba())
     }
 
-    /// หยุดการกะพริบพื้นที่เรดาร์ของผู้เล่นเป้าหมาย
+    /// Stops flashing the gang zone for a specific player.
     #[must_use]
     pub fn stop_flash_for_player(&self, player: &Player) -> bool {
         functions::GangZone_StopFlashForPlayer(player, self)
     }
 
-    /// หยุดการกะพริบพื้นที่บนเรดาร์สำหรับผู้เล่นทั้งหมด
+    /// Stops flashing the gang zone for all players.
     #[must_use]
     pub fn stop_flash_for_all(&self) -> bool {
         functions::GangZone_StopFlashForAll(self)
     }
 
-    /// ตรวจสอบว่าผู้เล่นเป้าหมายกำลังยืนอยู่ในพื้นที่เรดาร์หรือไม่
+    /// Returns `true` if `player` is currently inside this zone.
     #[must_use]
     pub fn is_player_in_gang_zone(&self, player: &Player) -> bool {
         functions::GangZone_IsPlayerIn(player, self)
     }
 
-    /// ตรวจสอบการมองเห็นพื้นที่นี้บนแผนที่ของผู้เล่นเป้าหมาย
+    /// Returns `true` if this zone is visible to `player`.
     #[must_use]
     pub fn is_visible_for_player(&self, player: &Player) -> bool {
         functions::GangZone_IsVisibleForPlayer(player, self)
     }
 
-    /// ดึงรหัสสีของแผนที่พื้นที่เรดาร์นี้สำหรับผู้เล่น
+    /// Returns the zone's display colour for `player`.
     #[must_use]
     pub fn get_color_for_player(&self, player: &Player) -> i32 {
         functions::GangZone_GetColorForPlayer(player, self)
     }
 
-    /// รหัสสีการกะพริบในพื้นที่เรดาร์สำหรับผู้เล่น
+    /// Returns the zone's flashing colour for `player`.
     #[must_use]
     pub fn get_flash_color_for_player(&self, player: &Player) -> i32 {
         functions::GangZone_GetFlashColorForPlayer(player, self)
     }
 
-    /// ตรวจวัดสถานะว่าแผนที่กำลังกะพริบอยู่หรือไม่
+    /// Returns `true` if this zone is flashing for `player`.
     #[must_use]
     pub fn is_flashing_for_player(&self, player: &Player) -> bool {
         functions::GangZone_IsFlashingForPlayer(player, self)
     }
 
-    /// ขอรับพิกัดสี่ตำแหน่งของพื้นที่เรดาร์
+    /// Returns the zone's bounding coordinates.
     #[must_use]
     pub fn get_pos(&self) -> GangZonePos {
         let mut pos = GangZonePos::default();
@@ -168,19 +181,19 @@ impl GangZone {
         pos
     }
 
-    /// สั่งเปิดใช้ระบบแจ้งเตือน (Callback) เมื่อผู้เล่นเข้าออกโซนนี้
+    /// Enables or disables enter/leave callbacks for this zone.
     #[must_use]
     pub fn use_check(&self, enable: bool) -> bool {
         functions::GangZone_UseCheck(self, enable)
     }
 
-    /// คืนค่าตัวเลขไอดีของโซน
+    /// Returns the zone's numeric ID.
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::GangZone_GetID(self)
     }
 
-    /// ดึงโครงสร้าง `GangZone` จากตัวเลขไอดี
+    /// Looks up a `GangZone` handle by numeric ID.
     #[must_use]
     pub fn from_id(gangzoneid: i32) -> Option<GangZone> {
         functions::GangZone_FromID(gangzoneid)

@@ -1,3 +1,5 @@
+//! Safe wrapper for open.mp vehicles.
+
 pub mod events;
 pub mod functions;
 
@@ -26,7 +28,13 @@ impl Vehicle {
         Self { handle }
     }
 
-    /// สร้างยานพาหนะ (Vehicle) ขึ้นมาในโลกเกม
+    /// Spawns a new vehicle in the world.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let veh = Vehicle::create(411, Vector3::new(0.0, 0.0, 3.0), 0.0, 3, 3, -1, false);
+    /// ```
     #[must_use]
     pub fn create(
         model_id: i32,
@@ -52,26 +60,26 @@ impl Vehicle {
         )
     }
 
-    /// ตรวจสอบจำนวนที่นั่งสูงสุดของยานพาหนะรุ่นนั้น
+    /// Returns the maximum seat count for the given vehicle model.
     #[must_use]
     pub fn get_seats(model_id: i32) -> i32 {
         functions::Vehicle_GetMaxPassengerSeats(model_id)
     }
 
-    /// ทำลายและลบยานพาหนะคันนี้ทิ้ง
+    /// Destroys this vehicle.
     pub fn destroy(&self) {
         self.defer_api_call(Box::new(|vehicle| {
             functions::Vehicle_Destroy(&vehicle);
         }));
     }
 
-    /// ตรวจสอบว่ายานพาหนะคันนี้ถูกโหลดขึ้นมาบนหน้าจอของผู้เล่นเป้าหมายหรือยัง
+    /// Returns `true` if this vehicle is streamed in for `player`.
     #[must_use]
     pub fn is_streamed_in(&self, player: &Player) -> bool {
         functions::Vehicle_IsStreamedIn(self, player)
     }
 
-    /// ค้นหาพิกัดโลกของรถคันนี้
+    /// Returns the vehicle's current world position.
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
         let mut pos = Vector3::default();
@@ -79,20 +87,20 @@ impl Vehicle {
         pos
     }
 
-    /// กำหนดตำแหน่งพิกัดใหม่ให้รถคันนี้
+    /// Sets the vehicle's world position.
     pub fn set_pos(&self, pos: Vector3) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_SetPos(&vehicle, pos.x, pos.y, pos.z);
         }));
     }
 
-    /// ดึงองศาการหันหน้าของรถบนแกน Z (Yaw)
+    /// Returns the vehicle's facing angle (yaw) in degrees.
     #[must_use]
     pub fn get_z_angle(&self) -> f32 {
         functions::Vehicle_GetZAngle(self)
     }
 
-    /// ดึงค่าการหมุนของรถบนทุกแกน (Quaternion)
+    /// Returns the vehicle's rotation quaternion.
     #[must_use]
     pub fn get_rotation_quat(&self) -> Vector4 {
         let mut rotation = Vector4::default();
@@ -106,19 +114,19 @@ impl Vehicle {
         rotation
     }
 
-    /// ใช้คำนวณระยะห่างระหว่างรถคันนี้กับพิกัดที่ระบุ
+    /// Returns the distance from this vehicle to the given coordinates.
     #[must_use]
     pub fn get_distance_from_point(&self, pos: Vector3) -> f32 {
         functions::Vehicle_GetDistanceFromPoint(self, pos.x, pos.y, pos.z)
     }
 
-    /// ตั้งค่ามุมหันหน้า (Z Angle) ให้กับรถคันนี้
+    /// Sets the vehicle's facing angle (yaw) in degrees.
     #[must_use]
     pub fn set_z_angle(&self, angle: f32) -> bool {
         functions::Vehicle_SetZAngle(self, angle)
     }
 
-    /// ตั้งค่าสถานะประตูหรือจุดประสงค์ (Objective) ให้ปรากฏพิเศษเฉพาะผู้เล่นเป้าหมาย
+    /// Sets door lock and objective flags visible to `player`.
     #[must_use]
     pub fn set_params_for_player(&self, player: &Player, params: VehicleParams) -> bool {
         functions::Vehicle_SetParamsForPlayer(
@@ -164,14 +172,14 @@ impl Vehicle {
         params
     }
 
-    /// สั่งรถคันนี้หลุดตายและกลับไปเกิดใหม่ ณ จุดตั้งต้น
+    /// Respawns this vehicle at its spawn point.
     pub fn set_to_respawn(&self) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_SetToRespawn(&vehicle);
         }));
     }
 
-    /// โอนย้ายรถเข้าสู่โลกภายในอาคาร (Interior)
+    /// Links this vehicle to an interior ID.
     pub fn link_to_interior(&self, interior_id: i32) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_LinkToInterior(&vehicle, interior_id);
@@ -179,91 +187,91 @@ impl Vehicle {
     }
 
     #[must_use]
-    /// ติดตั้งชิ้นส่วนแต่งรถ (Component/Mod) ให้กับรถคันนี้
+    /// Adds a tuning component/mod to this vehicle.
     pub fn add_component(&self, component_id: i32) -> bool {
         functions::Vehicle_AddComponent(self, component_id)
     }
 
-    /// ถอดชิ้นส่วนแต่งรถออก
+    /// Removes a tuning component/mod from this vehicle.
     #[must_use]
     pub fn remove_component(&self, component_id: i32) -> bool {
         functions::Vehicle_RemoveComponent(self, component_id)
     }
 
-    /// เปลี่ยนสีหลักและสีรองของยานพาหนะ
+    /// Changes the vehicle's primary and secondary colours.
     #[must_use]
     pub fn change_color(&self, colour1: i32, colour2: i32) -> bool {
         functions::Vehicle_ChangeColor(self, colour1, colour2)
     }
 
-    /// เปลี่ยนลายสติ๊กเกอร์ (Paintjob) ของรถ
+    /// Changes the vehicle's paintjob.
     #[must_use]
     pub fn change_paintjob(&self, paintjob_id: i32) -> bool {
         functions::Vehicle_ChangePaintjob(self, paintjob_id)
     }
 
-    /// ตั้งค่าเลือด (สภาพเครื่องยนต์) ของรถ (เต็ม 1000.0, ควันขึ้น 250.0)
+    /// Sets the vehicle's health (full `1000.0`, smoking `250.0`).
     pub fn set_health(&self, health: f32) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_SetHealth(&vehicle, health);
         }));
     }
 
-    /// ดึงสถานะเลือดของรถคันปัจจุบัน
+    /// Returns the vehicle's current health.
     #[must_use]
     pub fn get_health(&self) -> f32 {
         functions::Vehicle_GetHealth(self)
     }
 
-    /// เอายานพาหนะนี้ไปผูกติดกับรถอีกคันในฐานะพ่วง (Trailer)
+    /// Attaches a trailer to this vehicle.
     #[must_use]
     pub fn attach_trailer(&self, trailer: &Vehicle) -> bool {
         functions::Vehicle_AttachTrailer(self, trailer)
     }
 
-    /// ปลดพ่วงที่กำลังเชื่อมต่อหรือลากรถคันนี้อยู่ออก
+    /// Detaches any trailer currently attached to this vehicle.
     #[must_use]
     pub fn detach_trailer(&self) -> bool {
         functions::Vehicle_DetachTrailer(self)
     }
 
-    /// ตรวจสอบว่ารถคันนี้มีพ่วงพ่วงท้ายอยู่หรือไม่
+    /// Returns `true` if a trailer is attached to this vehicle.
     #[must_use]
     pub fn is_trailer_attached(&self) -> bool {
         functions::Vehicle_IsTrailerAttached(self)
     }
 
-    /// ดึงไอดีของส่วนพ่วงที่ต่ออยู่กับรถคันนี้
+    /// Returns the attached trailer handle, if any.
     #[must_use]
     pub fn get_trailer(&self) -> Option<Vehicle> {
         functions::Vehicle_GetTrailer(self)
     }
 
-    /// เปลี่ยนป้ายทะเบียนรถคันนี้ (ต้องรีสปอว์นเพื่อให้เห็นผล)
+    /// Sets the licence plate text (takes effect after respawn).
     #[must_use]
     pub fn set_number_plate(&self, number_plate: &str) -> bool {
         functions::Vehicle_SetNumberPlate(self, number_plate)
     }
 
-    /// ดึงหมายเลขโมเดล 3 มิติของยานพาหนะ
+    /// Returns the vehicle's 3D model ID.
     #[must_use]
     pub fn get_model(&self) -> i32 {
         functions::Vehicle_GetModel(self)
     }
 
-    /// ตรวจสอบประเภทช่องสล็อตไอเท็มแต่งรถ (Mod Component Slot) ของรถคันนี้
+    /// Returns the component ID installed in the given slot.
     #[must_use]
     pub fn get_component_in_slot(&self, slot: i32) -> i32 {
         functions::Vehicle_GetComponentInSlot(self, slot)
     }
 
-    /// ค้นหาประเภทของชิ้นส่วนแต่งรถจากไอดี
+    /// Returns the slot category for a component ID.
     #[must_use]
     pub fn get_component_type(component_id: i32) -> i32 {
         functions::Vehicle_GetComponentType(component_id)
     }
 
-    /// ตรวจสอบว่าโมเดลรถรุ่นนี้ สามารถใส่ชิ้นส่วนแต่ง (Component) เลขนี้ได้หรือไม่
+    /// Returns `true` if the component ID is compatible with the vehicle model.
     #[must_use]
     pub fn can_have_component(model_id: i32, component_id: i32) -> bool {
         functions::Vehicle_CanHaveComponent(model_id, component_id)
@@ -287,14 +295,14 @@ impl Vehicle {
         functions::Vehicle_ColorIndexToColor(colour_index, alpha)
     }
 
-    /// ซ่อมยานพาหนะให้กลับมาสมบูรณ์แบบ 100% (รวมถึงซ่อมกระจกและรอยบุบ)
+    /// Fully repairs the vehicle including visual damage and windows.
     pub fn repair(&self) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_Repair(&vehicle);
         }));
     }
 
-    /// ดึงแรงลอยตัวและความเร็วของยานพาหนะ (Velocity) บนทุกแกน
+    /// Returns the vehicle's linear velocity vector.
     #[must_use]
     pub fn get_velocity(&self) -> Vector3 {
         let mut velocity = Vector3::default();
@@ -302,20 +310,20 @@ impl Vehicle {
         velocity
     }
 
-    /// สั่งผลักดันหรือเพิ่มความเร็วเคลื่อนที่ให้รถบนแกน X, Y, Z
+    /// Sets the vehicle's linear velocity vector.
     pub fn set_velocity(&self, velocity: Vector3) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_SetVelocity(&vehicle, velocity.x, velocity.y, velocity.z);
         }));
     }
 
-    /// กำหนดค่าการหมุนเหวี่ยงและความเร็วตามมุมต่างๆ ของยานพาหนะ
+    /// Sets the vehicle's angular velocity vector.
     #[must_use]
     pub fn set_angular_velocity(&self, velocity: Vector3) -> bool {
         functions::Vehicle_SetAngularVelocity(self, velocity.x, velocity.y, velocity.z)
     }
 
-    /// ดึงสถานะความเสียหายต่างๆ เช่น ประตู กระจก ยางแตก
+    /// Returns the vehicle's visual damage bitmasks.
     #[must_use]
     pub fn get_damage_status(&self) -> VehicleDamageStatusData {
         let (mut panels, mut doors, mut lights, mut tires) = Default::default();
@@ -328,14 +336,14 @@ impl Vehicle {
         }
     }
 
-    /// ควบคุมชิ้นส่วนความเสียหายจำลอง เช่น ทำให้ยางแตก หรือกระจกแตกทันที
+    /// Updates the vehicle's visual damage bitmasks (panels, doors, lights, tyres).
     pub fn update_damage_status(&self, panels: i32, doors: i32, lights: i32, tires: i32) {
         self.defer_api_call(Box::new(move |vehicle| {
             functions::Vehicle_UpdateDamageStatus(&vehicle, panels, doors, lights, tires);
         }));
     }
 
-    /// ดึงลักษณะขนาดสัดส่วนหรือพิกัดของเบาะที่นั่งตามรุ่นยานพาหนะ
+    /// Returns model dimension/offset metadata for the given vehicle model.
     #[must_use]
     pub fn get_model_info(model: i32, infotype: i32) -> Vector3 {
         let mut pos = Vector3::default();
@@ -343,25 +351,25 @@ impl Vehicle {
         pos
     }
 
-    /// กำหนดโอนย้ายรถนี้ไปยัง Virtual World หมายเลขที่ต้องการ
+    /// Sets the vehicle's virtual world.
     #[must_use]
     pub fn set_virtual_world(&self, virtual_world: i32) -> bool {
         functions::Vehicle_SetVirtualWorld(self, virtual_world)
     }
 
-    /// ดึงหมายเลข Virtual World หน้าปัจจุบันที่รถคันนี้อาศัยอยู่
+    /// Returns the vehicle's current virtual world.
     #[must_use]
     pub fn get_virtual_world(&self) -> i32 {
         functions::Vehicle_GetVirtualWorld(self)
     }
 
-    /// ตรวจสอบสถานะการกางหรือเก็บล้อของเครื่องบิน (Landing Gear)
+    /// Returns the aircraft landing gear state.
     #[must_use]
     pub fn get_landing_gear_state(&self) -> i32 {
         functions::Vehicle_GetLandingGearState(self)
     }
 
-    /// สร้างรถแบบกึ่งถาวรที่โมเดลจะโหลดล่วงหน้า (Pre-loaded) เหมาะสำหรับเซิร์ฟเวอร์หลัก
+    /// Creates a static pre-loaded vehicle.
     #[must_use]
     pub fn create_static(
         model_id: i32,
@@ -387,13 +395,13 @@ impl Vehicle {
         )
     }
 
-    /// อนุญาตให้รถชนกันในทีมเดียวกันได้ (Friendly Fire)
+    /// Enables or disables friendly fire for this vehicle.
     #[must_use]
     pub fn enable_friendly_fire() -> bool {
         functions::Vehicle_EnableFriendlyFire()
     }
 
-    /// ดึงข้อมูลจุดตั้งต้น สี และการตั้งค่าพื้นฐานของรถตอนที่เกิดครั้งแรก
+    /// Returns the vehicle's initial spawn data.
     #[must_use]
     pub fn get_spawn_info(&self) -> VehicleSpawnData {
         let (
@@ -428,7 +436,7 @@ impl Vehicle {
         }
     }
 
-    /// ปรับแต่งตำแหน่งจุดเกิด, โมเดล, สี, ดีเลย์การเกิดใหม่, และโลกภายในอาคารสำหรับยานพาหนะคันนี้
+    /// Updates the vehicle's spawn transform, model, colours, respawn delay, and interior.
     #[must_use]
     pub fn set_spawn_info(&self, data: VehicleSpawnData) -> bool {
         functions::Vehicle_SetSpawnInfo(
@@ -445,19 +453,19 @@ impl Vehicle {
         )
     }
 
-    /// นับจำนวนรถที่เป็นโมเดล 3 มิติรุ่นเดียวกันในเซิร์ฟเวอร์
+    /// Counts active vehicles using the given model ID.
     #[must_use]
     pub fn get_model_count(model_id: i32) -> i32 {
         functions::Vehicle_GetModelCount(model_id)
     }
 
-    /// ดึงจำนวนประเภทรถ (Models) ต่างๆ ที่โหลดขึ้นมาใช้งานบนเซิร์ฟเวอร์
+    /// Returns the number of distinct vehicle models in use.
     #[must_use]
     pub fn get_models_used() -> i32 {
         functions::Vehicle_GetModelsUsed()
     }
 
-    /// ดึงหมายเลขแพ็กเกจลวดลายแต่งรถ (Paintjob) ปัจจุบัน
+    /// Returns the vehicle's current paintjob ID.
     #[must_use]
     pub fn get_paintjob(&self) -> i32 {
         functions::Vehicle_GetPaintjob(self)
@@ -471,13 +479,13 @@ impl Vehicle {
         (colour1, colour2)
     }
 
-    /// ดึงโลกภายในอาคาร (Interior) ปัจจุบันที่รถคันนี้จอดอยู่
+    /// Returns the vehicle's current interior ID.
     #[must_use]
     pub fn get_interior(&self) -> i32 {
         functions::Vehicle_GetInterior(self)
     }
 
-    /// ดึงข้อมูลป้ายทะเบียนรถปัจจุบัน
+    /// Returns the vehicle's licence plate text.
     #[must_use]
     pub fn get_number_plate(&self) -> String {
         let mut number_plate = String::new();
@@ -485,97 +493,97 @@ impl Vehicle {
         number_plate
     }
 
-    /// ตั้งเวลา (เป็นวินาที) ให้รถเกิดใหม่เองหากไม่มีใครขับ
+    /// Sets the unoccupied respawn delay in seconds.
     #[must_use]
     pub fn set_respawn_delay(&self, respawn_delay: i32) -> bool {
         functions::Vehicle_SetRespawnDelay(self, respawn_delay)
     }
 
-    /// ดูค่าเวลาดีเลย์การเกิดใหม่ของรถคันนี้
+    /// Returns the unoccupied respawn delay in seconds.
     #[must_use]
     pub fn get_respawn_delay(&self) -> i32 {
         functions::Vehicle_GetRespawnDelay(self)
     }
 
-    /// ดึงไอดีของรถบรรทุกลากจูง (Cab) หน้าเครื่องยนตร์พ่วงนี้
+    /// Returns the towing cab vehicle handle for this trailer.
     #[must_use]
     pub fn get_cab(&self) -> Option<Vehicle> {
         functions::Vehicle_GetCab(self)
     }
 
-    /// ดึงค่าเวลา (Tick) ล่าสุดที่รถถูกขับ
+    /// Returns the last tick when this vehicle was occupied.
     #[must_use]
     pub fn get_occupied_tick(&self) -> i32 {
         functions::Vehicle_GetOccupiedTick(self)
     }
 
-    /// ดึงค่าเวลา (Tick) ล่าสุดเมื่อตอนที่รถเกิดใหม่
+    /// Returns the last tick when this vehicle respawned.
     #[must_use]
     pub fn get_respawn_tick(&self) -> i32 {
         functions::Vehicle_GetRespawnTick(self)
     }
 
-    /// ตรวจสอบว่าเคยมีผู้เล่นเข้าครอบครองหรือขับขี่รถคันนี้มาก่อนหรือไม่
+    /// Returns `true` if this vehicle has been driven since spawn.
     #[must_use]
     pub fn has_been_occupied(&self) -> bool {
         functions::Vehicle_HasBeenOccupied(self)
     }
 
-    /// ตรวจสอบว่ารถคันนี้กำลังถูกเข้าขับขี่อยู่ใช่หรือไม่
+    /// Returns `true` if this vehicle is currently occupied.
     #[must_use]
     pub fn is_occupied(&self) -> bool {
         functions::Vehicle_IsOccupied(self)
     }
 
-    /// ตรวจสอบว่าเครื่องยนต์กลไกของรถคันนี้พังยับเยินแล้วหรือยัง
+    /// Returns `true` if this vehicle has been marked dead.
     #[must_use]
     pub fn is_dead(&self) -> bool {
         functions::Vehicle_IsDead(self)
     }
 
-    /// สลับเปิด-ปิดเสียงไซเรนของรถตำรวจ/พยาบาล/ดับเพลิง
+    /// Enables or disables the vehicle siren.
     #[must_use]
     pub fn toggle_siren_enabled(&self, status: bool) -> bool {
         functions::Vehicle_ToggleSirenEnabled(self, status)
     }
 
-    /// อ่านตรวจสอบว่าไซเรนของรถคันนี้เปิดดังอยู่หรือไม่
+    /// Returns `true` if the siren is currently enabled.
     #[must_use]
     pub fn is_siren_enabled(&self) -> bool {
         functions::Vehicle_IsSirenEnabled(self)
     }
 
-    /// สืบค้นออบเจกต์ผู้เล่นที่ขึ้นขับขี่รถคันนี้เป็นชื่อล่าสุด
+    /// Returns the last player who drove this vehicle.
     #[must_use]
     pub fn get_last_driver(&self) -> Option<Player> {
         functions::Vehicle_GetLastDriver(self)
     }
 
-    /// สืบค้นหาผู้เล่นที่เป็นคนควบคุมคนขับ ณ วินาทีนี้
+    /// Returns the player currently driving this vehicle.
     #[must_use]
     pub fn get_driver(&self) -> Option<Player> {
         functions::Vehicle_GetDriver(self)
     }
 
-    /// ดูสถานะไฟไซเรนของยานพาหนะเฉพาะรูปแบบ (Siren State)
+    /// Returns the raw siren state.
     #[must_use]
     pub fn get_siren_state(&self) -> i32 {
         functions::Vehicle_GetParamsSirenState(self)
     }
 
-    /// ดึงมุมทิศทางการบิดตัวของเครื่องพ่นไอพ่นของเครื่องบิน Hydra
+    /// Returns the Hydra thruster angle.
     #[must_use]
     pub fn get_hydra_reactor_angle(&self) -> u32 {
         functions::Vehicle_GetHydraReactorAngle(self)
     }
 
-    /// ดึงความเร็ววิ่งสับรางของรถไฟ
+    /// Returns the train's current speed.
     #[must_use]
     pub fn get_train_speed(&self) -> f32 {
         functions::Vehicle_GetTrainSpeed(self)
     }
 
-    /// ส่งคืนความซับซ้อนของพื้นที่ 3 มิติ (Right, Up, At) สำหรับประมวลผลมุมกล้องหรือฟิสิกส์
+    /// Returns the vehicle's 3x3 orientation basis matrix.
     #[must_use]
     pub fn get_matrix(&self) -> VehicleMatrix {
         let (mut right, mut up, mut at): (Vector3, Vector3, Vector3) = Default::default();

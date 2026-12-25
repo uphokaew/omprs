@@ -1,3 +1,8 @@
+//! Inbound open.mp Object event callbacks and C-ABI argument layouts.
+//!
+//! Each exported callback wraps its body in `crate::runtime::catch_ffi_panic`
+//! so Rust panics cannot unwind across the C-ABI boundary.
+
 #![allow(clippy::all)]
 use super::{Object, ObjectAttachmentSlotData, ObjectEditResponse, PlayerObject};
 use crate::{events::EventArgs, players::Player, runtime::each_module, types::vector::Vector3};
@@ -8,9 +13,14 @@ pub struct OnObjectMoveArgs {
     object: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnObjectMove` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnObjectMove(args: *const EventArgs<OnObjectMoveArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnObjectMove", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -18,7 +28,7 @@ pub unsafe extern "C" fn OMPRS_OnObjectMove(args: *const EventArgs<OnObjectMoveA
             script.on_object_moved(Object::new((*args).value(|a| a.object)));
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -27,9 +37,14 @@ pub struct OnPlayerObjectMoveArgs {
     object: *const *const std::ffi::c_void,
 }
 
+/// Forwards open.mp `OnPlayerObjectMove` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerObjectMove(args: *const EventArgs<OnPlayerObjectMoveArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerObjectMove", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -43,7 +58,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerObjectMove(args: *const EventArgs<OnPlaye
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -59,9 +74,14 @@ pub struct OnPlayerEditObjectArgs {
     rotation_z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerEditObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEditObject(args: *const EventArgs<OnPlayerEditObjectArgs>) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerEditObject", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -83,7 +103,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditObject(args: *const EventArgs<OnPlaye
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -104,11 +124,16 @@ pub struct OnPlayerEditAttachedObjectArgs {
     scale_z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerEditAttachedObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEditAttachedObject(
     args: *const EventArgs<OnPlayerEditAttachedObjectArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerEditAttachedObject", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -140,7 +165,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditAttachedObject(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -153,11 +178,16 @@ pub struct OnPlayerSelectObjectArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerSelectObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerSelectObject(
     args: *const EventArgs<OnPlayerSelectObjectArgs>,
 ) {
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerSelectObject", (), || unsafe {
         if args.is_null() {
             return Default::default();
         }
@@ -174,7 +204,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSelectObject(
             );
             None
         });
-    }
+    })
 }
 
 
@@ -191,12 +221,17 @@ pub struct OnPlayerEditPlayerObjectArgs {
     rotation_z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerEditPlayerObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerEditPlayerObject(
     args: *const EventArgs<OnPlayerEditPlayerObjectArgs>,
 ) {
     // SAFETY: Caller (open.mp C-API) passes valid `EventArgs` or null.
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerEditPlayerObject", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -219,7 +254,7 @@ pub unsafe extern "C" fn OMPRS_OnPlayerEditPlayerObject(
             );
             None
         });
-    }
+    })
 }
 
 #[repr(C)]
@@ -232,12 +267,17 @@ pub struct OnPlayerSelectPlayerObjectArgs {
     z: *const f32,
 }
 
+/// Forwards open.mp `OnPlayerSelectPlayerObject` events into registered modules.
+///
+/// # Safety
+/// `args` must be null or point to a valid `EventArgs` payload supplied by the open.mp
+/// C-API for the duration of this call.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn OMPRS_OnPlayerSelectPlayerObject(
     args: *const EventArgs<OnPlayerSelectPlayerObjectArgs>,
 ) {
     // SAFETY: Caller (open.mp C-API) passes valid `EventArgs` or null.
-    unsafe {
+    crate::runtime::catch_ffi_panic("OMPRS_OnPlayerSelectPlayerObject", (), || unsafe {
         if args.is_null() {
             return;
         }
@@ -255,5 +295,5 @@ pub unsafe extern "C" fn OMPRS_OnPlayerSelectPlayerObject(
             );
             None
         });
-    }
+    })
 }

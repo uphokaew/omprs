@@ -1,3 +1,7 @@
+//! Safe wrapper for open.mp pickups.
+//!
+//! Supports dynamic and static pickups, streaming checks, models, and virtual worlds.
+
 use std::ffi::c_void;
 
 pub mod events;
@@ -22,7 +26,13 @@ impl Pickup {
         Self { handle }
     }
 
-    /// สร้างไอเท็มดรอปบนพื้น (Pickup) กลับมาเป็นออบเจกต์ ซึ่งสามารถนำไปอ้างอิงและลบตอภายหลังได้
+    /// Creates a dynamic pickup and returns its handle.
+    ///
+    /// # Examples
+    ///
+    /// ```ignore
+    /// let pickup = Pickup::create(1240, 2, Vector3::new(0.0, 0.0, 3.0), 0);
+    /// ```
     #[must_use]
     pub fn create(
         model: i32,
@@ -42,7 +52,7 @@ impl Pickup {
         )
     }
 
-    /// เพิ่มไอเท็มดรอปบนพื้นแบบกึ่งถาวร (Static Pickup) ลงในเกม
+    /// Adds a static pickup to the world.
     #[must_use]
     pub fn create_static(
         model: i32,
@@ -60,19 +70,19 @@ impl Pickup {
         )
     }
 
-    /// ทำลายไอเท็มดรอปบนพื้นที่สร้างด้วยคำสั่ง `CreatePickup`
+    /// Destroys a pickup created with `create`.
     #[must_use]
     pub fn destroy(&self) -> bool {
         functions::Pickup_Destroy(self)
     }
 
-    /// ตรวจสอบว่าไอเท็มดรอปแสดงผลในระยะสายตา (Streamed-in) ของผู้เล่นเป้าหมายหรือไม่
+    /// Returns `true` if the pickup is streamed in for `player`.
     #[must_use]
     pub fn is_streamed_in(&self, player: &Player) -> bool {
         functions::Pickup_IsStreamedIn(player, self)
     }
 
-    /// ค้นหาพิกัดโลกของไอเท็มดรอปนี้
+    /// Returns the pickup's world position.
     #[must_use]
     pub fn get_pos(&self) -> Vector3 {
         let mut pos = Vector3::default();
@@ -80,25 +90,25 @@ impl Pickup {
         pos
     }
 
-    /// หาหมายเลขไอดีโมเดล 3 มิติของไอเท็มดรอป (Model ID)
+    /// Returns the pickup's 3D model ID.
     #[must_use]
     pub fn get_model(&self) -> i32 {
         functions::Pickup_GetModel(self)
     }
 
-    /// ดูพฤติกรรมการดรอป (ประเภท Pickups) เช่น เกิดใหม่ได้ รับได้ครั้งเดียว ฯลฯ
+    /// Returns the pickup's respawn/behaviour type ID.
     #[must_use]
     pub fn get_type(&self) -> i32 {
         functions::Pickup_GetType(self)
     }
 
-    /// ดูรหัสไอดีโลกส่วนตัว (Virtual World) ที่ไอเท็มนี้แสดงอยู่
+    /// Returns the pickup's virtual world.
     #[must_use]
     pub fn get_virtual_world(&self) -> i32 {
         functions::Pickup_GetVirtualWorld(self)
     }
 
-    /// แก้ไขตำแหน่งพิกัดของไอเท็มนี้
+    /// Sets the pickup's world position.
     pub fn set_pos(&self, pos: Vector3, update: bool) {
         self.defer_api_call(Box::new(move |pickup| {
             functions::Pickup_SetPos(&pickup, pos.x, pos.y, pos.z, update);
@@ -106,24 +116,24 @@ impl Pickup {
     }
 
     #[must_use]
-    /// เปลี่ยนแปลงโมเดลของไอเท็มดรอป
+    /// Sets the pickup's 3D model ID.
     pub fn set_model(&self, model: i32, update: bool) -> bool {
         functions::Pickup_SetModel(self, model, update)
     }
 
-    /// เปลี่ยนแปลงพฤติกรรมการดรอป (ประเภท)
+    /// Sets the pickup's behaviour type ID.
     #[must_use]
     pub fn set_type(&self, pickup_type: i32, update: bool) -> bool {
         functions::Pickup_SetType(self, pickup_type, update)
     }
 
-    /// เปลี่ยนพิกัดโลกส่วนตัว (Virtual World) ของไอเท็มนี้
+    /// Sets the pickup's virtual world.
     #[must_use]
     pub fn set_virtual_world(&self, virtualworld: i32) -> bool {
         functions::Pickup_SetVirtualWorld(self, virtualworld)
     }
 
-    /// สั่งเสกไอเท็มให้แสดงผลเฉพาะเจาะจงกับผู้เล่นเป้าหมาย
+    /// Shows the pickup to a specific player.
     pub fn show_for_player(&self, player: &Player) {
         let player_id = player.get_id();
         self.defer_api_call(Box::new(move |pickup| {
@@ -137,25 +147,25 @@ impl Pickup {
         }));
     }
 
-    /// ซ่อนไอเท็มดรอปนี้จากระยะสายตาของผู้เล่น
+    /// Hides the pickup from a specific player.
     #[must_use]
     pub fn hide_for_player(&self, player: &Player) -> bool {
         functions::Pickup_HideForPlayer(player, self)
     }
 
-    /// ตรวจสอบสถานะว่าไอเท็มดรอปนี้ถูกซ่อนจากผู้เล่นเป้าหมายอยู่หรือไม่
+    /// Returns `true` if the pickup is hidden from `player`.
     #[must_use]
     pub fn is_hidden_for_player(&self, player: &Player) -> bool {
         functions::Pickup_IsHiddenForPlayer(player, self)
     }
 
-    /// คืนค่าไอดี (ID) ของไอเท็มดรอป
+    /// Returns the pickup's numeric ID.
     #[must_use]
     pub fn get_id(&self) -> i32 {
         functions::Pickup_GetID(self)
     }
 
-    /// โหลดออบเจกต์ไอเท็มดรอปกลับมาเชื่อมต่อโดยใช้ไอดี
+    /// Looks up a `Pickup` handle by numeric ID.
     #[must_use]
     pub fn get_from_id(pickupid: i32) -> Option<Pickup> {
         functions::Pickup_FromID(pickupid)

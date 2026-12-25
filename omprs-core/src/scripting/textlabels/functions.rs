@@ -1,3 +1,8 @@
+//! Raw open.mp TextLabel C-API native bindings generated via `native!`.
+//!
+//! Symbol addresses are resolved at startup by `load_function!` and invoked
+//! through the safe wrapper methods in the parent `textlabels` module.
+
 use super::{PlayerTextLabel, TextLabel};
 use crate::{players::Player, vehicles::Vehicle};
 use omprs_macros::native;
