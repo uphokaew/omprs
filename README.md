@@ -1,5 +1,7 @@
 # omprs
 
+[![crates.io](https://img.shields.io/crates/v/omprs.svg)](https://crates.io/crates/omprs) [![docs.rs](https://docs.rs/omprs/badge.svg)](https://docs.rs/omprs) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
 A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on top of the open.mp C-API and a single-threaded Bevy ECS runtime.
 
 ## Features
@@ -26,6 +28,29 @@ A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on to
 - Rust **1.85+** (edition 2024)
 - 32-bit target: `i686-unknown-linux-gnu` (Linux) or `i686-pc-windows-msvc` (Windows) — open.mp components are 32-bit only
 - 32-bit C/C++ linker libraries on Linux (`gcc-multilib` / `g++-multilib` on Debian/Ubuntu)
+
+## Installation (from crates.io)
+
+Add `omprs` to a new `cdylib` gamemode project:
+
+```bash
+cargo new --lib my_gamemode
+cd my_gamemode
+cargo add omprs bevy_app@0.20.1 --no-default-features bevy_ecs@0.20.1 --no-default-features log
+```
+
+Or add the dependencies manually to `Cargo.toml`:
+
+```toml
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+omprs = "3.0.0"
+bevy_app = { version = "0.20.1", default-features = false }
+bevy_ecs = { version = "0.20.1", default-features = false }
+log = "0.4"
+```
 
 ## Quick Start
 

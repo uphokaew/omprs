@@ -37,7 +37,15 @@ Install Visual Studio Build Tools with the **Desktop development with C++** work
 
 The fastest and cleanest way to start is copying `examples/ecs_blank_starter`.
 
-### `Cargo.toml`
+### Option A — Install from `crates.io` (Recommended)
+
+```bash
+cargo new --lib my_gamemode
+cd my_gamemode
+cargo add omprs bevy_app@0.20.1 --no-default-features bevy_ecs@0.20.1 --no-default-features log
+```
+
+### Option B — Copy `Cargo.toml` Directly
 
 ```toml
 [package]
@@ -51,7 +59,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-omprs = "2.1.0" # or { path = "../omprs" } for local development
+omprs = "3.0.0" # or { path = "../omprs" } for local development
 bevy_app = { version = "0.20.1", default-features = false }
 bevy_ecs = { version = "0.20.1", default-features = false }
 log = "0.4"

@@ -2,7 +2,7 @@
 
 Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for building high-performance [open.mp](https://open.mp/) gamemodes with [Bevy ECS](https://bevyengine.org/).
 
-> **Edition & Version:** `omprs v2.1.0` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
+> **Edition & Version:** `omprs v3.0.0` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
 
 ---
 
@@ -34,7 +34,7 @@ Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for 
 
 ## API Reference (`rustdoc`)
 
-Generate and open the complete API reference locally for the 32-bit target:
+Browse the published API reference on [docs.rs/omprs](https://docs.rs/omprs) (and install via [crates.io/crates/omprs](https://crates.io/crates/omprs)), or build it locally for the 32-bit target:
 
 ```bash
 cargo doc --workspace --no-deps --target i686-unknown-linux-gnu --open
