@@ -67,7 +67,7 @@ pub fn create_main(args: TokenStream, input: TokenStream) -> TokenStream {
 
     let component_name = args
         .name
-        .unwrap_or_else(|| Lit::from(LitStr::new("OMPRS Gamemode", Span::call_site().into())));
+        .unwrap_or_else(|| Lit::Str(LitStr::new("OMPRS Gamemode", Span::call_site().into())));
 
     let component_version = args
         .version

@@ -32,7 +32,7 @@ pub use bevy_ecs;
 /// to avoid repeating long lists of individual `use` statements.
 pub mod prelude {
     // 1. Bevy ECS prelude.
-    pub use bevy_app::{App, Plugin};
+    pub use bevy_app::{App, FixedUpdate, Plugin, Startup, Update};
     pub use bevy_ecs::prelude::*;
 
     // 2. Core runtime exports and procedural macros.

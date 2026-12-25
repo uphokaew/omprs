@@ -2,8 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
-    tags: ["v*"]
+    branches: [main, dev]
   pull_request:
 
 jobs:
@@ -31,14 +30,21 @@ jobs:
       - name: Check workspace
         run: cargo check --workspace --target i686-unknown-linux-gnu
 
-      - name: Run unit & integration tests
-        run: cargo test -p omprs-core --target i686-unknown-linux-gnu
-
-      - name: Check example gamemode
-        run: cargo check --manifest-path examples/hello_gamemode/Cargo.toml --target i686-unknown-linux-gnu
+      - name: Run workspace tests & doctests
+        run: cargo test --workspace --target i686-unknown-linux-gnu
 
       - name: Run clippy
         run: cargo clippy --workspace --target i686-unknown-linux-gnu --all-targets
+
+      - name: Build rustdoc
+        run: cargo doc --workspace --no-deps --target i686-unknown-linux-gnu
+
+      - name: Check pure-ECS examples
+        run: |
+          for ex in ecs_blank_starter ecs_npc_patrol ecs_async_gamemode ecs_combat_hud ecs_world_interactive; do
+            echo "=== Checking examples/$ex ==="
+            cargo check --manifest-path "examples/$ex/Cargo.toml" --target i686-unknown-linux-gnu
+          done
 
   windows-i686:
     name: Windows (i686-pc-windows-msvc)
@@ -57,6 +63,3 @@ jobs:
 
       - name: Check workspace
         run: cargo check --workspace --target i686-pc-windows-msvc
-
-      - name: Check example gamemode
-        run: cargo check --manifest-path examples/hello_gamemode/Cargo.toml --target i686-pc-windows-msvc

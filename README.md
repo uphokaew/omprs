@@ -19,7 +19,7 @@ A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on to
 | `omprs` | Public SDK facade, `prelude`, `api`, `runtime` re-exports, and `OmpLogger`. |
 | `omprs-core` | C-API FFI bindings, runtime (`API_QUEUE`, `BEVY_APP`, worker pool, `PlayerSessionTracker`), types, and Bevy bridge. |
 | `omprs-macros` | Procedural macros (`#[omprs::main]`, `native!`). |
-| `examples/` | Runnable `cdylib` examples: `hello_gamemode`, `simpletdm`, `derby`, `gungame`, `npc_trains`. |
+| `examples/` | Pure-ECS reference `cdylib` examples: `ecs_blank_starter`, `ecs_npc_patrol`, `ecs_async_gamemode`, `ecs_combat_hud`, `ecs_world_interactive`. |
 
 ## Requirements
 
@@ -52,12 +52,12 @@ If `--open` does not launch a browser (e.g. headless/WSL), open the generated fi
 target/i686-unknown-linux-gnu/doc/omprs/index.html
 ```
 
-## Guides
+## Documentation
 
-See the full bilingual guides in [`docs/`](docs/README.md):
+See the full English documentation in [`docs/`](docs/README.md):
 
-- **English**: [01 Architecture](docs/en/01-architecture.md) · [02 Rust Primer](docs/en/02-rust-primer.md) · [03 Bevy ECS](docs/en/03-bevy-ecs-guide.md) · [04 Getting Started](docs/en/04-getting-started.md) · [05 Scripting Basics](docs/en/05-scripting-basics.md) · [06 Advanced & Production](docs/en/06-advanced-best-practices.md)
-- **ภาษาไทย**: [01 สถาปัตยกรรม](docs/th/01-architecture.md) · [02 พื้นฐาน Rust](docs/th/02-rust-primer.md) · [03 Bevy ECS](docs/th/03-bevy-ecs-guide.md) · [04 เริ่มต้นใช้งาน](docs/th/04-getting-started.md) · [05 การเขียนสคริปต์](docs/th/05-scripting-basics.md) · [06 ขั้นสูง & Production](docs/th/06-advanced-best-practices.md)
+- [01 Getting Started](docs/01-getting-started.md) · [02 Architecture](docs/02-architecture.md) · [03 Bevy ECS Guide](docs/03-ecs-guide.md) · [04 Runtime & Async API](docs/04-runtime-and-async.md)
+- [05 Events & Callbacks](docs/05-events-and-callbacks.md) · [06 Scripting & Core Types](docs/06-scripting-and-types.md) · [07 Macros & Logging](docs/07-macros-and-logging.md) · [08 Production & Publishing](docs/08-production-and-publishing.md)
 
 ## License
 

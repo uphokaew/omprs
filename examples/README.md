@@ -1,21 +1,33 @@
-# `omprs` Examples
+# `omprs` Pure-ECS Examples
 
-All examples are standalone 32-bit `cdylib` crates using only `omprs` (no direct `omprs-core` dependency required).
+These reference examples demonstrate the **idiomatic Bevy ECS architecture** (`bevy_app` / `bevy_ecs` `0.20.1`) that `omprs` is designed for:
 
-| Example | Source | Demonstrates |
-|---|---|---|
-| [`hello_gamemode`](hello_gamemode/src/lib.rs) | Minimal starter | Bevy observers, `omprs::init_omp_logger`, `config_get_as_int`, async `queue_api_call`, `PlayerSessionTracker` |
-| [`simpletdm`](simpletdm/src/lib.rs) | `gamemodes/simpletdm.pwn` | Teams, rotating maps via `Update` timer, global `TextDraw`, `Dialog` weapon shop, `/help` `/kill` `/shop` |
-| [`derby`](derby/src/lib.rs) | `gamemodes/derby.pwn` | `Object::create`, `Vehicle::create_static`, bounds/vehicle-swap timers, driver enforcement, spectate camera cycling |
-| [`gungame`](gungame/src/lib.rs) | `gamemodes/gungame.pwn` | Weapon tier progression, knife demotion, `2x`/`3x` headshot multiplier, spectating killer, respawn key guard |
-| [`npc_trains`](npc_trains/src/lib.rs) | `filterscripts/npc_trains.pwn` | 5 continuous-loop train NPCs using `NPC::create`, `On<NpcSpawnEvent>`, `On<NpcPlaybackEndEvent>` and `.rec` playback |
+- **Entities & Components** instead of monolithic `HashMap` pools for per-entity game state.
+- **Dirty-Flagged UI Updates** (marker components like `DirtyHud`) so HUD textdraws only send packets when state actually changes.
+- **O(1) FFI Index Resources** mapping open.mp numeric IDs to Bevy `Entity` handles, cleaned up on destroy/disconnect.
+- **`Res<DeltaTime>` + `TickTimer`** instead of repeated `Instant::now()` syscalls.
+- **Observers (`On<T>`) + `defer` / `defer_world`** for event-driven, re-entrancy-safe C-API calls.
+- **`spawn_player_task`** for non-blocking background work with automatic `SessionToken` stale-result protection.
+- **Lightweight Tick Profiling** via `tick_stats()` and `set_slow_tick_warn_ms()`.
 
-## Build an Example (32-bit Linux)
+## Included Examples
+
+| Example | Focus |
+| :--- | :--- |
+| [`ecs_blank_starter`](ecs_blank_starter/src/lib.rs) | **Recommended starting point**: minimal empty ECS gamemode skeleton showing `Component`, `Resource`, `Plugin`, `Update` system, and observers (`on_player_connect`, `on_player_disconnect`, `on_player_command`). Command: `/ping`. |
+| [`ecs_npc_patrol`](ecs_npc_patrol/src/lib.rs) | Pure ECS NPC patrol system: each NPC is a Bevy entity with `NpcHandle`, `PatrolRoute`, and `WaypointPause` components driven by observers and `Res<DeltaTime>`. Commands: `/spawnnpc`, `/npcstats`, `/clearnpcs`. |
+| [`ecs_async_gamemode`](ecs_async_gamemode/src/lib.rs) | Plugin-structured gamemode skeleton demonstrating `spawn_player_task`, `defer`, `defer_world`, `DeltaTime`, `TickTimer`, and `tick_stats()`. Commands: `/stats`, `/defer`, `/tickstats`. |
+| [`ecs_combat_hud`](ecs_combat_hud/src/lib.rs) | Dirty-flagged `PlayerTextDraw` HUD, per-player `CombatStats` component, and `DialogResponseEvent`. Commands: `/help`, `/stats`, `/resetstats`. |
+| [`ecs_world_interactive`](ecs_world_interactive/src/lib.rs) | World entities in ECS: auto-reversing `Object` elevator, healing `Pickup`, flashing `GangZone`, invulnerable `Actor` with 3D `TextLabel`, `Vehicle` spawner, and `Checkpoint`. Commands: `/car`, `/cp`, `/clearcp`. |
+
+## Building an Example
+
+Each example is a standalone `cdylib` crate (`[workspace]` isolated):
 
 ```bash
-cargo build --release \
-  --manifest-path examples/simpletdm/Cargo.toml \
-  --target i686-unknown-linux-gnu
+cd examples/ecs_npc_patrol
+cargo build --release --target i686-unknown-linux-gnu
+cp target/i686-unknown-linux-gnu/release/libecs_npc_patrol.so /path/to/openmp/components/ecs_npc_patrol.so
 ```
 
-Copy the resulting `examples/<name>/target/i686-unknown-linux-gnu/release/lib<name>.so` into your open.mp server's `components/` folder (alongside `CAPI.so`).
+On Windows (`i686-pc-windows-msvc`), Cargo outputs `ecs_npc_patrol.dll` directly without a `lib` prefix.

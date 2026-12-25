@@ -1,6 +1,6 @@
 [package]
 name = "omprs-core"
-version = "2.1.0"
+version = "3.0.0"
 description = "Core FFI bindings and Bevy runtime for omprs"
 keywords = ["openmp", "samp", "ffi", "bevy"]
 categories = ["game-development", "api-bindings"]
@@ -29,3 +29,7 @@ log = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
 windows = { workspace = true }
+
+[package.metadata.docs.rs]
+default-target = "i686-unknown-linux-gnu"
+targets = ["i686-unknown-linux-gnu"]
