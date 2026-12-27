@@ -22,18 +22,20 @@ pub use omprs_core::runtime::{
     spawn_task,
 };
 
-// Re-export Bevy crates for the gamemode developer
+// Re-export Bevy crates and `log` for the gamemode developer
 pub use bevy_app;
 pub use bevy_ecs;
+pub use log;
 
 /// Prelude re-exporting the most commonly used `omprs` types, events, and helpers.
 ///
 /// Intended for wildcard import (`use omprs::prelude::*;`) in gamemode crates
 /// to avoid repeating long lists of individual `use` statements.
 pub mod prelude {
-    // 1. Bevy ECS prelude.
-    pub use bevy_app::{App, FixedUpdate, Plugin, Startup, Update};
-    pub use bevy_ecs::prelude::*;
+    // 1. Bevy ECS prelude & re-exported crates (`log::*`, `bevy_ecs::*`, `bevy_app::*`).
+    pub use bevy_app::{self, App, FixedUpdate, Plugin, Startup, Update};
+    pub use bevy_ecs::{self, prelude::*};
+    pub use log;
 
     // 2. Core runtime exports and procedural macros.
     pub use crate::{BevyTickConfig, main, register_app};

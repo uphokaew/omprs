@@ -17,8 +17,8 @@ omprs/
 
 | Crate | Version | Responsibility |
 | :--- | :--- | :--- |
-| `omprs` | `2.1.0` | Re-exports `omprs-core`, `omprs-macros`, `bevy_app`, `bevy_ecs`, `prelude`, and provides `OmpLogger`. |
-| `omprs-core` | `2.1.0` | Holds all 15 scripting FFI modules, 6 core C-ABI types, Bevy event bridge (`bevy/events.rs`, `bevy/dispatch.rs`), and `runtime.rs`. |
+| `omprs` | `3.0.1` | Re-exports `omprs-core`, `omprs-macros`, `bevy_app`, `bevy_ecs`, `prelude`, and provides `OmpLogger`. |
+| `omprs-core` | `3.0.0` | Holds all 15 scripting FFI modules, 6 core C-ABI types, Bevy event bridge (`bevy/events.rs`, `bevy/dispatch.rs`), and `runtime.rs`. |
 | `omprs-macros` | `1.0.0` | Generates component entrypoint exports (`#[omprs::main]`) and Pawn/C-API native registrations (`native!`). |
 
 ---

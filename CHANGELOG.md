@@ -5,6 +5,13 @@ All notable changes to `omprs` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.1] - 2026-12-27
+
+### Fixed
+- Fixed `docs/02-architecture.md` version table (`3.0.1` / `3.0.0`), `docs/03-ecs-guide.md` (`timer.0.tick(dt.delta)` matching `TickTimer::tick(Duration)`), and `docs/07-macros-and-logging.md` (`native!` function-like macro syntax).
+- Re-exported `log` at the `omprs` crate root and re-exported `bevy_app`, `bevy_ecs`, and `log` inside `omprs::prelude` so `log::info!`, `log::Level::Info`, and re-exported crate paths work cleanly from `use omprs::prelude::*;`.
+- Clarified in `README.md` and `docs/01-getting-started.md` why `bevy_ecs` and `bevy_app` should be listed alongside `omprs` in `Cargo.toml` for `#[derive(Component)]` and `#[derive(Resource)]` macro resolution.
+
 ## [3.0.0] - 2026-12-25
 
 ### Breaking Changes

@@ -2,7 +2,7 @@
 
 Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for building high-performance [open.mp](https://open.mp/) gamemodes with [Bevy ECS](https://bevyengine.org/).
 
-> **Edition & Version:** `omprs v3.0.0` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
+> **Edition & Version:** `omprs v3.0.1` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
 
 ---
 

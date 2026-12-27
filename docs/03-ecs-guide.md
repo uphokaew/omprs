@@ -116,7 +116,7 @@ Avoid calling `std::time::Instant::now()` inside tight ECS loops. `omprs` automa
 struct BroadcastTimer(TickTimer);
 
 fn periodic_broadcast(dt: Res<DeltaTime>, mut timer: ResMut<BroadcastTimer>) {
-    if timer.0.tick(dt.as_secs_f32()) {
+    if timer.0.tick(dt.delta) {
         // Runs once per configured interval.
     }
 }
