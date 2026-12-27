@@ -46,11 +46,13 @@ Or add the dependencies manually to `Cargo.toml`:
 crate-type = ["cdylib"]
 
 [dependencies]
-omprs = "3.0.0"
+omprs = "3.0.1"
 bevy_app = { version = "0.20.1", default-features = false }
 bevy_ecs = { version = "0.20.1", default-features = false }
 log = "0.4"
 ```
+
+> **Note:** `bevy_ecs` and `bevy_app` are listed directly alongside `omprs` because `#[derive(Component)]` / `#[derive(Resource)]` expand to `bevy_ecs::...` paths in your crate. Even though `omprs::prelude` re-exports `bevy_app`, `bevy_ecs`, and `log`, keeping them in `Cargo.toml` guarantees proc-macro derive resolution in every Rust crate layout.
 
 ## Quick Start
 

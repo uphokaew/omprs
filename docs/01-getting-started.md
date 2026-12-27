@@ -59,7 +59,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-omprs = "3.0.0" # or { path = "../omprs" } for local development
+omprs = "3.0.1" # or { path = "../omprs" } for local development
 bevy_app = { version = "0.20.1", default-features = false }
 bevy_ecs = { version = "0.20.1", default-features = false }
 log = "0.4"

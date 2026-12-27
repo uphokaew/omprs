@@ -25,15 +25,20 @@ fn main() {
 
 ## `native!`
 
-Procedural macro for exposing custom Rust functions as callable natives (e.g., for interoperability with Pawn scripts or external open.mp components).
+Function-like procedural macro (`#[proc_macro]`) from `omprs-macros` used inside `omprs-core` to bind **outbound open.mp C-API functions**.
+
+Return type rules:
+- Omitted (`()`) — void C-API call; no-op when the symbol address is `0`.
+- `-> <Type>` — value return; returns `Default::default()` when unloaded.
+- `-> struct <Type>` — opaque handle return wrapped in `Option<Type>`; returns `None` when unloaded or null.
 
 ```rust
-#[omprs::native(name = "MyCustomNative")]
-fn my_custom_native(player: Player, amount: i32) -> i32 {
-    // implementation
-    amount
-}
+native!(Player_GetName, player: struct Player, name: mut str, name_len: usize, -> i32);
+native!(Core_Stop);
+native!(Player_FromID, id: i32, -> struct Player);
 ```
+
+*(Inbound server callbacks/events are registered separately via `add_handler!` in `omprs-core`.)*
 
 > Full macro expansion docs are available in `rustdoc` under `omprs_macros`.
 
