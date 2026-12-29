@@ -42,7 +42,7 @@ The fastest and cleanest way to start is copying `examples/ecs_blank_starter`.
 ```bash
 cargo new --lib my_gamemode
 cd my_gamemode
-cargo add omprs bevy_app@0.20.1 --no-default-features bevy_ecs@0.20.1 --no-default-features log
+cargo add omprs-ecs bevy_app@0.20.1 --no-default-features bevy_ecs@0.20.1 --no-default-features log
 ```
 
 ### Option B — Copy `Cargo.toml` Directly
@@ -59,7 +59,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-omprs = "3.0.1" # or { path = "../omprs" } for local development
+omprs-ecs = "3.0.1" # or { path = "../omprs-ecs" } for local development
 bevy_app = { version = "0.20.1", default-features = false }
 bevy_ecs = { version = "0.20.1", default-features = false }
 log = "0.4"
@@ -71,7 +71,7 @@ log = "0.4"
 ### `src/lib.rs`
 
 ```rust
-use omprs::prelude::*;
+use omprs_ecs::prelude::*;
 use std::collections::HashMap;
 
 #[derive(Component, Clone, Copy)]
@@ -134,9 +134,9 @@ fn on_player_command(trigger: On<PlayerCommandTextEvent>) {
     }
 }
 
-#[omprs::main(name = "My Gamemode", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "My Gamemode", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
 
     let mut app = App::new();
     app.add_plugins(StarterPlugin);
@@ -175,6 +175,6 @@ When you start the open.mp server, it discovers and loads the component from `co
 
 ## Next Steps
 
-- Understand how `omprs` bridges open.mp and Bevy ECS in [02 · Architecture](02-architecture.md).
+- Understand how `omprs-ecs` bridges open.mp and Bevy ECS in [02 · Architecture](02-architecture.md).
 - Learn idiomatic ECS patterns (dirty flags, plugins, observers) in [03 · Bevy ECS Guide](03-ecs-guide.md).
 - Add background DB/HTTP work safely with [04 · Runtime & Async API](04-runtime-and-async.md).

@@ -1,6 +1,6 @@
 # 05 · Events & Callbacks
 
-Every open.mp callback is automatically translated into a Bevy `Event` struct in `omprs_core::bevy::events` and re-exported in `omprs::prelude::*`.
+Every open.mp callback is automatically translated into a Bevy `Event` struct in `omprs_ecs_core::bevy::events` and re-exported in `omprs_ecs::prelude::*`.
 
 Subscribe to any event using a Bevy observer:
 

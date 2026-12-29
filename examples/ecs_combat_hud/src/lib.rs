@@ -6,7 +6,7 @@
 //! - Per-player stats live as components on each player's Bevy `Entity`.
 //! - `DialogResponseEvent` handled cleanly in a dedicated observer.
 
-use omprs::prelude::*;
+use omprs_ecs::prelude::*;
 use std::collections::HashMap;
 
 const HELP_DIALOG_ID: i32 = 1001;
@@ -206,9 +206,9 @@ fn on_player_command(
     }
 }
 
-#[omprs::main(name = "ECS Combat HUD", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "ECS Combat HUD", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
 
     let mut app = App::new();
     app.add_plugins(CombatHudPlugin);

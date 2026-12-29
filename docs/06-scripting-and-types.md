@@ -1,6 +1,6 @@
 # 06 · Scripting Modules & Core Types
 
-All scripting modules live under `omprs_core::scripting` (re-exported via `omprs::api` and `omprs::prelude::*`). Each module pairs safe Rust wrapper structs with `functions.rs` (outgoing C-API calls) and `events.rs` (incoming FFI callbacks bridged to Bevy events).
+All scripting modules live under `omprs_ecs_core::scripting` (re-exported via `omprs_ecs::api` and `omprs_ecs::prelude::*`). Each module pairs safe Rust wrapper structs with `functions.rs` (outgoing C-API calls) and `events.rs` (incoming FFI callbacks bridged to Bevy events).
 
 ---
 
@@ -11,7 +11,7 @@ All scripting modules live under `omprs_core::scripting` (re-exported via `omprs
 | `actors` | `actors.rs`, `events.rs`, `functions.rs` | Static/invulnerable NPC actors, animations, streaming events. |
 | `checkpoints` | `checkpoints.rs`, `events.rs`, `functions.rs` | Standard checkpoints and race checkpoints per player. |
 | `classes` | `classes.rs`, `events.rs`, `functions.rs` | Player spawn classes and `PlayerRequestClassEvent`. |
-| `core` | `core.rs`, `events.rs`, `functions.rs` | Server core APIs, console/RCON events, global `OMPRS_OnTick` loop. |
+| `core` | `core.rs`, `events.rs`, `functions.rs` | Server core APIs, console/RCON events, global `OMPRS_ECS_OnTick` loop. |
 | `dialogs` | `dialogs.rs`, `events.rs`, `functions.rs` | Showing/hiding dialogs and handling `DialogResponseEvent`. |
 | `gangzones` | `gangzones.rs`, `events.rs`, `functions.rs` | Map regions, flashing/coloring, enter/leave/click events. |
 | `menus` | `menus.rs`, `events.rs`, `functions.rs` | Legacy SA-MP menus, columns, rows, selection/exit events. |
@@ -26,7 +26,7 @@ All scripting modules live under `omprs_core::scripting` (re-exported via `omprs
 
 ---
 
-## Core FFI Types (`omprs::types`)
+## Core FFI Types (`omprs_ecs::types`)
 
 | Module | Key Types | Highlights |
 | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ All scripting modules live under `omprs_core::scripting` (re-exported via `omprs
 ## Common Usage Examples
 
 ```rust
-use omprs::prelude::*;
+use omprs_ecs::prelude::*;
 
 // Colours
 let green = Colour::from_rgba(0x44FF44FF);

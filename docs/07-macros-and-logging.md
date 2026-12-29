@@ -2,14 +2,14 @@
 
 ---
 
-## `#[omprs::main]`
+## `#[omprs_ecs::main]`
 
-Procedural macro from `omprs-macros` that generates the required open.mp C-API component entrypoint (`Component_Create`, version metadata, and tick/event hooks) around your Rust `main()` function.
+Procedural macro from `omprs-ecs-macros` that generates the required open.mp C-API component entrypoint (`Component_Create`, version metadata, and tick/event hooks) around your Rust `main()` function.
 
 ```rust
-#[omprs::main(name = "My Gamemode", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "My Gamemode", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
 
     let mut app = App::new();
     app.add_plugins(StarterPlugin);
@@ -18,14 +18,14 @@ fn main() {
 ```
 
 ### Supported Attributes
-- `name = "..."` — component display name printed by open.mp on load (defaults to `"OMPRS Gamemode"`).
+- `name = "..."` — component display name printed by open.mp on load (defaults to `"OMPRS-ECS Gamemode"`).
 - `version = (major, minor, patch, build)` — 4-part `ComponentVersion` tuple.
 
 ---
 
 ## `native!`
 
-Function-like procedural macro (`#[proc_macro]`) from `omprs-macros` used inside `omprs-core` to bind **outbound open.mp C-API functions**.
+Function-like procedural macro (`#[proc_macro]`) from `omprs-ecs-macros` used inside `omprs-ecs-core` to bind **outbound open.mp C-API functions**.
 
 Return type rules:
 - Omitted (`()`) — void C-API call; no-op when the symbol address is `0`.
@@ -38,15 +38,15 @@ native!(Core_Stop);
 native!(Player_FromID, id: i32, -> struct Player);
 ```
 
-*(Inbound server callbacks/events are registered separately via `add_handler!` in `omprs-core`.)*
+*(Inbound server callbacks/events are registered separately via `add_handler!` in `omprs-ecs-core`.)*
 
-> Full macro expansion docs are available in `rustdoc` under `omprs_macros`.
+> Full macro expansion docs are available in `rustdoc` under `omprs_ecs_macros`.
 
 ---
 
 ## Thread-Safe Logging (`OmpLogger`)
 
-`omprs::init_omp_logger(level)` installs `OmpLogger` as the global `log` backend, routing `log::error!`, `log::warn!`, `log::info!`, `log::debug!`, and `log::trace!` into the open.mp server console.
+`omprs_ecs::init_omp_logger(level)` installs `OmpLogger` as the global `log` backend, routing `log::error!`, `log::warn!`, `log::info!`, `log::debug!`, and `log::trace!` into the open.mp server console.
 
 ### Thread Safety Behavior
 - Calls on the **open.mp main thread** forward directly to the server logger.
@@ -54,8 +54,8 @@ native!(Player_FromID, id: i32, -> struct Player);
 - Records below the configured `log::Level` are dropped immediately with zero allocation.
 
 ```rust
-let _ = omprs::init_omp_logger(log::Level::Info);
+let _ = omprs_ecs::init_omp_logger(log::Level::Info);
 
 log::info!("Gamemode initialized");
-log::warn!("Queue depth is high: {}", omprs::runtime::api_queue_len());
+log::warn!("Queue depth is high: {}", omprs_ecs::runtime::api_queue_len());
 ```

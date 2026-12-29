@@ -1,25 +1,25 @@
 # 02 · Architecture
 
-`omprs` is a **native open.mp C-API component** written in Rust. Instead of exposing raw C pointers or forcing Pawn-style global arrays, it wraps the C-API behind safe Rust handles and drives gameplay through a **single-threaded Bevy ECS `App`**.
+`omprs-ecs` is a **native open.mp C-API component** written in Rust. Instead of exposing raw C pointers or forcing Pawn-style global arrays, it wraps the C-API behind safe Rust handles and drives gameplay through a **single-threaded Bevy ECS `App`**.
 
 ---
 
 ## Workspace Layout
 
 ```text
-omprs/
-├── omprs/          # Public SDK facade: prelude, api, runtime re-exports, OmpLogger
-├── omprs-core/     # C-API FFI bindings, runtime (API_QUEUE, worker pool, sessions), types, Bevy bridge
-├── omprs-macros/   # Procedural macros: #[omprs::main] and native!
+omprs-ecs/
+├── omprs-ecs/          # Public SDK facade: prelude, api, runtime re-exports, OmpLogger
+├── omprs-ecs-core/     # C-API FFI bindings, runtime (API_QUEUE, worker pool, sessions), types, Bevy bridge
+├── omprs-ecs-macros/   # Procedural macros: #[omprs_ecs::main] and native!
 ├── examples/       # 5 standalone pure-ECS cdylib examples
 └── docs/           # English SDK documentation
 ```
 
 | Crate | Version | Responsibility |
 | :--- | :--- | :--- |
-| `omprs` | `3.0.1` | Re-exports `omprs-core`, `omprs-macros`, `bevy_app`, `bevy_ecs`, `prelude`, and provides `OmpLogger`. |
-| `omprs-core` | `3.0.0` | Holds all 15 scripting FFI modules, 6 core C-ABI types, Bevy event bridge (`bevy/events.rs`, `bevy/dispatch.rs`), and `runtime.rs`. |
-| `omprs-macros` | `1.0.0` | Generates component entrypoint exports (`#[omprs::main]`) and Pawn/C-API native registrations (`native!`). |
+| `omprs-ecs` | `3.0.1` | Re-exports `omprs-ecs-core`, `omprs-ecs-macros`, `bevy_app`, `bevy_ecs`, `prelude`, and provides `OmpLogger`. |
+| `omprs-ecs-core` | `3.0.0` | Holds all 15 scripting FFI modules, 6 core C-ABI types, Bevy event bridge (`bevy/events.rs`, `bevy/dispatch.rs`), and `runtime.rs`. |
+| `omprs-ecs-macros` | `1.0.0` | Generates component entrypoint exports (`#[omprs_ecs::main]`) and Pawn/C-API native registrations (`native!`). |
 
 ---
 
@@ -28,14 +28,14 @@ omprs/
 ```mermaid
 flowchart LR
     OMP["open.mp Server (C++ Main Thread)"]
-    FFI["omprs-core FFI Callbacks (catch_ffi_panic)"]
+    FFI["omprs-ecs-core FFI Callbacks (catch_ffi_panic)"]
     BEVY["BEVY_APP (Single-Thread World)"]
     OBS["Bevy Observers (On<T>)"]
     SYS["Update Systems (BevyTickConfig)"]
     Q["API_QUEUE (Budgeted Mutex<VecDeque>)"]
     POOL["Worker Pool (spawn_task / spawn_player_task)"]
 
-    OMP -->|"Events / OMPRS_OnTick"| FFI
+    OMP -->|"Events / OMPRS_ECS_OnTick"| FFI
     FFI -->|"trigger(Event)"| BEVY
     BEVY --> OBS
     BEVY --> SYS
@@ -69,7 +69,7 @@ Unwinding across `extern "C"` is Undefined Behavior in Rust. Every generated/pub
 *(Note: release builds also configure `panic = "abort"` for minimal binary size and deterministic crash behavior.)*
 
 ### 4. Character Encoding (UTF-8 ↔ Windows-874 / TIS-620)
-`omprs-core` includes `encoding_rs` and stack-allocated `SmallVec` buffers in `types::stringview` for fast FFI string encoding and interior-NUL sanitization (`encode_to_cstring`).
+`omprs-ecs-core` includes `encoding_rs` and stack-allocated `SmallVec` buffers in `types::stringview` for fast FFI string encoding and interior-NUL sanitization (`encode_to_cstring`).
 
 ### 5. No `mod.rs` Layout
 All three crates follow the modern Rust 2024 module layout (`foo.rs` + `foo/bar.rs`) with zero `mod.rs` files.

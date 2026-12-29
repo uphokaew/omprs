@@ -454,17 +454,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "omprs"
+name = "omprs-ecs"
 version = "3.0.1"
 dependencies = [
  "bevy_app",
  "bevy_ecs",
  "log",
- "omprs-core",
+ "omprs-ecs-core",
 ]
 
 [[package]]
-name = "omprs-core"
+name = "omprs-ecs-core"
 version = "3.0.0"
 dependencies = [
  "bevy_app",
@@ -473,7 +473,7 @@ dependencies = [
  "log",
  "num-derive",
  "num-traits",
- "omprs-macros",
+ "omprs-ecs-macros",
  "paste",
  "smallvec",
  "uuid",
@@ -481,7 +481,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "omprs-macros"
+name = "omprs-ecs-macros"
 version = "1.0.0"
 dependencies = [
  "proc-macro2",

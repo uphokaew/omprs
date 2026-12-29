@@ -1,8 +1,8 @@
-# `omprs` Documentation
+# `omprs-ecs` Documentation
 
-Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for building high-performance [open.mp](https://open.mp/) gamemodes with [Bevy ECS](https://bevyengine.org/).
+Welcome to the official documentation for **`omprs-ecs`** — a 32-bit Rust SDK for building high-performance [open.mp](https://open.mp/) gamemodes with [Bevy ECS](https://bevyengine.org/).
 
-> **Edition & Version:** `omprs v3.0.1` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
+> **Edition & Version:** `omprs-ecs v3.0.1` · Rust `1.85+` (Edition 2024, Resolver 3) · `bevy_app` / `bevy_ecs` `0.20.1` · Targets: `i686-unknown-linux-gnu` & `i686-pc-windows-msvc`
 
 ---
 
@@ -16,14 +16,14 @@ Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for 
 | 04 | [Runtime & Async API](04-runtime-and-async.md) | Complete reference for `DeltaTime`, `TickTimer`, `defer` / `defer_world`, `spawn_task`, `spawn_player_task`, `SessionToken`, queue tuning, `TickStats` profiling, and `catch_ffi_panic`. |
 | 05 | [Events & Callbacks](05-events-and-callbacks.md) | Full reference of Bevy observer events mirroring open.mp callbacks, plus cancellable/boolean returns via `EventReturn<T>`. |
 | 06 | [Scripting Modules & Types](06-scripting-and-types.md) | Overview of all 15 scripting modules (`players`, `npc`, `vehicles`, `objects`, `textdraws`, etc.) and 6 core FFI types (`Colour`, `Vector*`, `StringView`, `StaticArray`, etc.). |
-| 07 | [Macros & Logging](07-macros-and-logging.md) | Procedural macros (`#[omprs::main]`, `native!`) and thread-safe logging via `OmpLogger`. |
+| 07 | [Macros & Logging](07-macros-and-logging.md) | Procedural macros (`#[omprs_ecs::main]`, `native!`) and thread-safe logging via `OmpLogger`. |
 | 08 | [Production & Publishing](08-production-and-publishing.md) | Performance checklist, FFI safety invariants, testing/clippy/doc workflows, release profiles, and crates.io / docs.rs publishing. |
 
 ---
 
 ## Recommended Learning Paths
 
-- **New to `omprs`?**
+- **New to `omprs-ecs`?**
   Read **01 Getting Started** → **03 Bevy ECS Guide**, then explore [`examples/ecs_blank_starter`](../examples/ecs_blank_starter/src/lib.rs).
 - **Coming from Pawn or SA-MP?**
   Read **02 Architecture** → **03 Bevy ECS Guide** → **05 Events & Callbacks**.
@@ -34,7 +34,7 @@ Welcome to the official documentation for **`omprs`** — a 32-bit Rust SDK for 
 
 ## API Reference (`rustdoc`)
 
-Browse the published API reference on [docs.rs/omprs](https://docs.rs/omprs) (and install via [crates.io/crates/omprs](https://crates.io/crates/omprs)), or build it locally for the 32-bit target:
+Browse the published API reference on [docs.rs/omprs-ecs](https://docs.rs/omprs-ecs) (and install via [crates.io/crates/omprs-ecs](https://crates.io/crates/omprs-ecs)), or build it locally for the 32-bit target:
 
 ```bash
 cargo doc --workspace --no-deps --target i686-unknown-linux-gnu --open
@@ -43,7 +43,7 @@ cargo doc --workspace --no-deps --target i686-unknown-linux-gnu --open
 If `--open` does not launch a browser in your environment, open:
 
 ```text
-target/i686-unknown-linux-gnu/doc/omprs/index.html
+target/i686-unknown-linux-gnu/doc/omprs-ecs/index.html
 ```
 
 ---

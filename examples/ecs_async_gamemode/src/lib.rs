@@ -1,4 +1,4 @@
-//! Pure-ECS async gamemode skeleton demonstrating `omprs` v2 runtime features:
+//! Pure-ECS async gamemode skeleton demonstrating `omprs-ecs` v2 runtime features:
 //! - Modular Bevy `Plugin` composition (`PlayerPlugin`, `ProfilerPlugin`).
 //! - Per-player ECS entities indexed by `PlayerIndex`.
 //! - `spawn_player_task` offloading blocking work onto the bounded worker pool with
@@ -7,8 +7,8 @@
 //! - `Res<DeltaTime>` + `TickTimer` for zero-syscall periodic systems.
 //! - `tick_stats()` and `set_slow_tick_warn_ms()` for runtime diagnostics.
 
-use omprs::prelude::*;
-use omprs::runtime::{
+use omprs_ecs::prelude::*;
+use omprs_ecs::runtime::{
     DeltaTime, TickTimer, defer, defer_world, pending_worker_tasks, set_slow_tick_warn_ms,
     set_worker_pool_size, spawn_player_task, tick_stats,
 };
@@ -173,7 +173,7 @@ fn on_player_command(
             defer(move || {
                 let _ = player.send_client_message(
                     Colour::from_rgba(0xAAFFAAFF),
-                    "Executed on the next tick via omprs::defer.",
+                    "Executed on the next tick via omprs_ecs::defer.",
                 );
             });
             defer_world(move |world| {
@@ -205,9 +205,9 @@ fn on_player_command(
     }
 }
 
-#[omprs::main(name = "ECS Async Gamemode", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "ECS Async Gamemode", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
     set_worker_pool_size(2);
     set_slow_tick_warn_ms(10);
 

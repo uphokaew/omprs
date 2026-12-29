@@ -1,6 +1,6 @@
-# `omprs` Pure-ECS Examples
+# `omprs-ecs` Pure-ECS Examples
 
-These reference examples demonstrate the **idiomatic Bevy ECS architecture** (`bevy_app` / `bevy_ecs` `0.20.1`) that `omprs` is designed for:
+These reference examples demonstrate the **idiomatic Bevy ECS architecture** (`bevy_app` / `bevy_ecs` `0.20.1`) that `omprs-ecs` is designed for:
 
 - **Entities & Components** instead of monolithic `HashMap` pools for per-entity game state.
 - **Dirty-Flagged UI Updates** (marker components like `DirtyHud`) so HUD textdraws only send packets when state actually changes.

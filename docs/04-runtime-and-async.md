@@ -1,6 +1,6 @@
 # 04 · Runtime & Async API Reference
 
-All runtime helpers are re-exported from `omprs::runtime` (and originate in `omprs_core::runtime`).
+All runtime helpers are re-exported from `omprs_ecs::runtime` (and originate in `omprs_ecs_core::runtime`).
 
 ---
 
@@ -35,8 +35,8 @@ Use these functions whenever you need to call open.mp C-APIs or mutate the Bevy 
 ### Example: Batching Calls & Mutating World
 
 ```rust
-use omprs::prelude::*;
-use omprs::runtime::{defer, defer_world, queue_api_calls};
+use omprs_ecs::prelude::*;
+use omprs_ecs::runtime::{defer, defer_world, queue_api_calls};
 
 // Single deferred C-API call
 defer(move || {
@@ -73,8 +73,8 @@ Never run blocking SQL queries, HTTP calls, or heavy file I/O on the open.mp mai
 ### Example: Safe Async Player Lookup
 
 ```rust
-use omprs::prelude::*;
-use omprs::runtime::spawn_player_task;
+use omprs_ecs::prelude::*;
+use omprs_ecs::runtime::spawn_player_task;
 
 fn load_profile(player: Player, account_name: String) {
     spawn_player_task(
@@ -96,7 +96,7 @@ fn load_profile(player: Player, account_name: String) {
 
 ## Player Session Tracking (`SessionToken` & `PlayerSessionTracker`)
 
-When a player disconnects and a new player joins shortly afterward, open.mp may **reuse the same numeric `player_id`**. `omprs` solves this ABA problem with monotonically increasing session generations:
+When a player disconnects and a new player joins shortly afterward, open.mp may **reuse the same numeric `player_id`**. `omprs-ecs` solves this ABA problem with monotonically increasing session generations:
 
 - `begin_player_session(player_id: i32) -> SessionToken` — mints a fresh session token on connect.
 - `end_player_session(player_id: i32)` — invalidates the active session token on disconnect.
@@ -130,7 +130,7 @@ pub struct TickStats {
 
 | Function | Signature | Purpose |
 | :--- | :--- | :--- |
-| `tick_stats` | `pub fn tick_stats() -> TickStats` | Returns the latest `OMPRS_OnTick` timing snapshot (microseconds). |
+| `tick_stats` | `pub fn tick_stats() -> TickStats` | Returns the latest `OMPRS_ECS_OnTick` timing snapshot (microseconds). |
 | `set_slow_tick_warn_ms` | `pub fn set_slow_tick_warn_ms(ms: u64)` | Updates the threshold for logging slow-tick warnings. |
 | `record_tick_duration_us` | `pub fn record_tick_duration_us(duration_us: u64)` | Records a tick duration sample (used by the runtime and tests). |
 

@@ -1,6 +1,6 @@
-# omprs
+# omprs-ecs
 
-[![crates.io](https://img.shields.io/crates/v/omprs.svg)](https://crates.io/crates/omprs) [![docs.rs](https://docs.rs/omprs/badge.svg)](https://docs.rs/omprs) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![crates.io](https://img.shields.io/crates/v/omprs-ecs.svg)](https://crates.io/crates/omprs-ecs) [![docs.rs](https://docs.rs/omprs-ecs/badge.svg)](https://docs.rs/omprs-ecs) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [<img alt="patreon" src="https://img.shields.io/badge/patreon-sreyas_sreelal-pink?style=for-the-badge&logo=patreon" height="20">](https://www.patreon.com/sreyas_sreelal)
 [<img alt="kofi" src="https://img.shields.io/badge/kofi-sreyas-blue?style=for-the-badge&logo=kofi" height="20">](https://ko-fi.com/sreyas)
 
@@ -20,9 +20,9 @@ A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on to
 
 | Crate / Folder | Purpose |
 | :--- | :--- |
-| `omprs` | Public SDK facade, `prelude`, `api`, `runtime` re-exports, and `OmpLogger`. |
-| `omprs-core` | C-API FFI bindings, runtime (`API_QUEUE`, `BEVY_APP`, worker pool, `PlayerSessionTracker`), types, and Bevy bridge. |
-| `omprs-macros` | Procedural macros (`#[omprs::main]`, `native!`). |
+| `omprs-ecs` | Public SDK facade, `prelude`, `api`, `runtime` re-exports, and `OmpLogger`. |
+| `omprs-ecs-core` | C-API FFI bindings, runtime (`API_QUEUE`, `BEVY_APP`, worker pool, `PlayerSessionTracker`), types, and Bevy bridge. |
+| `omprs-ecs-macros` | Procedural macros (`#[omprs_ecs::main]`, `native!`). |
 | `examples/` | Pure-ECS reference `cdylib` examples: `ecs_blank_starter`, `ecs_npc_patrol`, `ecs_async_gamemode`, `ecs_combat_hud`, `ecs_world_interactive`. |
 
 ## Requirements
@@ -33,12 +33,12 @@ A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on to
 
 ## Installation (from crates.io)
 
-Add `omprs` to a new `cdylib` gamemode project:
+Add `omprs-ecs` to a new `cdylib` gamemode project:
 
 ```bash
 cargo new --lib my_gamemode
 cd my_gamemode
-cargo add omprs bevy_app@0.20.1 --no-default-features bevy_ecs@0.20.1 --no-default-features log
+cargo add omprs-ecs bevy_app@0.20.1 --no-default-features bevy_ecs@0.20.1 --no-default-features log
 ```
 
 Or add the dependencies manually to `Cargo.toml`:
@@ -48,13 +48,13 @@ Or add the dependencies manually to `Cargo.toml`:
 crate-type = ["cdylib"]
 
 [dependencies]
-omprs = "3.0.1"
+omprs-ecs = "3.0.1"
 bevy_app = { version = "0.20.1", default-features = false }
 bevy_ecs = { version = "0.20.1", default-features = false }
 log = "0.4"
 ```
 
-> **Note:** `bevy_ecs` and `bevy_app` are listed directly alongside `omprs` because `#[derive(Component)]` / `#[derive(Resource)]` expand to `bevy_ecs::...` paths in your crate. Even though `omprs::prelude` re-exports `bevy_app`, `bevy_ecs`, and `log`, keeping them in `Cargo.toml` guarantees proc-macro derive resolution in every Rust crate layout.
+> **Note:** `bevy_ecs` and `bevy_app` are listed directly alongside `omprs-ecs` because `#[derive(Component)]` / `#[derive(Resource)]` expand to `bevy_ecs::...` paths in your crate. Even though `omprs_ecs::prelude` re-exports `bevy_app`, `bevy_ecs`, and `log`, keeping them in `Cargo.toml` guarantees proc-macro derive resolution in every Rust crate layout.
 
 ## Quick Start
 
@@ -78,7 +78,7 @@ cargo doc --workspace --no-deps --open
 If `--open` does not launch a browser (e.g. headless/WSL), open the generated file manually:
 
 ```text
-target/i686-unknown-linux-gnu/doc/omprs/index.html
+target/i686-unknown-linux-gnu/doc/omprs-ecs/index.html
 ```
 
 ## Documentation
@@ -89,5 +89,5 @@ See the full English documentation in [`docs/`](docs/README.md):
 - [05 Events & Callbacks](docs/05-events-and-callbacks.md) · [06 Scripting & Core Types](docs/06-scripting-and-types.md) · [07 Macros & Logging](docs/07-macros-and-logging.md) · [08 Production & Publishing](docs/08-production-and-publishing.md)
 
 ## License
-Fork by [omprs-gdk](https://github.com/Sreyas-Sreelal/omprs-gdk)
+Fork by [omprs-ecs-gdk](https://github.com/Sreyas-Sreelal/omprs-ecs-gdk)
 Licensed under the [Apache-2.0](LICENSE) license.

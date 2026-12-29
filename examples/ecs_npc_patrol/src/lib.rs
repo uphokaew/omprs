@@ -1,14 +1,14 @@
-//! Pure-ECS NPC patrol example for `omprs`.
+//! Pure-ECS NPC patrol example for `omprs-ecs`.
 //!
 //! Demonstrates how to manage open.mp NPCs as Bevy entities instead of a monolithic
 //! `HashMap<i32, NpcData>` pool:
 //! - Each NPC is an ECS `Entity` with `NpcHandle`, `PatrolRoute`, and `IdlePause`.
 //! - `NpcIndex` maps open.mp numeric NPC IDs to `Entity` in O(1) for incoming observers.
-//! - Movement transitions are triggered from observers via `omprs::defer` to avoid re-entrancy.
+//! - Movement transitions are triggered from observers via `omprs_ecs::defer` to avoid re-entrancy.
 //! - Idle delays use `Res<DeltaTime>` + `TickTimer` (zero `Instant::now()` syscalls).
 
-use omprs::prelude::*;
-use omprs::runtime::{DeltaTime, TickTimer, defer, set_slow_tick_warn_ms, tick_stats};
+use omprs_ecs::prelude::*;
+use omprs_ecs::runtime::{DeltaTime, TickTimer, defer, set_slow_tick_warn_ms, tick_stats};
 use std::collections::HashMap;
 use std::time::Duration;
 
@@ -229,9 +229,9 @@ fn on_player_command(
     }
 }
 
-#[omprs::main(name = "ECS NPC Patrol", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "ECS NPC Patrol", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
     set_slow_tick_warn_ms(10);
 
     let mut app = App::new();

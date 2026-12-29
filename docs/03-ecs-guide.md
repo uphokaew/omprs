@@ -1,12 +1,12 @@
-# 03 · Bevy ECS Guide for `omprs`
+# 03 · Bevy ECS Guide for `omprs-ecs`
 
-This guide explains how to design clean, high-performance gamemodes using the **pure-ECS architecture** `omprs` is built for — instead of porting Pawn-style global arrays or monolithic `HashMap` pools.
+This guide explains how to design clean, high-performance gamemodes using the **pure-ECS architecture** `omprs-ecs` is built for — instead of porting Pawn-style global arrays or monolithic `HashMap` pools.
 
 ---
 
 ## Core Mental Model
 
-| Concept | Pawn / Legacy Style | `omprs` Pure-ECS Style |
+| Concept | Pawn / Legacy Style | `omprs-ecs` Pure-ECS Style |
 | :--- | :--- | :--- |
 | Player data | Global arrays (`PlayerMoney[MAX_PLAYERS]`) | Components attached to a Bevy `Entity` (`PlayerHandle`, `Money`, `CombatStats`) |
 | Lookup by ID | Looping through `MAX_PLAYERS` | `Res<PlayerIndex>` (`HashMap<i32, Entity>`) for O(1) lookup, removed on disconnect |
@@ -95,9 +95,9 @@ impl Plugin for EconomyPlugin {
     }
 }
 
-#[omprs::main(name = "My RP Server", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "My RP Server", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
 
     let mut app = App::new();
     app.add_plugins((StarterPlugin, EconomyPlugin, CombatHudPlugin));
@@ -109,7 +109,7 @@ fn main() {
 
 ## 5. Frame-Rate-Independent Timers (`DeltaTime` + `TickTimer`)
 
-Avoid calling `std::time::Instant::now()` inside tight ECS loops. `omprs` automatically updates `Res<DeltaTime>` every tick; combine it with `TickTimer`:
+Avoid calling `std::time::Instant::now()` inside tight ECS loops. `omprs-ecs` automatically updates `Res<DeltaTime>` every tick; combine it with `TickTimer`:
 
 ```rust
 #[derive(Resource)]

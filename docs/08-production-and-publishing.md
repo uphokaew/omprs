@@ -18,7 +18,7 @@
 
 - Do **not** call open.mp C-API functions directly from background threads — always go through `defer` / `defer_world` / `spawn_*_task`.
 - Do **not** bypass `catch_ffi_panic` when writing custom `extern "C"` callbacks.
-- All `pub unsafe extern "C" fn` exports in `omprs-core` document their invariants under `# Safety` (0 `clippy::missing_safety_doc` warnings).
+- All `pub unsafe extern "C" fn` exports in `omprs-ecs-core` document their invariants under `# Safety` (0 `clippy::missing_safety_doc` warnings).
 - Use `unsafe_op_in_unsafe_fn = "warn"` (already enabled at workspace level in `Cargo.toml`).
 
 ---
@@ -65,18 +65,18 @@ rpath = false
 
 ## Publishing to `crates.io` & `docs.rs`
 
-Both `omprs` and `omprs-core` include `[package.metadata.docs.rs]` targeting `i686-unknown-linux-gnu` so `docs.rs` builds clean 32-bit documentation automatically.
+Both `omprs-ecs` and `omprs-ecs-core` include `[package.metadata.docs.rs]` targeting `i686-unknown-linux-gnu` so `docs.rs` builds clean 32-bit documentation automatically.
 
 Publish crates strictly in dependency order:
 
 ```bash
 # 1. Dry-run verification
-cargo publish -p omprs-macros --dry-run --target i686-unknown-linux-gnu
-cargo publish -p omprs-core   --dry-run --target i686-unknown-linux-gnu
-cargo publish -p omprs        --dry-run --target i686-unknown-linux-gnu
+cargo publish -p omprs-ecs-macros --dry-run --target i686-unknown-linux-gnu
+cargo publish -p omprs-ecs-core   --dry-run --target i686-unknown-linux-gnu
+cargo publish -p omprs-ecs        --dry-run --target i686-unknown-linux-gnu
 
 # 2. Publish (in exact order)
-cargo publish -p omprs-macros
-cargo publish -p omprs-core
-cargo publish -p omprs
+cargo publish -p omprs-ecs-macros
+cargo publish -p omprs-ecs-core
+cargo publish -p omprs-ecs
 ```

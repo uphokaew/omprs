@@ -5,9 +5,9 @@
 //! - `Actor` with overhead 3D `TextLabel`.
 //! - `Vehicle` spawn command (`/car`) and `Checkpoint` commands (`/cp`, `/clearcp`).
 
-use omprs::api::ObjectMoveData;
-use omprs::prelude::*;
-use omprs::runtime::defer;
+use omprs_ecs::api::ObjectMoveData;
+use omprs_ecs::prelude::*;
+use omprs_ecs::runtime::defer;
 use std::collections::HashMap;
 
 #[derive(Component)]
@@ -234,9 +234,9 @@ fn on_player_command(trigger: On<PlayerCommandTextEvent>) {
     }
 }
 
-#[omprs::main(name = "ECS World Interactive", version = (1, 0, 0, 0))]
+#[omprs_ecs::main(name = "ECS World Interactive", version = (1, 0, 0, 0))]
 fn main() {
-    let _ = omprs::init_omp_logger(log::Level::Info);
+    let _ = omprs_ecs::init_omp_logger(log::Level::Info);
 
     let mut app = App::new();
     app.add_plugins(WorldInteractivePlugin);
