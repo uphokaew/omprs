@@ -5,11 +5,12 @@ members = ["omprs-core", "omprs-macros", "omprs"]
 resolver = "3"
 
 [workspace.package]
-authors = ["uphokaew <beok159@gmail.com>"]
+authors = ["Sreyas <sreyassreelal@gmail.com>"]
+description = "Codegen for omprs"
 license = "Apache-2.0"
+repository = "https://github.com/sreyas-sreelal/omprs-gdk/"
 edition = "2024"
 rust-version = "1.85"
-repository = "https://github.com/uphokaew/omprs"
 readme = "README.md"
 publish = true
 
