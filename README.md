@@ -6,6 +6,7 @@
 
 A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on top of the open.mp C-API and a single-threaded Bevy ECS runtime.
 
+
 ## Features
 
 - **100% open.mp C-API Coverage**: `772 / 772` native functions and `91 / 91` events (including NPC, Config, Recording, and dynamic event removal).
