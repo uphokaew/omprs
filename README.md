@@ -1,10 +1,8 @@
 # omprs-ecs
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[<img alt="patreon" src="https://img.shields.io/badge/patreon-sreyas_sreelal-pink?style=for-the-badge&logo=patreon" height="20">](https://www.patreon.com/sreyas_sreelal)
-[<img alt="kofi" src="https://img.shields.io/badge/kofi-sreyas-blue?style=for-the-badge&logo=kofi" height="20">](https://ko-fi.com/sreyas)
+
+[License](https://www.google.com/search?q=LICENSE)
 
 A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on top of the open.mp C-API and a single-threaded Bevy ECS runtime.
-
 
 ## Features
 
@@ -78,16 +76,17 @@ cargo doc --workspace --no-deps --open
 If `--open` does not launch a browser (e.g. headless/WSL), open the generated file manually:
 
 ```text
-target/i686-unknown-linux-gnu/doc/omprs-ecs/index.html
+target/i686-unknown-linux-gnu/doc/omprs_ecs/index.html
 ```
 
 ## Documentation
 
-See the full English documentation in [`docs/`](docs/README.md):
+See the full English documentation in [docs/](https://www.google.com/search?q=docs%2FREADME.md):
 
-- [01 Getting Started](docs/01-getting-started.md) · [02 Architecture](docs/02-architecture.md) · [03 Bevy ECS Guide](docs/03-ecs-guide.md) · [04 Runtime & Async API](docs/04-runtime-and-async.md)
-- [05 Events & Callbacks](docs/05-events-and-callbacks.md) · [06 Scripting & Core Types](docs/06-scripting-and-types.md) · [07 Macros & Logging](docs/07-macros-and-logging.md) · [08 Production & Publishing](docs/08-production-and-publishing.md)
+- [01 Getting Started](https://www.google.com/search?q=docs%2F01-getting-started.md) · [02 Architecture](https://www.google.com/search?q=docs%2F02-architecture.md) · [03 Bevy ECS Guide](https://www.google.com/search?q=docs%2F03-ecs-guide.md) · [04 Runtime \& Async API](https://www.google.com/search?q=docs%2F04-runtime-and-async.md)
+- [05 Events \& Callbacks](https://www.google.com/search?q=docs%2F05-events-and-callbacks.md) · [06 Scripting \& Core Types](https://www.google.com/search?q=docs%2F06-scripting-and-types.md) · [07 Macros \& Logging](https://www.google.com/search?q=docs%2F07-macros-and-logging.md) · [08 Production \& Publishing](https://www.google.com/search?q=docs%2F08-production-and-publishing.md)
 
-## License
-Fork by [omprs-gdk](https://github.com/Sreyas-Sreelal/omprs-gdk)
-Licensed under the [Apache-2.0](LICENSE) license.
+## Credits & License
+
+Originally forked from [omprs-gdk](https://github.com/Sreyas-Sreelal/omprs-gdk) by Sreyas Sreelal.
+Licensed under the [Apache-2.0](https://www.google.com/search?q=LICENSE) license.
