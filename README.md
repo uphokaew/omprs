@@ -89,5 +89,5 @@ See the full English documentation in [`docs/`](docs/README.md):
 - [05 Events & Callbacks](docs/05-events-and-callbacks.md) · [06 Scripting & Core Types](docs/06-scripting-and-types.md) · [07 Macros & Logging](docs/07-macros-and-logging.md) · [08 Production & Publishing](docs/08-production-and-publishing.md)
 
 ## License
-Fork by [omprs-ecs-gdk](https://github.com/Sreyas-Sreelal/omprs-ecs-gdk)
+Fork by [omprs-gdk](https://github.com/Sreyas-Sreelal/omprs-gdk)
 Licensed under the [Apache-2.0](LICENSE) license.
