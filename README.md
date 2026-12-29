@@ -1,6 +1,7 @@
 # omprs-ecs
 
-[![crates.io](https://img.shields.io/crates/v/omprs-ecs.svg)](https://crates.io/crates/omprs-ecs) [![docs.rs](https://docs.rs/omprs-ecs/badge.svg)](https://docs.rs/omprs-ecs) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![crates.io](https://img.shields.io/crates/v/omprs-ecs.svg)](https://crates.io/crates/omprs-ecs)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [<img alt="patreon" src="https://img.shields.io/badge/patreon-sreyas_sreelal-pink?style=for-the-badge&logo=patreon" height="20">](https://www.patreon.com/sreyas_sreelal)
 [<img alt="kofi" src="https://img.shields.io/badge/kofi-sreyas-blue?style=for-the-badge&logo=kofi" height="20">](https://ko-fi.com/sreyas)
 
