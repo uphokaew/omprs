@@ -1,6 +1,8 @@
 # omprs
 
 [![crates.io](https://img.shields.io/crates/v/omprs.svg)](https://crates.io/crates/omprs) [![docs.rs](https://docs.rs/omprs/badge.svg)](https://docs.rs/omprs) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[<img alt="patreon" src="https://img.shields.io/badge/patreon-sreyas_sreelal-pink?style=for-the-badge&logo=patreon" height="20">](https://www.patreon.com/sreyas_sreelal)
+[<img alt="kofi" src="https://img.shields.io/badge/kofi-sreyas-blue?style=for-the-badge&logo=kofi" height="20">](https://ko-fi.com/sreyas)
 
 A **32-bit Rust SDK** for developing [open.mp](https://open.mp/) gamemodes on top of the open.mp C-API and a single-threaded Bevy ECS runtime.
 
